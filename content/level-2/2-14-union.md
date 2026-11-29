@@ -1,0 +1,99 @@
+---
+level: 2
+title: "UNION: stacking results on top of each other"
+example: |
+  -- An activity feed: orders and returns in one timeline.
+  SELECT ordered_at AS at, 'order' AS event, id FROM orders
+  UNION ALL
+  SELECT returned_at, 'return', id FROM returns
+  ORDER BY at DESC
+  LIMIT 10;
+predict:
+  question: "UNION (without ALL) removes duplicate rows. How many rows does this return? (Think about DISTINCT city, and NULL.)"
+  sql: |
+    SELECT city FROM customers
+    UNION
+    SELECT city FROM customers;
+  kind: rowcount
+exercises:
+  - prompt: |
+      Support is on a call with customer **5** and wants their **timeline**: every order (`ordered_at`, `'order'`, order id) and every return (`returned_at`, `'return'`, return id), **oldest first**. Columns: at, event, id.
+    solution: |
+      SELECT ordered_at, 'order', id FROM orders WHERE customer_id = 5
+      UNION ALL
+      SELECT r.returned_at, 'return', r.id
+      FROM returns r JOIN orders o ON o.id = r.order_id
+      WHERE o.customer_id = 5
+      ORDER BY 1;
+    ordered: true
+    hints:
+      - "Two queries with the same 3-column shape, stacked."
+      - "Returns don't have a customer_id: join to orders to find customer 5's returns."
+      - "SELECT ordered_at, 'order', id FROM orders WHERE customer_id = 5 UNION ALL SELECT r.returned_at, 'return', r.id FROM returns r JOIN orders o ON o.id = r.order_id WHERE o.customer_id = 5 ORDER BY 1;"
+    explain: |
+      Each side is a complete query with its own FROM and WHERE. The single `ORDER BY` at the end sorts the **combined** result. `ORDER BY 1` means "the first column".
+  - prompt: |
+      The CEO wants a tiny summary table with two columns, label and count, and three rows: `orders`, `payments`, `returns`.
+    solution: |
+      SELECT 'orders', count(*) FROM orders
+      UNION ALL
+      SELECT 'payments', count(*) FROM payments
+      UNION ALL
+      SELECT 'returns', count(*) FROM returns;
+    hints:
+      - "Three one-row queries, stacked."
+      - "Each query: SELECT 'label', count(*) FROM table"
+      - "SELECT 'orders', count(*) FROM orders UNION ALL SELECT 'payments', count(*) FROM payments UNION ALL SELECT 'returns', count(*) FROM returns;"
+    explain: |
+      UNION ALL turns several unrelated aggregates into one report table. Column names come from the first query.
+  - prompt: |
+      Customer success wants a list of customers to call: anyone who **used a coupon** on an order **or** has **returned** something. Each customer id **once**.
+    solution: |
+      SELECT customer_id FROM orders WHERE coupon_code IS NOT NULL
+      UNION
+      SELECT o.customer_id FROM returns r JOIN orders o ON o.id = r.order_id;
+    hints:
+      - "Two lists of customer ids; some ids appear in both (and many times in each)."
+      - "UNION (without ALL) removes duplicates across the whole result."
+      - "SELECT customer_id FROM orders WHERE coupon_code IS NOT NULL UNION SELECT o.customer_id FROM returns r JOIN orders o ON o.id = r.order_id;"
+    explain: |
+      `UNION` de-duplicates everything, including repeats **within** one side. That's exactly "each id once". `UNION ALL` would list a customer once per coupon order plus once per return.
+keyidea:
+  - "`A UNION ALL B` stacks B's rows under A's. Same **number** of columns, compatible types, matched **by position**."
+  - "`UNION` also removes duplicate rows (it's UNION ALL + DISTINCT). It's slower; use it only when you want de-duplication."
+  - "Column names come from the first query. One `ORDER BY` at the very end sorts everything."
+  - "JOIN adds **columns** (side by side); UNION adds **rows** (on top)."
+---
+## Why
+
+Support wants a customer's **timeline**: orders and returns, in date order, in one list. They're different tables with different columns, and a JOIN would put them **side by side**, pairing every order with every return. We want them **stacked**: one list, one row per event.
+
+## What
+
+`UNION ALL` glues the rows of two queries together, top to bottom:
+
+| at | event | id |
+|---|---|---|
+| 2024-02-03 | order | 812 |
+| 2024-05-19 | order | 1033 |
+| ⬇ *UNION ALL* | | |
+| 2024-05-25 | return | 41 |
+
+Rules: both queries return the **same number of columns**, matched **by position** (not by name), with compatible types.
+
+`UNION` (no ALL) does the same and then removes duplicate rows.
+
+> **Mental model:** JOIN is gluing sheets side by side. UNION is stacking sheets on top of each other.
+
+## How
+
+```sql
+SELECT ordered_at, 'order', id FROM orders
+UNION ALL
+SELECT returned_at, 'return', id FROM returns
+ORDER BY 1 DESC;
+```
+
+## Gotcha
+
+Columns match by **position**, not name. Swap two columns on one side and Postgres happily stacks dates under ids if the types allow it, or fails with a type error if not. Write each side's columns in the same order, and alias them in the first query.

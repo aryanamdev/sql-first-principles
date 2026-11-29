@@ -1,0 +1,78 @@
+---
+level: 1
+title: Removing duplicates with DISTINCT
+example: |
+  SELECT DISTINCT method
+  FROM payments;
+predict:
+  question: "Products belong to 5 named categories, and one product (Mystery Box) has a **NULL** category. How many rows?"
+  sql: |
+    SELECT DISTINCT category FROM products;
+  kind: rowcount
+exercises:
+  - prompt: |
+      Finance needs the list of **order statuses** that exist in the data: each status once.
+    solution: |
+      SELECT DISTINCT status FROM orders;
+    hints:
+      - "1,500 orders, but only a handful of different statuses."
+      - "Put DISTINCT right after SELECT."
+      - "SELECT DISTINCT status FROM orders;"
+    explain: |
+      `DISTINCT` collapses identical rows into one. 1,500 rows in, 5 rows out.
+  - prompt: |
+      Marketing wants every **coupon code that was actually used**, each once (no NULL row).
+    solution: |
+      SELECT DISTINCT coupon_code FROM orders WHERE coupon_code IS NOT NULL;
+    hints:
+      - "DISTINCT treats NULL as a value, so it shows up as one row."
+      - "Filter NULLs out with WHERE first."
+      - "SELECT DISTINCT coupon_code FROM orders WHERE coupon_code IS NOT NULL;"
+    explain: |
+      `WHERE` runs before `DISTINCT` (which happens during `SELECT`), so the NULLs are gone before de-duplication.
+  - prompt: |
+      Growth wants to know **which customers have ordered at least once**: one row per **customer_id**.
+    solution: |
+      SELECT DISTINCT customer_id FROM orders;
+    hints:
+      - "Every order has a customer_id; repeat customers appear many times."
+      - "De-duplicate customer_id."
+      - "SELECT DISTINCT customer_id FROM orders;"
+    explain: |
+      Each customer appears once, however many orders they placed. Compare the count with the 201 rows in `customers`: the difference is customers who never ordered.
+keyidea:
+  - "`SELECT DISTINCT` removes duplicate **rows** from the result."
+  - "It compares **all selected columns together**: `DISTINCT a, b` gives unique *pairs*."
+  - "For DISTINCT, NULLs count as equal: all NULLs collapse into one row."
+  - "DISTINCT can't fix messy data: `'Mumbai'` and `'mumbai'` are different values."
+---
+## Why
+
+Finance asks: *"Which payment methods do customers use?"* There are 1,178 payments, but they only want the short list of **different** methods. Duplicates hide the answer.
+
+## What
+
+`DISTINCT` removes **duplicate rows from the result**. Two rows are duplicates when **every selected column** matches.
+
+It happens at the `SELECT` step: FROM → WHERE → **SELECT DISTINCT** → ORDER BY → LIMIT.
+
+> **Mental model:** pour the result rows through a sieve that only lets the first copy of each unique row through.
+
+## How
+
+```sql
+SELECT DISTINCT method FROM payments;
+SELECT DISTINCT category FROM products ORDER BY category;
+```
+
+## Gotcha
+
+1. **DISTINCT applies to the whole row**, not just the first column:
+
+   ```sql
+   SELECT DISTINCT city, name FROM customers;   -- unique (city, name) pairs, not unique cities
+   ```
+
+2. **DISTINCT can't see that values mean the same thing.** Run `SELECT DISTINCT city FROM customers;`: you'll get `Mumbai`, `mumbai` and `MUMBAI ` as three "different" cities. The next lessons fix that.
+
+3. Reaching for `DISTINCT` to make duplicates "go away" often hides a real bug (usually a bad JOIN; see Level 2). First ask **why** there are duplicates.

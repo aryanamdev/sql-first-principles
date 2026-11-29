@@ -1,0 +1,83 @@
+---
+level: 1
+title: Top-N and pages with LIMIT and OFFSET
+example: |
+  SELECT name, price
+  FROM products
+  ORDER BY price DESC
+  LIMIT 5;
+predict:
+  question: "There are 24 products. How many rows does `LIMIT 100` return?"
+  sql: |
+    SELECT * FROM products ORDER BY price LIMIT 100;
+  kind: rowcount
+exercises:
+  - prompt: |
+      The homepage banner shows the **3 most expensive products**: **name and price**, priciest first.
+    solution: |
+      SELECT name, price FROM products ORDER BY price DESC LIMIT 3;
+    ordered: true
+    hints:
+      - "Sort first, then cut."
+      - "ORDER BY price DESC, then LIMIT."
+      - "SELECT name, price FROM products ORDER BY price DESC LIMIT 3;"
+    explain: |
+      `ORDER BY` runs before `LIMIT`, so the 3 you keep are the 3 most expensive, not 3 random rows.
+  - prompt: |
+      The live-orders ticker shows the **5 most recent orders**: **id and ordered_at**, newest first.
+    solution: |
+      SELECT id, ordered_at FROM orders ORDER BY ordered_at DESC LIMIT 5;
+    ordered: true
+    hints:
+      - "Most recent = largest timestamp."
+      - "ORDER BY ordered_at DESC, then LIMIT 5."
+      - "SELECT id, ordered_at FROM orders ORDER BY ordered_at DESC LIMIT 5;"
+    explain: |
+      Newest first is `DESC` on the timestamp; `LIMIT 5` keeps the first five.
+  - prompt: |
+      The product list shows **5 products per page, sorted by name**. Return **page 2**: just the **name** column.
+    solution: |
+      SELECT name FROM products ORDER BY name LIMIT 5 OFFSET 5;
+    ordered: true
+    hints:
+      - "Page 2 means skip page 1's rows."
+      - "OFFSET skips rows; LIMIT keeps rows. Page n skips (n−1) × 5."
+      - "ORDER BY name LIMIT 5 OFFSET 5"
+    explain: |
+      `OFFSET 5` skips the first page, `LIMIT 5` keeps the next five. Page *n* = `LIMIT 5 OFFSET (n−1)*5`.
+keyidea:
+  - "`LIMIT n` keeps at most n rows: it's a ceiling, not a promise."
+  - "`LIMIT` without `ORDER BY` gives *some* n rows, not the *top* n."
+  - "`OFFSET k` skips k rows: page n = `LIMIT size OFFSET (n−1)*size`."
+  - "Ties at the cut-off are picked arbitrarily; use `FETCH FIRST n ROWS WITH TIES` to include them."
+---
+## Why
+
+Nobody reads 1,500 rows. The homepage needs *the top 3*. A product list shows *page 2 of 5*. You need to keep only a slice of the sorted result.
+
+## What
+
+- `LIMIT n`: keep the first n rows.
+- `OFFSET k`: skip the first k rows, then apply LIMIT.
+
+They run **last** on the assembly line: FROM → WHERE → SELECT → ORDER BY → **LIMIT/OFFSET**. So the cut happens **after** sorting.
+
+> **Mental model:** a sorted deck of cards. `OFFSET` deals cards onto the discard pile; `LIMIT` deals the next few into your hand.
+
+## How
+
+```sql
+SELECT name, price FROM products ORDER BY price DESC LIMIT 5;          -- top 5
+SELECT name FROM products ORDER BY name LIMIT 5 OFFSET 10;             -- page 3
+```
+
+## Gotcha
+
+**Ties at the boundary.** If the 3rd and 4th most expensive products had the same price, `LIMIT 3` would keep one of them **arbitrarily**. If a stakeholder says *"top 3, ties included"*, use:
+
+```sql
+SELECT name, price FROM products ORDER BY price DESC
+FETCH FIRST 3 ROWS WITH TIES;
+```
+
+Also: large `OFFSET`s are slow on big tables, because Postgres still has to walk past every skipped row. (Level 4 shows *keyset pagination*.)

@@ -1,0 +1,78 @@
+---
+level: 0
+title: Tables, rows, columns, and types
+example: |
+  SELECT * FROM order_items;
+predict:
+  question: "Both sides are **text** (they're in quotes). Is `'10'` less than `'9'`? Answer `true` or `false`."
+  sql: |
+    SELECT '10' < '9';
+  kind: value
+exercises:
+  - prompt: |
+      Use Postgres as a calculator. Ask it whether the **number** 10 is less than the **number** 9 (no quotes).
+    solution: |
+      SELECT 10 < 9;
+    hints:
+      - "You can SELECT an expression without any FROM."
+      - "Numbers are written without quotes; the operator is <."
+      - "SELECT 10 < 9;"
+    explain: |
+      `SELECT` doesn't need a table: it can evaluate any expression. As **numbers**, 10 < 9 is `false`. Compare with the Predict box above, where the same digits as **text** gave `true`. Same characters, different type, different answer.
+  - prompt: |
+      Finance wants to see the raw line items: **every row of `order_items`**. Look at the result and notice: there is no "total" column, and one order appears on several rows.
+    solution: |
+      SELECT * FROM order_items;
+    hints:
+      - "Same pattern as the previous lesson."
+      - "SELECT * FROM <table>;"
+      - "SELECT * FROM order_items;"
+    explain: |
+      Each row is **one product inside one order**. Order 3 with 4 different products = 4 rows. That's the "one row = one thing" rule: here the *thing* is an order line, not an order.
+keyidea:
+  - A **table** holds one kind of thing (customers, orders). A **row** is one of those things. A **column** is one attribute of it.
+  - Every column has a **type** (integer, numeric, text, date, timestamptz, boolean). The type is a promise about every value in that column.
+  - "Types decide behaviour: `'10' < '9'` is true as text, `10 < 9` is false as numbers."
+  - "`SELECT` works without a table: `SELECT 2 + 2;` is a calculator."
+---
+## Why
+
+In ShopKart's old spreadsheet, the price column contained `2499`, `₹2,499`, `2499.00` and `TBD`. Try to SUM that. A database prevents this by giving every column a **type**, checked on every write.
+
+## What
+
+| Word | Meaning | ShopKart example |
+|---|---|---|
+| **Table** | one kind of thing (a noun) | `products` |
+| **Row** | one instance of that thing | the *Wireless Earbuds* product |
+| **Column** | one attribute, same type for every row | `price numeric(10,2)` |
+
+Common Postgres types you'll see here:
+
+- `integer`: whole numbers (ids, stock, quantity)
+- `numeric(10,2)`: exact decimals; use for **money** (never floats for money)
+- `text`: any string
+- `date`: a calendar day: `2024-03-15`
+- `timestamptz`: an exact moment in time, with time zone
+- `boolean`: `true` / `false`
+
+> **Mental model:** a column's type is a **promise**. The database refuses any value that would break it, so every query can trust it.
+
+## How
+
+Each row of `order_items` is *one product within one order*:
+
+```sql
+SELECT * FROM order_items;
+```
+
+And `SELECT` can work with no table at all: it's a calculator:
+
+```sql
+SELECT 2 + 2;
+SELECT 'Shop' || 'Kart';   -- || glues text together
+```
+
+## Gotcha
+
+Text compares **character by character**, like a dictionary: `'10'` vs `'9'` → compare `'1'` with `'9'` → `'1'` comes first, so `'10' < '9'` is **true**. If someone stores numbers as text, sorting and comparisons break *silently*, no error, just wrong answers. That's why picking the right type matters.

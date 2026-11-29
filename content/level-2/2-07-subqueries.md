@@ -1,0 +1,95 @@
+---
+level: 2
+title: "Subqueries: a query inside a query"
+example: |
+  SELECT name, price
+  FROM products
+  WHERE price > (SELECT avg(price) FROM products)
+  ORDER BY price DESC;
+predict:
+  question: "Each subquery returns one value. What does the outer query return?"
+  sql: |
+    SELECT (SELECT max(price) FROM products) - (SELECT min(price) FROM products);
+  kind: value
+exercises:
+  - prompt: |
+      Merchandising wants products **cheaper than the average product price**: name and price.
+    solution: |
+      SELECT name, price FROM products
+      WHERE price < (SELECT avg(price) FROM products);
+    hints:
+      - "You can't write WHERE price < avg(price): aggregates aren't allowed in WHERE."
+      - "Compute the average in its own little query, in parentheses."
+      - "SELECT name, price FROM products WHERE price < (SELECT avg(price) FROM products);"
+    explain: |
+      The inner query runs first and returns **one value** (≈ 1953). The outer query then compares every product to that number.
+  - prompt: |
+      The Pune city manager wants every order placed by a **Pune** customer: order id and ordered_at. City spelling is messy (case, spaces).
+    solution: |
+      SELECT id, ordered_at FROM orders
+      WHERE customer_id IN (SELECT id FROM customers WHERE lower(trim(city)) = 'pune');
+    hints:
+      - "First: which customer ids are in Pune? That's a list."
+      - "Use IN (subquery): the subquery returns one column of ids."
+      - "SELECT id, ordered_at FROM orders WHERE customer_id IN (SELECT id FROM customers WHERE lower(trim(city)) = 'pune');"
+    explain: |
+      `IN (subquery)` checks membership in a **list** the subquery produces. A JOIN would also work; IN reads closer to the question ("orders whose customer is one of these").
+  - prompt: |
+      *"What was the very last order of the year?"* Return its **id, customer_id and ordered_at**.
+    solution: |
+      SELECT id, customer_id, ordered_at FROM orders
+      WHERE ordered_at = (SELECT max(ordered_at) FROM orders);
+    hints:
+      - "Find the latest timestamp first, then the order(s) with that timestamp."
+      - "WHERE ordered_at = (SELECT max(…) …)"
+      - "SELECT id, customer_id, ordered_at FROM orders WHERE ordered_at = (SELECT max(ordered_at) FROM orders);"
+    explain: |
+      `ORDER BY ordered_at DESC LIMIT 1` also works, but if two orders tied for last, it would silently pick one. `= (SELECT max(…))` returns **all** of them.
+keyidea:
+  - "A **subquery** is a full SELECT in parentheses, used where a value or a list is expected."
+  - "**Scalar** subquery: returns one value → use with `=`, `<`, `>`."
+  - "**List** subquery: returns one column of many rows → use with `IN`."
+  - "Great for comparing rows to an aggregate (`price > (SELECT avg(price) …)`), which WHERE can't do directly."
+---
+## Why
+
+*"Which products cost more than average?"* We know `WHERE price > avg(price)` fails: WHERE runs before aggregates exist. We could run two queries (find the average, copy the number, paste it into a second query), but the average changes whenever prices change. We want the database to **compute the number and use it** in one go.
+
+## What
+
+A **subquery** is a SELECT inside parentheses, placed where a value or list would go. Postgres runs it and substitutes the result.
+
+```
+WHERE price > (SELECT avg(price) FROM products)
+         ↓ runs first, returns 1953.17
+WHERE price > 1953.17
+```
+
+Two shapes so far:
+
+| Subquery returns | Use it with | Example |
+|---|---|---|
+| one value (1 row × 1 column) | `=`, `<`, `>` … | `price > (SELECT avg(price) …)` |
+| one column, many rows | `IN`, `NOT IN` | `customer_id IN (SELECT id …)` |
+
+## How
+
+```sql
+SELECT id FROM orders
+WHERE customer_id IN (
+  SELECT id FROM customers WHERE city = 'Delhi'
+);
+```
+
+Indent the inner query and read it **first**: what does it return? Then read the outer one.
+
+## Gotcha
+
+`=` expects **one** value. If the subquery returns several rows:
+
+```sql
+WHERE customer_id = (SELECT id FROM customers WHERE city = 'Delhi')
+-- ERROR: more than one row returned by a subquery used as an expression
+```
+
+Use `IN` for lists. (It might even work today with one Delhi customer, then break when a second one signs up.)

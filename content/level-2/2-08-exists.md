@@ -1,0 +1,104 @@
+---
+level: 2
+title: "EXISTS and the NOT IN trap"
+dataset: rides
+example: |
+  -- Drivers who received at least one 1-star rating.
+  SELECT d.id, d.name
+  FROM drivers d
+  WHERE EXISTS (
+    SELECT 1
+    FROM trips t JOIN ratings r ON r.trip_id = t.id
+    WHERE t.driver_id = d.id AND r.stars = 1
+  );
+predict:
+  question: "Five drivers have never had a trip. What count does this `NOT IN` query return?"
+  sql: |
+    SELECT count(*) FROM drivers
+    WHERE id NOT IN (SELECT driver_id FROM trips);
+  kind: value
+exercises:
+  - prompt: |
+      Onboarding wants drivers with **no trips at all**: id and name. Some trips have no driver (`driver_id` is NULL), so be careful.
+    solution: |
+      SELECT d.id, d.name FROM drivers d
+      WHERE NOT EXISTS (SELECT 1 FROM trips t WHERE t.driver_id = d.id);
+    hints:
+      - "Did you try NOT IN? Run the predict box above to see why it fails here."
+      - "NOT EXISTS asks 'is there no matching row?' and is NULL-safe."
+      - "… WHERE NOT EXISTS (SELECT 1 FROM trips t WHERE t.driver_id = d.id);"
+    explain: |
+      `NOT EXISTS` only cares whether **any row** matches `t.driver_id = d.id`. NULL driver_ids never match, so they simply don't count, instead of poisoning the whole result like they do with `NOT IN`.
+  - prompt: |
+      Quality team: drivers who **have completed trips** but have **never received a 5-star rating**. Show id and name.
+    solution: |
+      SELECT d.id, d.name FROM drivers d
+      WHERE EXISTS (SELECT 1 FROM trips t WHERE t.driver_id = d.id AND t.status = 'completed')
+        AND NOT EXISTS (
+          SELECT 1 FROM trips t JOIN ratings r ON r.trip_id = t.id
+          WHERE t.driver_id = d.id AND r.stars = 5
+        );
+    hints:
+      - "Two conditions about other tables: one must exist, one must not."
+      - "EXISTS (completed trip for this driver) AND NOT EXISTS (5-star rating on one of their trips)."
+      - "The second subquery joins trips to ratings: … NOT EXISTS (SELECT 1 FROM trips t JOIN ratings r ON r.trip_id = t.id WHERE t.driver_id = d.id AND r.stars = 5)"
+    explain: |
+      Each subquery is **correlated**: it mentions `d.id` from the outer query, so it's re-asked for every driver. Combining EXISTS and NOT EXISTS reads almost like the English request.
+  - prompt: |
+      Finance wants zones where **at least one trip** had a fare **above ₹500**: just the zone name.
+    solution: |
+      SELECT z.zone FROM surge_zones z
+      WHERE EXISTS (SELECT 1 FROM trips t WHERE t.zone_id = z.id AND t.fare > 500);
+    hints:
+      - "One row per zone, so don't JOIN to trips (that would repeat zones)."
+      - "WHERE EXISTS (SELECT 1 FROM trips … for this zone … fare > 500)"
+      - "SELECT z.zone FROM surge_zones z WHERE EXISTS (SELECT 1 FROM trips t WHERE t.zone_id = z.id AND t.fare > 500);"
+    explain: |
+      A JOIN would return a zone once **per** expensive trip. `EXISTS` returns each zone once: it stops at the first match.
+keyidea:
+  - "`EXISTS (subquery)` is true if the subquery returns **at least one row**. What it selects doesn't matter (`SELECT 1` is the convention)."
+  - "A **correlated** subquery refers to the outer row (`t.driver_id = d.id`) and is evaluated per outer row."
+  - "`x NOT IN (list)` returns **no rows at all** if the list contains a NULL. Use `NOT EXISTS` instead."
+  - "EXISTS never duplicates outer rows, unlike a JOIN."
+---
+## Why
+
+*"Which drivers have never had a trip?"* The natural English is *"drivers whose id is **not in** the trips table"*, and `NOT IN` returns **zero rows** on ZipRide, even though five drivers have no trips. No error, just a wrong answer. Understanding why requires NULL logic from Level 1, and the fix is a new tool: `EXISTS`.
+
+## What
+
+**Why NOT IN breaks.** Some trips have `driver_id = NULL` (nobody accepted). So the list contains a NULL:
+
+```
+57 NOT IN (1, 2, …, NULL)
+= 57 <> 1 AND 57 <> 2 AND … AND 57 <> NULL
+= true AND true AND … AND unknown
+= unknown   →  WHERE drops the row
+```
+
+One NULL in the list makes `NOT IN` unknown for **every** row.
+
+**EXISTS** asks a yes/no question: *does this subquery return any row?*
+
+```sql
+WHERE NOT EXISTS (SELECT 1 FROM trips t WHERE t.driver_id = d.id)
+```
+
+For driver 57 the subquery finds nothing → `NOT EXISTS` is **true**. NULLs never match `=`, so they're harmless.
+
+> **Mental model:** EXISTS sends a scout into another table for each row: "find me at least one match." It reports back only yes or no.
+
+## How
+
+```sql
+SELECT … FROM outer_table o
+WHERE [NOT] EXISTS (
+  SELECT 1 FROM other_table x
+  WHERE x.fk = o.id         -- the correlation
+    AND …                   -- extra conditions
+);
+```
+
+## Gotcha
+
+Only `NOT IN` is dangerous: `IN` with NULLs still finds real matches. Rule of thumb: **never use NOT IN with a subquery**; use NOT EXISTS (or the LEFT JOIN … IS NULL anti-join from earlier).

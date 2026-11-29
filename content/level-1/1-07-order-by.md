@@ -1,0 +1,79 @@
+---
+level: 1
+title: Sorting with ORDER BY
+example: |
+  SELECT name, price
+  FROM products
+  ORDER BY price DESC;
+predict:
+  question: "Some customers have a NULL city. In Postgres, when sorting **DESC**, where do NULLs go? Type the first value you expect (`NULL`, or a city name)."
+  sql: |
+    SELECT city FROM customers ORDER BY city DESC;
+  kind: value
+exercises:
+  - prompt: |
+      Build a budget-friendly catalogue: **name and price**, **cheapest first**. Products with the same price: **alphabetical by name**.
+    solution: |
+      SELECT name, price FROM products ORDER BY price, name;
+    ordered: true
+    hints:
+      - "ORDER BY sorts ascending (smallest first) by default."
+      - "Add a second sort column for ties, separated by a comma."
+      - "SELECT name, price FROM products ORDER BY price, name;"
+    explain: |
+      `ORDER BY price, name` sorts by price; only when prices tie does `name` decide. Two products cost 599 and two cost 999; without the tie-breaker, their order would be random.
+  - prompt: |
+      The catalogue team wants **category, name, price**: categories **A→Z**, and inside each category the **most expensive first**.
+    solution: |
+      SELECT category, name, price FROM products ORDER BY category, price DESC;
+    ordered: true
+    hints:
+      - "Each sort column has its own direction."
+      - "category ascending, then price descending."
+      - "ORDER BY category ASC, price DESC"
+    explain: |
+      Directions apply **per column**: `ORDER BY category, price DESC` means category ascending, then price descending. The NULL-category *Mystery Box* sorts last (NULLs are "largest" in Postgres).
+  - prompt: |
+      Growth wants the **newest signups first**: show **id, name, signup_date**. If two customers signed up the same day, **lower id first**.
+    solution: |
+      SELECT id, name, signup_date FROM customers ORDER BY signup_date DESC, id;
+    ordered: true
+    hints:
+      - "Newest first means descending dates."
+      - "Add id as a tie-breaker, ascending."
+      - "ORDER BY signup_date DESC, id"
+    explain: |
+      Dates sort chronologically. `DESC` puts the latest on top; `id` breaks ties deterministically.
+keyidea:
+  - "**Without ORDER BY, row order is undefined**: never rely on it, even if it looks sorted."
+  - "`ORDER BY a, b` sorts by a; b only breaks ties. Each column has its own `ASC`/`DESC`."
+  - "Postgres puts NULLs **last** in ASC and **first** in DESC (`NULLS FIRST/LAST` overrides)."
+  - "ORDER BY runs **after** SELECT, so it can use aliases."
+---
+## Why
+
+A table is a **set** of rows. Sets have no order. If you don't ask for an order, Postgres returns rows in whatever order is cheapest for it, and that can change when data grows, an index is added, or Postgres is upgraded. A report that "was sorted yesterday" can quietly stop being sorted.
+
+## What
+
+`ORDER BY` sorts the final result:
+
+- `ASC` (default): smallest first: 1→9, A→Z, oldest→newest
+- `DESC`: largest first
+- Several columns: the first decides; the next only breaks **ties**.
+
+Sorting runs near the end of the line, **after `SELECT`**, so it can use aliases: `ORDER BY margin DESC` works.
+
+> **Mental model:** sorting a stack of index cards. First pile by category; within each pile, by price.
+
+## How
+
+```sql
+ORDER BY price DESC
+ORDER BY category, price DESC
+ORDER BY city NULLS FIRST
+```
+
+## Gotcha
+
+**Ties.** `ORDER BY price` with two products at 599 returns them in an **arbitrary** order, and it may differ between runs. Anything that depends on exact order (pagination, "top 3", exports compared by diff) needs a **unique tie-breaker**, usually the primary key: `ORDER BY price, id`.

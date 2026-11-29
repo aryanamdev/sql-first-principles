@@ -1,0 +1,108 @@
+---
+level: 2
+title: "CASE: if/else inside a query"
+dataset: rides
+example: |
+  SELECT id, distance_km,
+         CASE
+           WHEN distance_km < 5  THEN 'short'
+           WHEN distance_km < 15 THEN 'medium'
+           ELSE 'long'
+         END AS band
+  FROM trips
+  LIMIT 10;
+predict:
+  question: "Remember three-valued logic. What does this return?"
+  sql: |
+    SELECT CASE WHEN NULL = NULL THEN 'equal' ELSE 'not equal' END;
+  kind: value
+exercises:
+  - prompt: |
+      Pricing wants every **completed** trip labelled by distance: `short` (under 5 km), `medium` (5 to under 15 km), `long` (15 km+). Columns: trip id, band.
+    solution: |
+      SELECT id,
+             CASE WHEN distance_km < 5 THEN 'short'
+                  WHEN distance_km < 15 THEN 'medium'
+                  ELSE 'long' END
+      FROM trips
+      WHERE status = 'completed';
+    hints:
+      - "CASE WHEN … THEN … WHEN … THEN … ELSE … END"
+      - "Branches are checked top to bottom; the first true one wins, so the second branch only needs < 15."
+      - "SELECT id, CASE WHEN distance_km < 5 THEN 'short' WHEN distance_km < 15 THEN 'medium' ELSE 'long' END FROM trips WHERE status = 'completed';"
+    explain: |
+      Because the first matching `WHEN` wins, `distance_km < 15` in the second branch effectively means "5 to under 15".
+  - prompt: |
+      Now **count all trip requests per band** (same bands, every status). Columns: band, count.
+    solution: |
+      SELECT CASE WHEN distance_km < 5 THEN 'short'
+                  WHEN distance_km < 15 THEN 'medium'
+                  ELSE 'long' END AS band,
+             count(*)
+      FROM trips
+      GROUP BY band;
+    hints:
+      - "A CASE expression can be grouped like any column."
+      - "Give it an alias and GROUP BY the alias (Postgres allows that)."
+      - "SELECT CASE … END AS band, count(*) FROM trips GROUP BY band;"
+    explain: |
+      You just created a category that doesn't exist in the data, then grouped by it. That's how most "segments" in dashboards are built.
+  - prompt: |
+      Ops wants **one row per zone_id** with two columns side by side: the number of **completed** trips and the number of trips **cancelled by anyone** (rider or driver). Columns: zone_id, completed, cancelled.
+    solution: |
+      SELECT zone_id,
+             count(CASE WHEN status = 'completed' THEN 1 END),
+             count(CASE WHEN status LIKE 'cancelled%' THEN 1 END)
+      FROM trips
+      GROUP BY zone_id;
+    hints:
+      - "GROUP BY zone_id gives one row per zone; you need two different counts in it."
+      - "count() ignores NULLs. A CASE without ELSE returns NULL when nothing matches."
+      - "count(CASE WHEN status = 'completed' THEN 1 END), count(CASE WHEN status LIKE 'cancelled%' THEN 1 END)"
+    explain: |
+      **Conditional aggregation**: the CASE turns each row into 1 (counted) or NULL (ignored). Each `count(CASE …)` counts a different subset of the same bucket.
+keyidea:
+  - "`CASE WHEN cond THEN x … ELSE y END` is SQL's if/else. It returns a value, so it goes anywhere a value can."
+  - "Branches are tested **top to bottom**; the first true one wins."
+  - "No ELSE means NULL when nothing matches."
+  - "**Conditional aggregation:** `count(CASE WHEN … THEN 1 END)` or `sum(CASE WHEN … THEN x ELSE 0 END)` counts a subset inside each group."
+---
+## Why
+
+Pricing thinks in **bands** (short, medium, long trips) but the database stores exact kilometres. Ops wants completed and cancelled trips **side by side** in one row per zone, but `status` is a single column. We need logic: *if this, then that*.
+
+## What
+
+`CASE` evaluates conditions top to bottom and returns the value of the first one that's true:
+
+```
+CASE
+  WHEN distance_km < 5  THEN 'short'    ← 3.2 km stops here
+  WHEN distance_km < 15 THEN 'medium'   ← 9.0 km stops here
+  ELSE 'long'                           ← everything else
+END
+```
+
+It's an **expression**: it produces one value per row, just like `price * 2` does. So you can use it in SELECT, WHERE, GROUP BY, ORDER BY, and **inside aggregates**.
+
+## How
+
+```sql
+SELECT zone_id,
+       count(CASE WHEN status = 'completed' THEN 1 END) AS completed,
+       sum(CASE WHEN status = 'completed' THEN fare ELSE 0 END) AS revenue
+FROM trips
+GROUP BY zone_id;
+```
+
+## Gotcha
+
+Order matters. This is a bug:
+
+```sql
+CASE WHEN distance_km < 15 THEN 'medium'
+     WHEN distance_km < 5  THEN 'short'   -- never reached!
+     ELSE 'long' END
+```
+
+Every short trip is also < 15, so it stops at the first branch. Write the **narrowest** condition first.

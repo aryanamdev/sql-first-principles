@@ -1,0 +1,97 @@
+---
+level: 3
+title: "Deduplication: finding and removing repeats"
+example: |
+  -- Which orders were paid more than once?
+  SELECT order_id, count(*) AS payments, min(paid_at), max(paid_at)
+  FROM payments
+  GROUP BY order_id
+  HAVING count(*) > 1;
+predict:
+  question: "Customer 201 re-registered with customer 5's email. Some customers have NULL emails. How many groups does this return?"
+  sql: |
+    SELECT email, count(*)
+    FROM customers
+    GROUP BY email
+    HAVING count(*) > 1;
+  kind: rowcount
+exercises:
+  - prompt: |
+      Finance wants the **double-charged orders**: order_id and number of payment rows, for orders with more than one payment.
+    solution: |
+      SELECT order_id, count(*)
+      FROM payments
+      GROUP BY order_id
+      HAVING count(*) > 1;
+    hints:
+      - "Duplicates = a key that appears more than once."
+      - "GROUP BY the key, keep groups with count(*) > 1."
+      - "SELECT order_id, count(*) FROM payments GROUP BY order_id HAVING count(*) > 1;"
+    explain: |
+      Step one of any dedup: **define the key** that should be unique (here, one payment per order) and find where it isn't.
+  - prompt: |
+      Build a **clean payments list**: one row per order, keeping the **earliest** payment (ties: lowest payment id). Columns: payment id, order_id, amount.
+    solution: |
+      WITH ranked AS (
+        SELECT id, order_id, amount,
+               row_number() OVER (PARTITION BY order_id ORDER BY paid_at, id) AS n
+        FROM payments
+      )
+      SELECT id, order_id, amount FROM ranked WHERE n = 1;
+    hints:
+      - "Number the payments inside each order, earliest first."
+      - "row_number() OVER (PARTITION BY order_id ORDER BY paid_at, id), then keep n = 1."
+      - "WITH ranked AS (SELECT id, order_id, amount, row_number() OVER (PARTITION BY order_id ORDER BY paid_at, id) AS n FROM payments) SELECT id, order_id, amount FROM ranked WHERE n = 1;"
+    explain: |
+      The general dedup pattern: **partition by the key, order by which copy wins, keep #1**. Swap the ORDER BY to keep the latest, the largest, or the most complete row.
+  - prompt: |
+      Support wants **each customer's most recent order**: customer_id, order id, ordered_at. Use Postgres's `DISTINCT ON`.
+    solution: |
+      SELECT DISTINCT ON (customer_id) customer_id, id, ordered_at
+      FROM orders
+      ORDER BY customer_id, ordered_at DESC;
+    hints:
+      - "DISTINCT ON (key) keeps the first row of each key group, according to ORDER BY."
+      - "ORDER BY must start with the DISTINCT ON column, then say which row is 'first'."
+      - "SELECT DISTINCT ON (customer_id) customer_id, id, ordered_at FROM orders ORDER BY customer_id, ordered_at DESC;"
+    explain: |
+      `DISTINCT ON` is a Postgres shortcut for the row_number pattern when you only need #1. It's shorter, but it isn't standard SQL, and it can't do "top 3".
+keyidea:
+  - "First **define the key** that should be unique. Find violations with `GROUP BY key HAVING count(*) > 1`."
+  - "Keep one copy per key: `row_number() OVER (PARTITION BY key ORDER BY <which wins>)`, keep n = 1."
+  - "Postgres shortcut: `SELECT DISTINCT ON (key) … ORDER BY key, <which wins>`."
+  - "`SELECT DISTINCT` only removes rows that are identical in **every** column: useless when duplicates differ by a timestamp or id."
+  - "Fix the source too: a UNIQUE constraint (Level 4) stops duplicates from being written."
+---
+## Why
+
+A payment gateway glitch charged some ShopKart orders **twice**, one second apart. Customer 5 signed up again as customer 201. Ratings in ZipRide were saved twice. Real data is full of duplicates, and every one of them inflates a count or a revenue number. `SELECT DISTINCT` doesn't help: the duplicate payments have different ids and timestamps, so no two rows are identical.
+
+## What
+
+Deduplication has three steps:
+
+1. **Define the key**: what should be unique? One payment per order. One account per email.
+2. **Find the violations**: `GROUP BY key HAVING count(*) > 1`.
+3. **Pick a survivor per key**: number the copies and keep #1.
+
+| payment | order | paid_at | row_number (PARTITION BY order ORDER BY paid_at, id) |
+|---|---|---|---|
+| 501 | 97 | 10:03:00 | 1 ✓ keep |
+| 1171 | 97 | 10:03:01 | 2 ✗ duplicate |
+| 502 | 98 | 11:20:00 | 1 ✓ keep |
+
+## How
+
+```sql
+WITH ranked AS (
+  SELECT *, row_number() OVER (PARTITION BY order_id ORDER BY paid_at, id) AS n
+  FROM payments
+)
+SELECT * FROM ranked WHERE n = 1;     -- survivors
+-- … WHERE n > 1 lists the copies to delete or refund
+```
+
+## Gotcha
+
+`GROUP BY email HAVING count(*) > 1` also reports the **NULL group**: all customers without an email land in one bucket and look like duplicates of each other. They aren't; they're unknown. Add `WHERE email IS NOT NULL`. And normalise before comparing: `lower(trim(email))`, or `Asha@x.com` and `asha@x.com ` slip through as different people.

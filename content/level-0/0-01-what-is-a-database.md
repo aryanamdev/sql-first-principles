@@ -1,0 +1,77 @@
+---
+level: 0
+title: What a database is (and why not a spreadsheet)
+example: |
+  SELECT * FROM products;
+predict:
+  question: Table names must match exactly. Will this query run?
+  sql: |
+    SELECT * FROM product;
+  kind: error
+exercises:
+  - prompt: |
+      The support team wants to look at **every customer** ShopKart has. Show the whole `customers` table.
+    solution: |
+      SELECT * FROM customers;
+    hints:
+      - "Same shape as the example: only the table changes."
+      - "The pattern is SELECT * FROM <table>; and the table is customers."
+      - "SELECT * FROM customers;"
+    explain: |
+      - `SELECT *`: give me every column.
+      - `FROM customers`: from the customers table.
+      - No filter, so you get every row: one per customer.
+  - prompt: |
+      Ops wants the raw list of **every order** ever placed. Show the whole `orders` table.
+    solution: |
+      SELECT * FROM orders;
+    hints:
+      - "Which table holds orders? Open Schema (top right) if unsure."
+      - "SELECT * FROM <table>;"
+      - "SELECT * FROM orders;"
+    explain: |
+      One row per order. Notice `customer_id`: an order doesn't copy the customer's name, it *points* to a row in `customers`. That's what makes it a *relational* database.
+keyidea:
+  - A **database** is a set of strict tables managed by software that enforces rules and answers questions.
+  - '**SQL** is how you ask: you describe *what* you want, the database figures out *how* to get it.'
+  - '`SELECT * FROM t;` means "every column, every row of table t".'
+  - "Names must match exactly: `product` is not `products`."
+---
+## Why
+
+ShopKart, an online store, started with a spreadsheet: one row per order. It worked, until:
+
+- Two people edited the same sheet and one overwrote the other's work.
+- Someone typed `two` in the quantity column, and every total after that broke.
+- The founder asked *"how much did Pune customers spend in March?"* and someone spent an hour filtering and scrolling.
+- The sheet hit 1,500 orders, 3,750 order lines and 1,178 payments across tabs, and became too slow to open.
+
+A spreadsheet holds data but doesn't **protect** it or **answer questions** about it. A database does both.
+
+## What
+
+A **database** is a collection of **tables**, managed by software (a *DBMS*; here, Postgres) that:
+
+1. **Enforces rules**: a quantity must be a number; an order must belong to a real customer.
+2. **Lets many people read and write safely** at the same time.
+3. **Answers questions** you ask in a language called **SQL**.
+
+> **Mental model:** a database is a set of very strict spreadsheets that know how they relate to each other, and instead of clicking around, you *ask* them questions.
+
+SQL is **declarative**: you describe the result you want, not the steps to get it. You never say "loop over every row"; you say "give me the rows where…".
+
+## How
+
+The simplest question you can ask is *"show me everything in this table"*:
+
+```sql
+SELECT * FROM products;
+```
+
+Read it out loud: **select** every column (`*`) **from** the `products` table. Press **Run** on the right and look at what comes back: that's ShopKart's whole catalogue.
+
+The semicolon `;` ends a statement, like a full stop ends a sentence.
+
+## Gotcha
+
+`SELECT *` is perfect for **exploring** a table you don't know. In real production code, avoid it: a real orders table might have 200 million rows and 60 columns. Pulling everything is slow, expensive, and can leak data you didn't need (like emails). Ask only for what you need, next level shows how.

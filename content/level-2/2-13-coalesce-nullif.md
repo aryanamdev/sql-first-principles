@@ -1,0 +1,95 @@
+---
+level: 2
+title: "COALESCE and NULLIF: taming NULLs"
+example: |
+  SELECT name,
+         coalesce(email, '(no email)') AS email,
+         coalesce(city, 'Unknown')     AS city
+  FROM customers
+  WHERE email IS NULL OR city IS NULL;
+predict:
+  question: "COALESCE returns its first non-NULL argument. What does this return?"
+  sql: |
+    SELECT coalesce(NULL, NULL, 'third', 'fourth');
+  kind: value
+exercises:
+  - prompt: |
+      Support wants a returns breakdown **per reason**, but a blank reason should read `not given`. Columns: reason, count.
+    solution: |
+      SELECT coalesce(reason, 'not given'), count(*)
+      FROM returns
+      GROUP BY coalesce(reason, 'not given');
+    hints:
+      - "Grouping on reason works, but the NULL bucket shows as NULL."
+      - "Replace NULL with a label using coalesce, and group by that same expression."
+      - "SELECT coalesce(reason, 'not given'), count(*) FROM returns GROUP BY coalesce(reason, 'not given');"
+    explain: |
+      `coalesce(reason, 'not given')` turns NULL into a readable label. Grouping by the same expression makes it a proper bucket.
+  - prompt: |
+      Finance wants **every product** with its **total revenue** from order_items (quantity × unit_price). Products that never sold must show **0**, not NULL. Columns: product name, revenue.
+    solution: |
+      SELECT p.name, coalesce(sum(i.quantity * i.unit_price), 0)
+      FROM products p
+      LEFT JOIN order_items i ON i.product_id = p.id
+      GROUP BY p.id, p.name;
+    hints:
+      - "LEFT JOIN keeps unsold products; their sum would be NULL."
+      - "Wrap the aggregate: coalesce(sum(…), 0)."
+      - "SELECT p.name, coalesce(sum(i.quantity * i.unit_price), 0) FROM products p LEFT JOIN order_items i ON i.product_id = p.id GROUP BY p.id, p.name;"
+    explain: |
+      `sum` over zero non-NULL values is NULL, not 0. `coalesce(sum(…), 0)` fixes the display. (Every ShopKart product happens to have sold, but the query must still be right for tomorrow's new product.)
+  - prompt: |
+      Inventory wants, per product, **units sold ÷ units in stock** (rounded to 2 decimals) to spot fast movers. Some products have **0 stock**; they must show **NULL** instead of crashing. Columns: product name, ratio.
+    solution: |
+      SELECT p.name, round(sum(i.quantity)::numeric / nullif(p.stock, 0), 2)
+      FROM products p
+      JOIN order_items i ON i.product_id = p.id
+      GROUP BY p.id, p.name, p.stock;
+    hints:
+      - "Dividing by 0 raises an error and kills the whole query."
+      - "nullif(stock, 0) turns 0 into NULL, and anything divided by NULL is NULL."
+      - "round(sum(i.quantity)::numeric / nullif(p.stock, 0), 2)"
+    explain: |
+      `nullif(a, b)` returns NULL when a = b, else a. So `x / nullif(stock, 0)` is `x / stock` normally and NULL for out-of-stock products. `::numeric` avoids integer division (7 / 2 = 3 for integers).
+keyidea:
+  - "`coalesce(a, b, c)` returns the **first non-NULL** argument. Use it for defaults: `coalesce(city, 'Unknown')`."
+  - "`coalesce(sum(x), 0)` turns the NULL from \"no matching rows\" into 0 after a LEFT JOIN."
+  - "`nullif(a, b)` returns NULL when a = b. Classic use: `x / nullif(y, 0)` avoids division-by-zero errors."
+  - "Integer ÷ integer truncates in Postgres: cast one side with `::numeric`."
+---
+## Why
+
+Reports full of `NULL` confuse people: is it zero, missing, or a bug? Finance wants products that never sold to show **0 revenue**; support wants a blank reason to say **"not given"**. And one product with 0 stock crashes the whole inventory report with *division by zero*. Two tiny functions fix all of this.
+
+## What
+
+**COALESCE** means "the first one that isn't NULL":
+
+| Expression | Result |
+|---|---|
+| `coalesce('Pune', 'Unknown')` | Pune |
+| `coalesce(NULL, 'Unknown')` | Unknown |
+| `coalesce(NULL, NULL, 0)` | 0 |
+
+**NULLIF** is the reverse: "turn this specific value **into** NULL":
+
+| Expression | Result |
+|---|---|
+| `nullif(5, 0)` | 5 |
+| `nullif(0, 0)` | NULL |
+| `10 / nullif(0, 0)` | NULL (no error) |
+
+## How
+
+```sql
+SELECT p.name,
+       coalesce(sum(i.quantity), 0)                  AS units,
+       sum(i.quantity)::numeric / nullif(p.stock, 0) AS sell_through
+FROM products p
+LEFT JOIN order_items i ON i.product_id = p.id
+GROUP BY p.id, p.name, p.stock;
+```
+
+## Gotcha
+
+`coalesce` changes **meaning**, not just display. `avg(coalesce(rating, 0))` treats "not rated" as "rated zero" and drags the average down. Before filling a NULL, ask: *is unknown really the same as zero here?*

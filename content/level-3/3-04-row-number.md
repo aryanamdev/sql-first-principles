@@ -1,0 +1,108 @@
+---
+level: 3
+title: "ROW_NUMBER: top-N per group"
+dataset: rides
+example: |
+  -- Number each rider's trips in time order, then keep #1: everyone's first trip.
+  WITH numbered AS (
+    SELECT rider_id, id, requested_at,
+           row_number() OVER (PARTITION BY rider_id ORDER BY requested_at) AS n
+    FROM trips
+  )
+  SELECT rider_id, id, requested_at
+  FROM numbered
+  WHERE n = 1
+  ORDER BY rider_id
+  LIMIT 10;
+predict:
+  question: "Will this run? It filters on the window function's alias in WHERE."
+  sql: |
+    SELECT id, row_number() OVER (ORDER BY fare DESC) AS rn
+    FROM trips
+    WHERE rn <= 3;
+  kind: error
+exercises:
+  - prompt: |
+      Growth wants every rider's **first trip request**: rider_id, trip id, requested_at.
+    solution: |
+      WITH numbered AS (
+        SELECT rider_id, id, requested_at,
+               row_number() OVER (PARTITION BY rider_id ORDER BY requested_at) AS n
+        FROM trips
+      )
+      SELECT rider_id, id, requested_at FROM numbered WHERE n = 1;
+    hints:
+      - "Number each rider's trips 1, 2, 3… by time, then keep number 1."
+      - "row_number() OVER (PARTITION BY rider_id ORDER BY requested_at), in a CTE; filter outside."
+      - "WITH numbered AS (SELECT rider_id, id, requested_at, row_number() OVER (PARTITION BY rider_id ORDER BY requested_at) AS n FROM trips) SELECT rider_id, id, requested_at FROM numbered WHERE n = 1;"
+    explain: |
+      `PARTITION BY rider_id` restarts the numbering for each rider; `ORDER BY requested_at` decides who gets 1. The filter must be outside, because WHERE runs before window functions.
+  - prompt: |
+      Marketing wants the **3 longest completed trips in each city** (city from the zone). Ties on distance: lower trip id first. Columns: city, trip id, distance_km.
+    solution: |
+      WITH ranked AS (
+        SELECT z.city, t.id, t.distance_km,
+               row_number() OVER (PARTITION BY z.city ORDER BY t.distance_km DESC, t.id) AS n
+        FROM trips t JOIN surge_zones z ON z.id = t.zone_id
+        WHERE t.status = 'completed'
+      )
+      SELECT city, id, distance_km FROM ranked WHERE n <= 3;
+    hints:
+      - "Top-N per group: partition by the group, order by the metric, keep n <= N."
+      - "The tie-breaker goes into the window's ORDER BY: ORDER BY distance_km DESC, id."
+      - "… row_number() OVER (PARTITION BY z.city ORDER BY t.distance_km DESC, t.id) AS n … WHERE n <= 3"
+    explain: |
+      This is the classic **top-N per group** pattern. Without the `t.id` tie-breaker, two trips of equal distance could swap places between runs, and "the top 3" would change.
+  - prompt: |
+      Driver rewards: find each driver's **10th completed trip** (by requested_at; ties by trip id), the trip that unlocks a bonus. Columns: driver_id, trip id.
+    solution: |
+      WITH numbered AS (
+        SELECT driver_id, id,
+               row_number() OVER (PARTITION BY driver_id ORDER BY requested_at, id) AS n
+        FROM trips
+        WHERE status = 'completed'
+      )
+      SELECT driver_id, id FROM numbered WHERE n = 10;
+    hints:
+      - "Only completed trips count, so filter them before numbering."
+      - "Number each driver's completed trips chronologically, then keep n = 10."
+      - "WITH numbered AS (SELECT driver_id, id, row_number() OVER (PARTITION BY driver_id ORDER BY requested_at, id) AS n FROM trips WHERE status = 'completed') SELECT driver_id, id FROM numbered WHERE n = 10;"
+    explain: |
+      WHERE runs before the window, so the numbering only sees completed trips. Drivers with fewer than 10 completed trips simply have no n = 10 row.
+keyidea:
+  - "`row_number() OVER (PARTITION BY g ORDER BY x)` numbers rows 1, 2, 3… within each group."
+  - "**Top-N per group:** number in a CTE, then `WHERE n <= N` outside (WHERE can't see window results)."
+  - "Always add a **tie-breaker** (usually the id) to the window's ORDER BY, or results can change between runs."
+  - "`n = 1` gives the first/latest row per group: first purchase, latest status, most recent login."
+---
+## Why
+
+The ops manager asks for *"the 3 longest trips **in each city**"*. `ORDER BY distance_km DESC LIMIT 3` gives the 3 longest **overall**. LIMIT knows nothing about groups. "First / latest / top N **per something**" is one of the most frequently asked SQL questions, in analytics and in interviews.
+
+## What
+
+`row_number()` is a window function that **numbers rows** inside each partition, in the order you specify:
+
+| city | trip | km | row_number() OVER (PARTITION BY city ORDER BY km DESC) |
+|---|---|---|---|
+| Delhi | 88 | 23.4 | 1 |
+| Delhi | 12 | 22.9 | 2 |
+| Delhi | 301 | 22.1 | 3 |
+| Delhi | 7 | 21.8 | 4 |
+| Mumbai | 55 | 23.5 | 1 ← restarts |
+
+Then keep rows with number ≤ 3.
+
+## How
+
+```sql
+WITH ranked AS (
+  SELECT …, row_number() OVER (PARTITION BY grp ORDER BY metric DESC, id) AS n
+  FROM …
+)
+SELECT … FROM ranked WHERE n <= 3;
+```
+
+## Gotcha
+
+`row_number()` **always** gives distinct numbers, even for ties. Two trips both at 23.4 km get 1 and 2, decided arbitrarily unless you add a tie-breaker. If the request says "ties included", row_number is the wrong tool. That's next lesson.

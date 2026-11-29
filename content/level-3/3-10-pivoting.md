@@ -1,0 +1,114 @@
+---
+level: 3
+title: "Pivoting: turning rows into columns"
+dataset: saas
+example: |
+  SELECT plan,
+         count(*) FILTER (WHERE ended_on IS NULL)     AS active,
+         count(*) FILTER (WHERE ended_on IS NOT NULL) AS ended
+  FROM subscriptions
+  GROUP BY plan;
+predict:
+  question: "FILTER restricts which rows an aggregate sees. What does this return?"
+  sql: |
+    SELECT count(*) FILTER (WHERE x > 1)
+    FROM (VALUES (1), (2), (3)) AS v(x);
+  kind: value
+exercises:
+  - prompt: |
+      Finance wants an **invoice status matrix for 2024**: one row per month, one column per status. Columns: month (first day, as a date), paid, open, void (counts). Oldest first.
+    solution: |
+      SELECT date_trunc('month', issued_on)::date,
+             count(*) FILTER (WHERE status = 'paid'),
+             count(*) FILTER (WHERE status = 'open'),
+             count(*) FILTER (WHERE status = 'void')
+      FROM invoices
+      WHERE issued_on >= '2024-01-01'
+      GROUP BY 1
+      ORDER BY 1;
+    ordered: true
+    hints:
+      - "Rows = months (GROUP BY), columns = statuses (one aggregate per status)."
+      - "count(*) FILTER (WHERE status = 'paid') counts only paid invoices in each month."
+      - "SELECT date_trunc('month', issued_on)::date, count(*) FILTER (WHERE status = 'paid'), count(*) FILTER (WHERE status = 'open'), count(*) FILTER (WHERE status = 'void') FROM invoices WHERE issued_on >= '2024-01-01' GROUP BY 1 ORDER BY 1;"
+    explain: |
+      Each `FILTER` aggregate sees a different subset of the same month's rows. Watch December: many invoices are still open because they were just issued.
+  - prompt: |
+      Sales wants **active subscriptions per industry by plan**: one row per industry, columns starter, pro, enterprise (counts of currently active subscriptions). Columns: industry, starter, pro, enterprise.
+    solution: |
+      SELECT a.industry,
+             count(*) FILTER (WHERE s.plan = 'starter'),
+             count(*) FILTER (WHERE s.plan = 'pro'),
+             count(*) FILTER (WHERE s.plan = 'enterprise')
+      FROM subscriptions s
+      JOIN accounts a ON a.id = s.account_id
+      WHERE s.ended_on IS NULL
+      GROUP BY a.industry;
+    hints:
+      - "Industry is on accounts; plan and ended_on are on subscriptions."
+      - "Filter to active subscriptions in WHERE, then one FILTER aggregate per plan."
+      - "… FROM subscriptions s JOIN accounts a ON a.id = s.account_id WHERE s.ended_on IS NULL GROUP BY a.industry;"
+    explain: |
+      WHERE applies to all columns (only active subscriptions); each FILTER narrows one column further (only one plan).
+  - prompt: |
+      Product wants an **event summary for users 1 to 5**: one row per user with columns logins, projects (create_project), invites (invite_teammate). Order by user_id.
+    solution: |
+      SELECT user_id,
+             count(*) FILTER (WHERE event_name = 'login'),
+             count(*) FILTER (WHERE event_name = 'create_project'),
+             count(*) FILTER (WHERE event_name = 'invite_teammate')
+      FROM events
+      WHERE user_id BETWEEN 1 AND 5
+      GROUP BY user_id
+      ORDER BY user_id;
+    ordered: true
+    hints:
+      - "One row per user, one column per event type."
+      - "count(*) FILTER (WHERE event_name = '…') for each of the three."
+      - "SELECT user_id, count(*) FILTER (WHERE event_name = 'login'), count(*) FILTER (WHERE event_name = 'create_project'), count(*) FILTER (WHERE event_name = 'invite_teammate') FROM events WHERE user_id BETWEEN 1 AND 5 GROUP BY user_id ORDER BY user_id;"
+    explain: |
+      This "one row per entity, one column per behaviour" shape is the input to most product dashboards and ML features.
+keyidea:
+  - "**Pivot** = values of one column become separate columns. In SQL: GROUP BY the rows, one aggregate per column."
+  - "`agg(…) FILTER (WHERE cond)` aggregates only matching rows. Postgres-native and clearer than `count(CASE WHEN … THEN 1 END)`."
+  - "The column list is fixed in the query: a new status needs a new line of SQL."
+  - "Pivot for humans (reports); keep data long (one row per fact) for storage and further querying."
+---
+## Why
+
+Finance's spreadsheet has months **down** the side and statuses **across** the top. The database has one row per invoice, with status as a value. GROUP BY month, status gives the right numbers in a long list of rows, but nobody can read 36 rows when they wanted a 12 × 3 grid. We need to **turn status values into columns**.
+
+## What
+
+**Long** (how data is stored):
+
+| month | status | n |
+|---|---|---|
+| Jan | paid | 70 |
+| Jan | open | 3 |
+| Feb | paid | 72 |
+
+**Wide** (how humans read it):
+
+| month | paid | open |
+|---|---|---|
+| Jan | 70 | 3 |
+| Feb | 72 | 0 |
+
+The trick: GROUP BY the row label (month), and write **one aggregate per column**, each counting only its own rows. Postgres has a neat clause for "only its own rows": `FILTER`.
+
+## How
+
+```sql
+SELECT date_trunc('month', issued_on)::date AS month,
+       count(*)    FILTER (WHERE status = 'paid') AS paid,
+       sum(amount) FILTER (WHERE status = 'open') AS open_amount
+FROM invoices
+GROUP BY 1;
+```
+
+Level 2's `count(CASE WHEN status = 'paid' THEN 1 END)` does the same and works in every database; `FILTER` is shorter and harder to get wrong.
+
+## Gotcha
+
+`count(*) FILTER (…)` returns **0** when nothing matches, but `sum(x) FILTER (…)` returns **NULL**. In a pivot, NULL cells look like missing data. Wrap sums: `coalesce(sum(amount) FILTER (WHERE …), 0)`.

@@ -1,0 +1,77 @@
+---
+level: 1
+title: Choosing columns (and naming them)
+example: |
+  SELECT name AS customer, city
+  FROM customers;
+predict:
+  question: "`SELECT * FROM products` returns 24 rows. If you choose fewer **columns**, how many **rows** will this return?"
+  sql: |
+    SELECT name FROM products;
+  kind: rowcount
+exercises:
+  - prompt: |
+      Marketing is building a price list. They want each product's **name and price**: nothing else.
+    solution: |
+      SELECT name, price FROM products;
+    hints:
+      - "Replace * with the columns you want."
+      - "Columns are separated by commas: SELECT a, b FROM ..."
+      - "SELECT name, price FROM products;"
+    explain: |
+      `SELECT name, price` keeps two columns; every row is still there. Columns come out in the order you list them.
+  - prompt: |
+      The category manager wants the catalogue grouped visually: **category first, then name**.
+    solution: |
+      SELECT category, name FROM products;
+    hints:
+      - "Column order in the output = order in your SELECT list."
+      - "List category before name."
+      - "SELECT category, name FROM products;"
+    explain: |
+      Same data, different column order. The grader checks the order of columns: just like a human reading a report would.
+  - prompt: |
+      The growth team wants every customer's **email and signup_date**, in that order.
+    solution: |
+      SELECT email, signup_date FROM customers;
+    hints:
+      - "Which table holds signup dates? Check Schema."
+      - "SELECT email, signup_date FROM ..."
+      - "SELECT email, signup_date FROM customers;"
+    explain: |
+      Notice some emails are empty (`NULL`). That's real data; Level 1 has a whole lesson on it.
+keyidea:
+  - "`SELECT a, b` chooses **columns**; it never removes **rows**."
+  - Output column order = the order you list them.
+  - "`AS` renames an output column (an *alias*). It changes the label, not the data."
+  - "Select only what you need: faster, clearer, and safer for private data like emails."
+---
+## Why
+
+`SELECT * FROM customers` dumps names, emails, cities and dates. Marketing only needs names and cities for a city-wise campaign. Pulling emails they don't need is slower, noisier, and a privacy risk. Ask for **exactly the columns** the question needs.
+
+## What
+
+The `SELECT` list says **which columns** to return and **in what order**.
+
+`AS` gives an output column a new name, called an **alias**. It's a label for the report: the table itself is unchanged.
+
+> **Mental model:** `SELECT` is a pair of scissors that cuts columns out of each row. It cuts **vertically** (columns), never horizontally (rows). Removing rows is `WHERE`'s job.
+
+## How
+
+```sql
+SELECT name, city FROM customers;              -- two columns
+SELECT name AS customer, city FROM customers;   -- header says "customer"
+```
+
+Execution order reminder: `FROM` gets every row first, then `SELECT` cuts each one down.
+
+## Gotcha
+
+Quotes mean different things in SQL:
+
+- `'single quotes'` = a **text value**: `'Mumbai'`
+- `"double quotes"` = a **name** (column/alias): `AS "Customer Name"`, needed when a name has spaces or capitals.
+
+`SELECT name AS 'Customer Name'` is an error, and `WHERE city = "Mumbai"` looks for a *column* called Mumbai. Mixing these up is the #1 beginner error.

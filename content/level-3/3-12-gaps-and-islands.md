@@ -1,0 +1,131 @@
+---
+level: 3
+title: "Gaps and islands: finding streaks"
+dataset: saas
+example: |
+  -- User 10's login days. On consecutive days, day - row_number stays constant: that's the streak id.
+  WITH days AS (
+    SELECT DISTINCT occurred_at::date AS d
+    FROM events WHERE user_id = 10 AND event_name = 'login'
+  )
+  SELECT d,
+         row_number() OVER (ORDER BY d) AS rn,
+         d - row_number() OVER (ORDER BY d)::int AS streak_id
+  FROM days
+  ORDER BY d
+  LIMIT 20;
+predict:
+  question: "5 Jan minus row 1 and 6 Jan minus row 2. What date does the first row give?"
+  sql: |
+    SELECT d - row_number() OVER (ORDER BY d)::int
+    FROM (VALUES (date '2024-01-05'), (date '2024-01-06')) AS v(d)
+    ORDER BY d
+    LIMIT 1;
+  kind: value
+exercises:
+  - prompt: |
+      Customer success wants **user 10's login streaks**: each run of consecutive login days. Columns: first day, last day, number of days. Oldest first.
+    solution: |
+      WITH days AS (
+        SELECT DISTINCT occurred_at::date AS d
+        FROM events WHERE user_id = 10 AND event_name = 'login'
+      ),
+      grouped AS (
+        SELECT d, d - row_number() OVER (ORDER BY d)::int AS grp FROM days
+      )
+      SELECT min(d), max(d), count(*)
+      FROM grouped
+      GROUP BY grp
+      ORDER BY min(d);
+    hints:
+      - "Distinct login days first. On consecutive days, date minus row_number gives the same value."
+      - "That value is the island id: GROUP BY it, then min, max and count per island."
+      - "… grouped AS (SELECT d, d - row_number() OVER (ORDER BY d)::int AS grp FROM days) SELECT min(d), max(d), count(*) FROM grouped GROUP BY grp ORDER BY min(d);"
+    explain: |
+      Dates go up by 1 per day, row numbers go up by 1 per row. While days are consecutive, both rise together and the difference stays put. A skipped day makes the date jump by 2 while the row number moves by 1, so the difference changes: a new island.
+  - prompt: |
+      The growth team wants the **5 longest login streaks across all users**. Columns: user_id, first day, days. Longest first; ties by user_id, then first day.
+    solution: |
+      WITH days AS (
+        SELECT DISTINCT user_id, occurred_at::date AS d
+        FROM events WHERE event_name = 'login'
+      ),
+      grouped AS (
+        SELECT user_id, d, d - row_number() OVER (PARTITION BY user_id ORDER BY d)::int AS grp FROM days
+      ),
+      streaks AS (
+        SELECT user_id, min(d) AS first_day, count(*) AS days
+        FROM grouped GROUP BY user_id, grp
+      )
+      SELECT user_id, first_day, days
+      FROM streaks
+      ORDER BY days DESC, user_id, first_day
+      LIMIT 5;
+    ordered: true
+    hints:
+      - "Same trick, but per user: add PARTITION BY user_id to row_number, and group by (user_id, grp)."
+      - "Then sort the streaks and keep 5."
+      - "… grouped AS (SELECT user_id, d, d - row_number() OVER (PARTITION BY user_id ORDER BY d)::int AS grp FROM days), streaks AS (SELECT user_id, min(d) AS first_day, count(*) AS days FROM grouped GROUP BY user_id, grp) …"
+    explain: |
+      The island id only makes sense **within one user**, so both the numbering and the grouping include user_id.
+  - prompt: |
+      How many users have **at least one streak of 7 or more** consecutive login days? One number.
+    solution: |
+      WITH days AS (
+        SELECT DISTINCT user_id, occurred_at::date AS d
+        FROM events WHERE event_name = 'login'
+      ),
+      grouped AS (
+        SELECT user_id, d - row_number() OVER (PARTITION BY user_id ORDER BY d)::int AS grp FROM days
+      ),
+      streaks AS (
+        SELECT user_id, count(*) AS days FROM grouped GROUP BY user_id, grp
+      )
+      SELECT count(DISTINCT user_id) FROM streaks WHERE days >= 7;
+    hints:
+      - "Build the streaks per user, as in the last exercise."
+      - "Keep streaks with days >= 7, then count distinct users (one user can have several)."
+      - "… SELECT count(DISTINCT user_id) FROM streaks WHERE days >= 7;"
+    explain: |
+      `count(DISTINCT user_id)`, not `count(*)`: a user with three long streaks is still one user.
+keyidea:
+  - "**Islands** = runs of consecutive values; **gaps** = the holes between them."
+  - "Trick: `value - row_number() OVER (ORDER BY value)` is constant within a run of consecutive values. Group by it."
+  - "Deduplicate first (one row per day), or repeats break the arithmetic."
+  - "Add `PARTITION BY entity` to the row_number and group by (entity, island id) for per-user streaks."
+  - "Alternative: `lag()` to flag where a new run starts, then a running `sum` of the flags as the island id."
+---
+## Why
+
+Product asks: *"What's the longest login streak a user has had?"* Streaks are **runs of consecutive days**. Each row only knows its own date; nothing in a row says "I'm part of a 9-day streak". This shape is everywhere: uptime periods, consecutive failed payments, a server's error bursts, seats booked side by side. It's called **gaps and islands**.
+
+## What
+
+On consecutive days, the date and the row number both go up by exactly 1. So their **difference stays constant**, and changes when a day is skipped:
+
+| day | row_number | day − row_number |
+|---|---|---|
+| Jan 5 | 1 | Jan 4 |
+| Jan 6 | 2 | Jan 4 |
+| Jan 7 | 3 | Jan 4 |
+| Jan 10 | 4 | **Jan 6** ← new island |
+| Jan 11 | 5 | Jan 6 |
+
+`GROUP BY` that difference: two islands, Jan 5–7 (3 days) and Jan 10–11 (2 days).
+
+## How
+
+```sql
+WITH days AS (SELECT DISTINCT user_id, occurred_at::date AS d FROM events WHERE event_name = 'login'),
+grouped AS (
+  SELECT user_id, d, d - row_number() OVER (PARTITION BY user_id ORDER BY d)::int AS grp
+  FROM days
+)
+SELECT user_id, min(d) AS start, max(d) AS finish, count(*) AS days
+FROM grouped
+GROUP BY user_id, grp;
+```
+
+## Gotcha
+
+Two logins on the same day give two rows with the same date but different row numbers, which splits one island into two. Always reduce to **one row per unit** (`DISTINCT … ::date`) before applying the trick.

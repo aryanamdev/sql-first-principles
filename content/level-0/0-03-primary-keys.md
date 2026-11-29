@@ -1,0 +1,69 @@
+---
+level: 0
+title: "Primary keys: how a row gets an identity"
+example: |
+  SELECT * FROM customers WHERE id = 5;
+predict:
+  question: "A product with `id = 1` already exists. Will this INSERT of another product with id 1 work?"
+  sql: |
+    INSERT INTO products (id, name, category, price, cost, stock)
+    VALUES (1, 'Copy of Earbuds', 'Electronics', 2499, 1400, 10);
+  kind: error
+exercises:
+  - prompt: |
+      Support got a ticket from customer **#201**. Show that customer's full row.
+    solution: |
+      SELECT * FROM customers WHERE id = 201;
+    hints:
+      - "Start from the example and change one thing."
+      - "The id goes after WHERE id = ."
+      - "SELECT * FROM customers WHERE id = 201;"
+    explain: |
+      `WHERE id = 201` keeps only the row whose primary key is 201. Because `id` is the primary key, this can never return more than one row. Now compare it with customer 5 (the example): **same email**, different id. Same human, two accounts.
+  - prompt: |
+      A warehouse scanner reports a problem with product **#7**. Show that product's row.
+    solution: |
+      SELECT * FROM products WHERE id = 7;
+    hints:
+      - "Which table? products. Which id? 7."
+      - "SELECT * FROM <table> WHERE id = <n>;"
+      - "SELECT * FROM products WHERE id = 7;"
+    explain: |
+      A primary key lookup: the fastest, most precise question you can ask a database. The id stays stable even if the product is renamed or repriced.
+keyidea:
+  - A **primary key** uniquely identifies each row. The database guarantees it is **unique** and **never NULL**.
+  - Names change and repeat; ids don't. That's why other tables point to `customers.id`, not to names.
+  - "A key can be several columns: `order_items` is keyed by `(order_id, product_id)`."
+  - A primary key guarantees unique **rows**, not unique **real-world things**. Duplicate people can still sneak in.
+---
+## Why
+
+ShopKart has several customers called *Aarav Sharma*. When one of them calls support, *"look up Aarav Sharma"* isn't good enough. Names repeat, people change emails, products get renamed. We need something that identifies **exactly one row, forever**.
+
+## What
+
+A **primary key** (PK) is a column (or a group of columns) that:
+
+1. Is **unique**: no two rows share it.
+2. Is **never NULL**: every row has one.
+3. Is **enforced by the database**: invalid writes are rejected, not just discouraged.
+
+In ShopKart, `customers.id`, `products.id` and `orders.id` are primary keys. `order_items` uses a **composite** key: `(order_id, product_id)`, since one product appears once per order.
+
+> **Mental model:** a primary key is a row's **passport number**. Names can match; passport numbers can't.
+
+Other tables *reference* keys: `orders.customer_id` holds a `customers.id`. Open **Schema** (top right): 🔑 marks primary keys, → marks references.
+
+## How
+
+To fetch exactly one row by its key:
+
+```sql
+SELECT * FROM customers WHERE id = 5;
+```
+
+For now, read `WHERE id = 5` as *"only the row whose id is 5"*. `WHERE` gets its own lesson in Level 1.
+
+## Gotcha
+
+Run the example, then fetch customer **201**. Same email, same city: it's the **same person who signed up twice**. The primary key did its job perfectly (5 ≠ 201), yet the data has a duplicate *human*. Keys protect **row identity**, not **real-world identity**. Catching that needs extra rules (like a unique email): a Level 4 topic.

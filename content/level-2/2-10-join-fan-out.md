@@ -1,0 +1,99 @@
+---
+level: 2
+title: "Join fan-out: why your totals doubled"
+example: |
+  -- Order 291 has 4 items and was (wrongly) charged twice.
+  SELECT i.order_id, i.product_id, i.quantity * i.unit_price AS line_total, p.id AS payment_id, p.amount
+  FROM order_items i
+  JOIN payments p ON p.order_id = i.order_id
+  WHERE i.order_id = 291;
+predict:
+  question: "Order 291 has 4 item rows and 2 payment rows. Joining items to payments on order_id gives how many rows?"
+  sql: |
+    SELECT * FROM order_items i JOIN payments p ON p.order_id = i.order_id WHERE i.order_id = 291;
+  kind: rowcount
+exercises:
+  - prompt: |
+      Finance wants, for every **delivered** order: order id, **items total** (sum of quantity × unit_price), and **amount paid** (sum of payments). Some orders have no payment row yet: they should still appear, with NULL paid.
+    solution: |
+      SELECT o.id, i.items_total, p.paid
+      FROM orders o
+      JOIN (SELECT order_id, sum(quantity * unit_price) AS items_total FROM order_items GROUP BY order_id) i ON i.order_id = o.id
+      LEFT JOIN (SELECT order_id, sum(amount) AS paid FROM payments GROUP BY order_id) p ON p.order_id = o.id
+      WHERE o.status = 'delivered';
+    hints:
+      - "Joining order_items and payments directly multiplies rows (items × payments) for every order."
+      - "Aggregate each child table down to one row per order_id first (derived tables), then join those."
+      - "JOIN (SELECT order_id, sum(quantity * unit_price) AS items_total FROM order_items GROUP BY order_id) i … LEFT JOIN (SELECT order_id, sum(amount) AS paid FROM payments GROUP BY order_id) p …"
+    explain: |
+      Each derived table has **one row per order**, so joining them can't multiply anything. This is *the* fix for fan-out: **aggregate before you join**.
+  - prompt: |
+      Now find the **double charges**: orders whose amount paid is **different** from their items total. Columns: order id, items total, paid.
+    solution: |
+      SELECT o.id, i.items_total, p.paid
+      FROM orders o
+      JOIN (SELECT order_id, sum(quantity * unit_price) AS items_total FROM order_items GROUP BY order_id) i ON i.order_id = o.id
+      JOIN (SELECT order_id, sum(amount) AS paid FROM payments GROUP BY order_id) p ON p.order_id = o.id
+      WHERE p.paid <> i.items_total;
+    hints:
+      - "Same two pre-aggregated tables as the last exercise."
+      - "Keep only orders that have payments, then compare the two sums."
+      - "… JOIN (… payments …) p ON p.order_id = o.id WHERE p.paid <> i.items_total;"
+    explain: |
+      With correct, pre-aggregated totals, the real anomaly pops out: the gateway glitch that charged some orders twice. With a naive join, **every** multi-item order would look wrong.
+  - prompt: |
+      Customer success wants, per customer id: **number of orders** and **number of payments**. Customers whose orders have no payments still count their orders. Columns: customer_id, orders, payments.
+    solution: |
+      SELECT o.customer_id, count(DISTINCT o.id), count(p.id)
+      FROM orders o
+      LEFT JOIN payments p ON p.order_id = o.id
+      GROUP BY o.customer_id;
+    hints:
+      - "Try count(*) first: an order with 2 payments is counted twice."
+      - "Count distinct order ids, and count payment ids (NULL for unpaid orders isn't counted)."
+      - "SELECT o.customer_id, count(DISTINCT o.id), count(p.id) FROM orders o LEFT JOIN payments p ON p.order_id = o.id GROUP BY o.customer_id;"
+    explain: |
+      `count(DISTINCT o.id)` undoes the fan-out for counting: each order counts once no matter how many payment rows it dragged along. (It can't fix `sum`, though: summing duplicated amounts still double-counts. For sums, pre-aggregate.)
+keyidea:
+  - "Joining a parent to a child repeats the parent once **per child row**: that's normal."
+  - "Joining a parent to **two** children multiplies: rows = items × payments. Sums from either side are now wrong."
+  - "Fix: **aggregate each child to one row per key first**, then join (derived tables)."
+  - "`count(DISTINCT id)` fixes counts after a fan-out, but not sums."
+  - "Sanity check: before trusting a total, compare the row count with and without the join."
+---
+## Why
+
+Finance builds "revenue per order" by joining orders → order_items → payments and summing. The numbers come out **too big**: some orders show double or quadruple revenue. Nothing errored. This is the single most common silent bug in analytics SQL: **join fan-out**.
+
+## What
+
+A join returns one row **per matching pair**. Order 291 has 4 items and 2 payments, so joining both to it gives 4 × 2 = **8 rows**:
+
+| item | line_total | payment | amount |
+|---|---|---|---|
+| A | 500 | P1 | 2,300 |
+| A | 500 | P2 | 2,300 |
+| B | 800 | P1 | 2,300 |
+| B | 800 | P2 | 2,300 |
+| … | … | … | … |
+
+Now `sum(line_total)` counts every item **twice**, and `sum(amount)` counts every payment **four times**. The rows "fanned out".
+
+> **Mental model:** every join asks *"how many partners does each row have?"* If the answer can be more than 1 on **two different sides**, the counts multiply.
+
+## How
+
+**Aggregate before you join**: collapse each child to one row per key:
+
+```sql
+SELECT o.id, i.items_total, p.paid
+FROM orders o
+JOIN (SELECT order_id, sum(quantity * unit_price) AS items_total
+      FROM order_items GROUP BY order_id) i ON i.order_id = o.id
+JOIN (SELECT order_id, sum(amount) AS paid
+      FROM payments GROUP BY order_id) p ON p.order_id = o.id;
+```
+
+## Gotcha
+
+`SELECT DISTINCT` on a fanned-out result looks like it fixes things, until two **genuinely different** rows happen to have identical values (two payments of the same amount) and DISTINCT silently merges them. Don't patch fan-out with DISTINCT; restructure the query.

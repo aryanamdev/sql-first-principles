@@ -1,0 +1,119 @@
+---
+level: 3
+title: "CTEs: naming the steps of a query"
+dataset: saas
+example: |
+  -- Welcome to Tasklane, a B2B SaaS. Step 1: paid revenue per account. Step 2: attach the company name.
+  WITH paid AS (
+    SELECT account_id, sum(amount) AS total
+    FROM invoices
+    WHERE status = 'paid'
+    GROUP BY account_id
+  )
+  SELECT a.company, p.total
+  FROM paid p
+  JOIN accounts a ON a.id = p.account_id
+  ORDER BY p.total DESC
+  LIMIT 10;
+predict:
+  question: "A CTE is just a named query. What does this return?"
+  sql: |
+    WITH x AS (SELECT count(*) AS n FROM users)
+    SELECT n FROM x;
+  kind: value
+exercises:
+  - prompt: |
+      The CFO wants accounts whose **total paid invoices** are **above the average account's** total paid. Columns: company, total. (Average over accounts that paid at least once.)
+    solution: |
+      WITH paid AS (
+        SELECT account_id, sum(amount) AS total
+        FROM invoices WHERE status = 'paid'
+        GROUP BY account_id
+      )
+      SELECT a.company, p.total
+      FROM paid p JOIN accounts a ON a.id = p.account_id
+      WHERE p.total > (SELECT avg(total) FROM paid);
+    hints:
+      - "Step 1: total paid per account. Step 2: compare each to the average of step 1."
+      - "Name step 1 with WITH paid AS (…); you can then read `paid` twice: in FROM and in a subquery."
+      - "WITH paid AS (SELECT account_id, sum(amount) AS total FROM invoices WHERE status = 'paid' GROUP BY account_id) SELECT a.company, p.total FROM paid p JOIN accounts a ON a.id = p.account_id WHERE p.total > (SELECT avg(total) FROM paid);"
+    explain: |
+      The CTE is written once and used twice. With derived tables you'd have to paste the same GROUP BY query in two places.
+  - prompt: |
+      Sales wants a snapshot of **currently active** subscriptions (`ended_on` is NULL): per plan, the number of subscriptions and total MRR. Columns: plan, subscriptions, mrr.
+    solution: |
+      WITH active AS (
+        SELECT * FROM subscriptions WHERE ended_on IS NULL
+      )
+      SELECT plan, count(*), sum(mrr)
+      FROM active
+      GROUP BY plan;
+    hints:
+      - "Step 1: only active subscriptions. Step 2: group them by plan."
+      - "WITH active AS (SELECT * FROM subscriptions WHERE ended_on IS NULL) SELECT … FROM active GROUP BY plan"
+      - "WITH active AS (SELECT * FROM subscriptions WHERE ended_on IS NULL) SELECT plan, count(*), sum(mrr) FROM active GROUP BY plan;"
+    explain: |
+      A one-step CTE is overkill for the computer, but it names the idea ("active subscriptions"), which helps the next human reading it.
+  - prompt: |
+      Finance wants **paid revenue per user** for each account: company, and total paid ÷ number of users, rounded to 2 decimals. Only accounts that have paid something.
+    solution: |
+      WITH paid AS (
+        SELECT account_id, sum(amount) AS total
+        FROM invoices WHERE status = 'paid'
+        GROUP BY account_id
+      ),
+      seats AS (
+        SELECT account_id, count(*) AS users
+        FROM users
+        GROUP BY account_id
+      )
+      SELECT a.company, round(p.total / s.users, 2)
+      FROM paid p
+      JOIN seats s ON s.account_id = p.account_id
+      JOIN accounts a ON a.id = p.account_id;
+    hints:
+      - "Joining invoices to users directly would fan out (invoices × users). Aggregate each first."
+      - "Two CTEs separated by a comma: WITH paid AS (…), seats AS (…)"
+      - "… SELECT a.company, round(p.total / s.users, 2) FROM paid p JOIN seats s ON s.account_id = p.account_id JOIN accounts a ON a.id = p.account_id;"
+    explain: |
+      This is the "aggregate before you join" fix from Level 2, written as two named steps. Read it top to bottom like a recipe.
+keyidea:
+  - "`WITH name AS (query)` gives a query a name you can use like a table in the rest of the statement."
+  - "Chain steps with commas: `WITH a AS (…), b AS (… FROM a …) SELECT … FROM b`. Each step can read the earlier ones."
+  - "A CTE can be referenced **several times**; a derived table must be pasted again."
+  - "Same power as derived tables, far easier to read: top to bottom instead of inside out."
+---
+## Why
+
+New dataset: **Tasklane**, a project-management SaaS (open Schema). The CFO's questions are multi-step: *"revenue per account, then compare each to the average of those."* With Level 2 tools that's a derived table inside a subquery inside a WHERE: correct, but you read it inside out and paste the same subquery twice. Real analytics queries have 5 to 10 steps. We need a way to **name steps** and read them **top to bottom**.
+
+## What
+
+A **CTE** (Common Table Expression) is a named query that lives at the top of a statement:
+
+```
+WITH paid AS (            ← step 1, named "paid"
+  SELECT account_id, sum(amount) AS total FROM invoices … GROUP BY account_id
+)
+SELECT … FROM paid …      ← the final step reads "paid" like a table
+```
+
+> **Mental model:** a recipe. Each CTE is a numbered step producing an intermediate dish; the final SELECT plates it.
+
+## How
+
+```sql
+WITH step1 AS (
+  SELECT …
+),
+step2 AS (
+  SELECT … FROM step1 …
+)
+SELECT … FROM step2;
+```
+
+Debugging tip: change the final line to `SELECT * FROM step1` to inspect any intermediate step.
+
+## Gotcha
+
+A CTE only exists for **its own statement**. Running `WITH paid AS (…) SELECT …;` and then `SELECT * FROM paid;` as a separate query fails: *relation "paid" does not exist*. If you need it again, repeat the WITH (or create a view, Level 4).

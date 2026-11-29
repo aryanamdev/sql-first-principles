@@ -1,0 +1,82 @@
+---
+level: 1
+title: Cleaning text with functions
+example: |
+  SELECT DISTINCT city, initcap(trim(city)) AS clean_city
+  FROM customers
+  ORDER BY clean_city;
+predict:
+  question: "`length()` counts characters, and a space is a character. What does this return?"
+  sql: |
+    SELECT length('MUMBAI ');
+  kind: value
+exercises:
+  - prompt: |
+      The city dashboard shows Mumbai three times. Return a **clean list of distinct cities**: Title Case (`Mumbai`), no stray spaces, **one row per real city**, and **leave out missing cities**.
+    solution: |
+      SELECT DISTINCT initcap(trim(city)) FROM customers WHERE city IS NOT NULL;
+    hints:
+      - "Clean each value first, then de-duplicate the cleaned values."
+      - "trim() removes spaces; initcap() makes Title Case. Functions can be nested."
+      - "SELECT DISTINCT initcap(trim(city)) FROM customers WHERE city IS NOT NULL;"
+    explain: |
+      `trim` runs first (inside), then `initcap`. `DISTINCT` then compares the **cleaned** values, so `Mumbai`, `mumbai` and `MUMBAI ` all become one `Mumbai`.
+  - prompt: |
+      Ops needs every customer who lives in **Mumbai, however it was typed**. Show **name and city**. This time, compare **cleaned** values with `=` instead of using a pattern.
+    solution: |
+      SELECT name, city FROM customers WHERE lower(trim(city)) = 'mumbai';
+    hints:
+      - "Normalise the column, then compare with a normalised constant."
+      - "lower() and trim() can be nested."
+      - "WHERE lower(trim(city)) = 'mumbai'"
+    explain: |
+      Cleaning both sides to the same shape (lowercase, no padding) makes `=` reliable, and unlike `ILIKE 'mumbai%'`, it won't accidentally match *Mumbai Suburban*.
+  - prompt: |
+      The partnerships team wants to know which **email domains** customers use. For every customer **with an email**, show the **email** and its **domain** (the part after `@`).
+    solution: |
+      SELECT email, split_part(email, '@', 2) FROM customers WHERE email IS NOT NULL;
+    hints:
+      - "split_part(text, delimiter, n) returns the n-th piece."
+      - "Split on '@' and take piece 2."
+      - "SELECT email, split_part(email, '@', 2) AS domain FROM customers WHERE email IS NOT NULL;"
+    explain: |
+      `split_part('aarav.sharma20@gmail.com', '@', 2)` → `gmail.com`. Pieces are numbered from 1.
+keyidea:
+  - Functions take values and return new values. They **never change the stored data**.
+  - "`lower`, `upper`, `initcap`, `trim`, `length`, `replace`, `split_part`, `||`."
+  - "Clean **both sides** before comparing: `lower(trim(col)) = 'mumbai'`."
+  - "Most functions return NULL for NULL input, and `'a' || NULL` is NULL. `concat()` skips NULLs."
+---
+## Why
+
+`SELECT DISTINCT city FROM customers` shows `Mumbai`, `mumbai` and `MUMBAI `. A city-wise sales report would split Mumbai's numbers across three rows. Real data is typed by humans and imported from old systems, so it's **always** messy. You can clean it **as you read it**.
+
+## What
+
+A **function** takes input values and returns a new value: `lower('MUMBAI')` → `'mumbai'`. In a query, it runs **once per row**, like any expression.
+
+| Function | Does | Example → result |
+|---|---|---|
+| `lower(t)` / `upper(t)` | change case | `lower('MuMbai')` → `mumbai` |
+| `initcap(t)` | Title Case | `initcap('mumbai')` → `Mumbai` |
+| `trim(t)` | strip spaces at both ends | `trim(' Pune ')` → `Pune` |
+| `length(t)` | count characters | `length('Pune')` → `4` |
+| `replace(t, a, b)` | swap text | `replace('a-b', '-', ' ')` → `a b` |
+| `split_part(t, d, n)` | n-th piece split by d | `split_part('a@b.com','@',2)` → `b.com` |
+
+Functions **nest**: the inner one runs first: `initcap(trim(city))`.
+
+> **Mental model:** a function is a small machine on the assembly line: value in, new value out. The original row in the table never changes.
+
+## How
+
+```sql
+SELECT DISTINCT city, initcap(trim(city)) AS clean_city FROM customers;
+SELECT name FROM customers WHERE lower(trim(city)) = 'mumbai';
+```
+
+## Gotcha
+
+**NULL in, NULL out.** `upper(NULL)` is NULL, and so is `'City: ' || NULL`. A whole label disappears because one part was missing. Use `concat('City: ', city)`, which treats NULL as empty, or `COALESCE` (Level 2).
+
+Also: cleaning on every read is a band-aid. The real fix is cleaning data **on write**, with constraints (Level 4).

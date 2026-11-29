@@ -1,0 +1,83 @@
+---
+level: 1
+title: Lists and ranges with IN and BETWEEN
+example: |
+  SELECT id, status
+  FROM orders
+  WHERE status IN ('pending', 'shipped');
+predict:
+  question: "Is 5 between 1 and 5? Answer `true` or `false`."
+  sql: |
+    SELECT 5 BETWEEN 1 AND 5;
+  kind: value
+exercises:
+  - prompt: |
+      Support wants all **open** orders, meaning **pending, shipped or returned**. Show **id and status** using `IN`.
+    solution: |
+      SELECT id, status FROM orders WHERE status IN ('pending', 'shipped', 'returned');
+    hints:
+      - "IN takes a list in parentheses."
+      - "Each item is a quoted text value, separated by commas."
+      - "WHERE status IN ('pending', 'shipped', 'returned')"
+    explain: |
+      `IN (...)` is shorthand for `status = 'pending' OR status = 'shipped' OR status = 'returned'`, shorter, and no precedence traps.
+  - prompt: |
+      The mid-range shelf: products priced **from 1000 to 2000, inclusive**. Show **name and price**.
+    solution: |
+      SELECT name, price FROM products WHERE price BETWEEN 1000 AND 2000;
+    hints:
+      - "BETWEEN includes both ends."
+      - "WHERE price BETWEEN <low> AND <high>"
+      - "SELECT name, price FROM products WHERE price BETWEEN 1000 AND 2000;"
+    explain: |
+      `BETWEEN 1000 AND 2000` = `price >= 1000 AND price <= 2000`. Both ends are included.
+  - prompt: |
+      Finance is closing March: every order placed **in March 2024** (anything on 1–31 March, at any time of day). Show **id and ordered_at**.
+    solution: |
+      SELECT id, ordered_at FROM orders WHERE ordered_at >= '2024-03-01' AND ordered_at < '2024-04-01';
+    hints:
+      - "ordered_at includes a time of day. Read the Gotcha below."
+      - "Use a half-open range: on or after 1 March, and before 1 April."
+      - "WHERE ordered_at >= '2024-03-01' AND ordered_at < '2024-04-01'"
+    explain: |
+      `>= '2024-03-01'` starts at midnight on 1 March; `< '2024-04-01'` stops just before midnight on 1 April. Every moment of March is included, and nothing else. `BETWEEN '2024-03-01' AND '2024-03-31'` would silently drop almost all of 31 March.
+keyidea:
+  - "`x IN (a, b, c)` = `x = a OR x = b OR x = c`."
+  - "`x BETWEEN a AND b` = `x >= a AND x <= b`, **both ends included**."
+  - "For timestamps, use **half-open ranges**: `>= start AND < next_start`."
+  - "Half-open ranges never overlap and never leave gaps: month after month, they tile perfectly."
+---
+## Why
+
+Ops asks for *"pending, shipped or returned orders"*. Three `OR`s is wordy and easy to break with precedence. Finance asks for *"March orders"*: a range. SQL has shorthand for both.
+
+## What
+
+- **`IN (list)`**: true if the value equals **any** item in the list.
+- **`BETWEEN low AND high`**: true if `low <= value <= high`. **Both ends included.**
+
+> **Mental model:** `IN` is a guest list, `BETWEEN` is a height bar with two ends.
+
+## How
+
+```sql
+WHERE status IN ('pending', 'shipped')
+WHERE price BETWEEN 1000 AND 2000
+WHERE status NOT IN ('cancelled', 'returned')
+```
+
+## Gotcha
+
+`ordered_at` is a **timestamp** (date + time). The date `'2024-03-31'` means **31 March at 00:00:00**. So:
+
+```sql
+WHERE ordered_at BETWEEN '2024-03-01' AND '2024-03-31'
+```
+
+includes an order at 31 March 00:00:00 but **drops one at 31 March 09:15**. That's almost a whole day of sales missing from the March report.
+
+Always use a **half-open range** for time:
+
+```sql
+WHERE ordered_at >= '2024-03-01' AND ordered_at < '2024-04-01'
+```

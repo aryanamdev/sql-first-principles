@@ -1,0 +1,78 @@
+---
+level: 1
+title: Pattern matching with LIKE and ILIKE
+example: |
+  SELECT name, email
+  FROM customers
+  WHERE email LIKE '%@gmail.com';
+predict:
+  question: "The product names include *Fountain Pen* (capital P). `LIKE` is case-sensitive. How many rows?"
+  sql: |
+    SELECT name FROM products WHERE name LIKE 'pen%';
+  kind: rowcount
+exercises:
+  - prompt: |
+      The partnerships team is talking to Yahoo. Show **name and email** of customers with a **yahoo.com** address.
+    solution: |
+      SELECT name, email FROM customers WHERE email LIKE '%@yahoo.com';
+    hints:
+      - "% matches any number of characters (including none)."
+      - "The email must end with @yahoo.com."
+      - "WHERE email LIKE '%@yahoo.com'"
+    explain: |
+      `'%@yahoo.com'` = anything, followed by exactly `@yahoo.com` at the end.
+  - prompt: |
+      Search box: a shopper typed **"pen"**. Return the **name** of every product containing *pen* **anywhere, in any case**.
+    solution: |
+      SELECT name FROM products WHERE name ILIKE '%pen%';
+    hints:
+      - "Anywhere means % on both sides."
+      - "Any case means the case-insensitive version: ILIKE."
+      - "SELECT name FROM products WHERE name ILIKE '%pen%';"
+    explain: |
+      `ILIKE` ignores case, and `%pen%` matches *pen* at the start, middle or end of the name.
+  - prompt: |
+      Find customers whose city is **Mumbai, however it's typed**: `Mumbai`, `mumbai`, `MUMBAI ` (with a trailing space). Show **name and city**.
+    solution: |
+      SELECT name, city FROM customers WHERE city ILIKE 'mumbai%';
+    hints:
+      - "Case varies, so use ILIKE."
+      - "Some values have a trailing space, so an exact pattern 'mumbai' misses them."
+      - "WHERE city ILIKE 'mumbai%'"
+    explain: |
+      `ILIKE` handles the case; the trailing `%` swallows the stray space. It works, but it's a band-aid: `'mumbai%'` would also match a city called *Mumbai Suburban*. The next lesson cleans values properly.
+keyidea:
+  - "`LIKE` matches patterns: `%` = any run of characters, `_` = exactly one character."
+  - "`LIKE` is case-sensitive; Postgres's `ILIKE` is not."
+  - "Without `%` or `_`, LIKE is just `=`."
+  - "Leading `%` (`'%term'`) can't use a normal index: fine here, slow on 100M rows."
+---
+## Why
+
+A shopper types *"pen"* into the search box. Ops wants every customer on *gmail*. You don't know the exact value: only part of it. `=` needs an exact match; you need a **pattern**.
+
+## What
+
+`LIKE` compares text with a pattern made of two wildcards:
+
+| Wildcard | Matches | Example | Matches |
+|---|---|---|---|
+| `%` | any number of characters (even 0) | `'%Shoes'` | *Running Shoes* |
+| `_` | exactly one character | `'_ug'` | *mug*, *bug* |
+
+`LIKE` is **case-sensitive**. Postgres adds `ILIKE`: the same, but **case-insensitive**.
+
+> **Mental model:** `%` is a stretchy blank; `_` is a single-letter blank in a crossword.
+
+## How
+
+```sql
+WHERE email LIKE '%@gmail.com'      -- ends with
+WHERE name  LIKE 'Smart%'           -- starts with
+WHERE name  ILIKE '%pen%'           -- contains, any case
+WHERE name  NOT LIKE '%Box%'        -- doesn't contain
+```
+
+## Gotcha
+
+Patterns that **start** with `%` can't use an ordinary index, so Postgres has to read every row. On ShopKart's 24 products that's nothing. On a 100-million-row table it's a full scan on every keystroke of a search box. Real search uses dedicated tools (trigram indexes, full-text search), Level 4.
