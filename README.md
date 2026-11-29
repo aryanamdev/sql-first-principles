@@ -2,6 +2,8 @@
 
 Interactive SQL course that runs entirely in the browser (real Postgres via PGlite). No backend.
 
+**Live:** https://sql-first-principles.vercel.app (every push to `main` redeploys on Vercel).
+
 ```bash
 nvm use        # Node 24 (.nvmrc)
 npm install
