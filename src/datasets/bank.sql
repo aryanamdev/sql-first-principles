@@ -105,3 +105,13 @@ SELECT 12, -(sum(amount) + 45000), 'withdrawal', timestamptz '2024-04-18 11:42:0
 FROM transactions WHERE account_id = 12 AND posted_at < '2024-04-18 11:42:07+00';
 
 SELECT setseed(0);
+
+-- A cached balance per account: denormalised on purpose so the app can show balances without summing
+-- the whole ledger. Every money movement must update it in the same transaction (Level 4).
+CREATE TABLE account_balances (
+  account_id integer PRIMARY KEY REFERENCES accounts(id),
+  balance    numeric(12,2) NOT NULL,
+  updated_at timestamptz NOT NULL
+);
+INSERT INTO account_balances
+SELECT account_id, sum(amount), max(posted_at) FROM transactions GROUP BY account_id ORDER BY account_id;

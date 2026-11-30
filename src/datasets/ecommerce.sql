@@ -191,3 +191,31 @@ INSERT INTO categories VALUES
   (18, 'Cookware',            16),
   (19, 'Fitness',             5),
   (20, 'Cricket',             5);
+
+-- An old spreadsheet export someone imported "temporarily" (Level 4: normalisation).
+-- One row per order line, with customer and product facts copied into every row, and drifting apart.
+CREATE TABLE legacy_order_export (
+  row_id         serial PRIMARY KEY,
+  order_id       integer,
+  ordered_on     date,
+  customer_email text,
+  customer_name  text,
+  customer_city  text,
+  product_name   text,
+  category       text,
+  unit_price     numeric(10,2),
+  quantity       integer
+);
+INSERT INTO legacy_order_export (order_id, ordered_on, customer_email, customer_name, customer_city, product_name, category, unit_price, quantity)
+SELECT o.id, o.ordered_at::date, c.email, c.name, c.city, p.name, p.category, i.unit_price, i.quantity
+FROM order_items i
+JOIN orders o ON o.id = i.order_id
+JOIN customers c ON c.id = o.customer_id
+JOIN products p ON p.id = i.product_id
+WHERE o.ordered_at < '2024-04-01' AND c.email IS NOT NULL
+ORDER BY o.id, p.id;
+-- Update anomalies: someone fixed a few facts in some rows but not in others.
+UPDATE legacy_order_export SET customer_city = 'Navi Mumbai'
+WHERE customer_email IN (SELECT email FROM customers WHERE id IN (3, 14, 27, 41, 58, 66, 92)) AND order_id % 3 = 0;
+UPDATE legacy_order_export SET product_name = 'Wireless Earbuds Pro' WHERE product_name = 'Wireless Earbuds' AND order_id > 200;
+UPDATE legacy_order_export SET unit_price = 5499.00 WHERE product_name = 'Smartwatch' AND order_id % 5 = 0;

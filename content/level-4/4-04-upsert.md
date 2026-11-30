@@ -1,0 +1,115 @@
+---
+level: 4
+title: "UPSERT: insert or update in one statement"
+example: |
+  -- Insert a category; if that id already exists, leave it alone.
+  INSERT INTO categories (id, name, parent_id)
+  VALUES (21, 'Smart Home', 2), (2, 'Gadgets', 1)
+  ON CONFLICT (id) DO NOTHING
+  RETURNING *;
+predict:
+  question: "Category 2 already exists. How many rows does RETURNING show?"
+  sql: |
+    INSERT INTO categories (id, name, parent_id)
+    VALUES (2, 'Gadgets', 1)
+    ON CONFLICT (id) DO NOTHING
+    RETURNING *;
+  kind: rowcount
+exercises:
+  - prompt: |
+      The supplier sends a product feed. Apply it: **existing ids get the new price and stock; new ids are inserted.**
+
+      ```
+      id | name                | category    | price   | cost    | stock
+      1  | Wireless Earbuds    | Electronics | 2299.00 | 1400.00 | 150
+      4  | Bluetooth Speaker   | Electronics | 3499.00 | 2100.00 | 40
+      25 | Smart Plug          | Electronics |  799.00 |  350.00 | 300
+      ```
+    solution: |
+      INSERT INTO products (id, name, category, price, cost, stock) VALUES
+        (1,  'Wireless Earbuds',  'Electronics', 2299, 1400, 150),
+        (4,  'Bluetooth Speaker', 'Electronics', 3499, 2100, 40),
+        (25, 'Smart Plug',        'Electronics',  799,  350, 300)
+      ON CONFLICT (id) DO UPDATE
+        SET price = EXCLUDED.price, stock = EXCLUDED.stock;
+    check: |
+      SELECT id, name, price, stock FROM products ORDER BY id
+    hints:
+      - "One INSERT with all three rows, plus an ON CONFLICT clause for the ids that already exist."
+      - "ON CONFLICT (id) DO UPDATE SET … ; EXCLUDED.col is the value you tried to insert."
+      - "… ON CONFLICT (id) DO UPDATE SET price = EXCLUDED.price, stock = EXCLUDED.stock;"
+    explain: |
+      For each row: no conflict → inserted; conflict on `id` → the existing row is updated with values from `EXCLUDED` (the row that was refused). One statement, no "check then insert" race.
+  - prompt: |
+      Analytics counts product page views. Run this setup, then **add a batch of views** in one upsert: the batch is product **1, 1, 2, 3, 3, 3** (one row per view).
+
+      ```sql
+      CREATE TABLE page_views (product_id int PRIMARY KEY, views int NOT NULL);
+      INSERT INTO page_views VALUES (1, 10), (2, 5);
+      ```
+    solution: |
+      CREATE TABLE page_views (product_id int PRIMARY KEY, views int NOT NULL);
+      INSERT INTO page_views VALUES (1, 10), (2, 5);
+      INSERT INTO page_views (product_id, views)
+      SELECT product_id, count(*)
+      FROM (VALUES (1), (1), (2), (3), (3), (3)) AS batch(product_id)
+      GROUP BY product_id
+      ON CONFLICT (product_id) DO UPDATE
+        SET views = page_views.views + EXCLUDED.views;
+    check: |
+      SELECT product_id, views FROM page_views ORDER BY product_id
+    hints:
+      - "Inserting the raw batch fails: the same product_id appears twice in one statement."
+      - "GROUP BY the batch first (one row per product with its count), then upsert, adding to the existing count."
+      - "… SELECT product_id, count(*) FROM (VALUES (1), (1), (2), (3), (3), (3)) AS batch(product_id) GROUP BY product_id ON CONFLICT (product_id) DO UPDATE SET views = page_views.views + EXCLUDED.views;"
+    explain: |
+      `page_views.views` is the stored value, `EXCLUDED.views` the incoming one, so `+` accumulates. Product 3 had no row and is inserted with 3.
+  - prompt: |
+      Merge these categories into the tree, **skipping any id that already exists**: (19, 'Gym', 5), (21, 'Smart Home', 2), (22, 'Stationery', 6).
+    solution: |
+      INSERT INTO categories (id, name, parent_id)
+      VALUES (19, 'Gym', 5), (21, 'Smart Home', 2), (22, 'Stationery', 6)
+      ON CONFLICT (id) DO NOTHING;
+    check: |
+      SELECT id, name, parent_id FROM categories ORDER BY id
+    hints:
+      - "Some of these ids exist; a plain INSERT would fail on the first duplicate."
+      - "ON CONFLICT (id) DO NOTHING skips the conflicting rows and inserts the rest."
+      - "INSERT INTO categories (id, name, parent_id) VALUES (19, 'Gym', 5), (21, 'Smart Home', 2), (22, 'Stationery', 6) ON CONFLICT (id) DO NOTHING;"
+    explain: |
+      Category 19 stays "Fitness"; 21 and 22 are added. DO NOTHING is the idempotent "make sure these exist" pattern: running it twice changes nothing the second time.
+keyidea:
+  - "`INSERT … ON CONFLICT (key) DO UPDATE SET col = EXCLUDED.col` = insert new rows, update existing ones: an **upsert**."
+  - "`EXCLUDED` is the row you tried to insert; the table name refers to the stored row."
+  - "`ON CONFLICT … DO NOTHING` = insert only what's missing (idempotent loads)."
+  - "It needs a PRIMARY KEY or unique constraint on exactly the conflict columns."
+  - "One statement can't update the same row twice: aggregate duplicates in the batch first."
+---
+## Why
+
+A supplier sends 10,000 products every night. Some are new, some exist with a new price. The naive way: for each row, SELECT to see if it exists, then INSERT or UPDATE. That's 20,000 round trips, and if two jobs run at once, both can see "doesn't exist" and both insert. We want **one atomic statement** that says *insert, or if it's already there, update*.
+
+## What
+
+`INSERT … ON CONFLICT` tells Postgres what to do when an inserted row would break a unique key:
+
+| Incoming row | Already exists? | `DO NOTHING` | `DO UPDATE SET …` |
+|---|---|---|---|
+| id 25 | no | inserted | inserted |
+| id 1 | yes | skipped | existing row updated |
+
+In `DO UPDATE`, `EXCLUDED.col` means the value from the incoming row.
+
+## How
+
+```sql
+INSERT INTO products (id, name, category, price, cost, stock)
+VALUES (1, 'Wireless Earbuds', 'Electronics', 2299, 1400, 150)
+ON CONFLICT (id) DO UPDATE
+  SET price = EXCLUDED.price,
+      stock = EXCLUDED.stock;
+```
+
+## Gotcha
+
+If the batch itself contains the same key twice, Postgres refuses: *ON CONFLICT DO UPDATE command cannot affect row a second time*. It won't guess which of the two incoming rows should win. Deduplicate or aggregate the batch first (GROUP BY the key), then upsert.

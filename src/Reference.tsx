@@ -1,0 +1,75 @@
+import { useEffect, useRef } from 'react'
+import { marked } from 'marked'
+import { LEVELS, type Lesson } from './content'
+import cheatsheet from './reference/cheatsheet.md?raw'
+import patterns from './reference/patterns.md?raw'
+
+export const PAGES = [
+  { id: -2, icon: '📒', title: 'Notes', blurb: 'Every lesson\'s key ideas, by level. Made for revision.' },
+  { id: -3, icon: '🧾', title: 'Cheat sheet', blurb: 'Syntax on one printable page.' },
+  { id: -4, icon: '⚠️', title: 'Gotchas', blurb: 'Every trap from the course, in one place.' },
+  { id: -5, icon: '🧩', title: 'Patterns', blurb: 'Reusable query templates, each with when to use it and when not to.' },
+] as const
+
+const md = (s: string) => ({ __html: marked.parse(s, { async: false }) })
+const mdInline = (s: string) => ({ __html: marked.parseInline(s, { async: false }) })
+// Pattern/cheat-sheet blocks start with "-- dataset: x" so tests can run them; readers don't need that line.
+const stripDatasetTags = (s: string) => s.replace(/^-- dataset: \w+\n/gm, '')
+
+export function Reference({ page, lessons, open }: { page: number; lessons: Lesson[]; open: (i: number) => void }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const meta = PAGES.find((p) => p.id === page)!
+
+  // Copy buttons on every code block.
+  useEffect(() => {
+    ref.current?.querySelectorAll('pre').forEach((pre) => {
+      if (pre.querySelector('.copy')) return
+      const b = document.createElement('button')
+      b.className = 'copy ghost'
+      b.textContent = 'Copy'
+      b.onclick = () => {
+        navigator.clipboard.writeText(pre.querySelector('code')?.textContent ?? '')
+        b.textContent = 'Copied'
+        setTimeout(() => (b.textContent = 'Copy'), 1200)
+      }
+      pre.prepend(b)
+    })
+  }, [page])
+
+  const byLevel = LEVELS.map((name, lv) => ({ name, lv, ls: lessons.map((l, i) => [l, i] as const).filter(([l]) => l.level === lv) })).filter((g) => g.ls.length)
+
+  return (
+    <div ref={ref} className="reference">
+      <p className="eyebrow">Reference</p>
+      <h1>{meta.icon} {meta.title}</h1>
+      <p className="muted">{meta.blurb} <button className="ghost" onClick={() => print()}>Print</button></p>
+
+      {page === -2 && byLevel.map((g) => (
+        <section key={g.lv}>
+          <h2>Level {g.lv} · {g.name}</h2>
+          {g.ls.map(([l, i]) => (
+            <div key={l.id} className="note">
+              <h3><a href="#" onClick={(e) => { e.preventDefault(); open(i) }}>{l.title}</a></h3>
+              <ul>{l.keyidea.map((k, j) => <li key={j} dangerouslySetInnerHTML={mdInline(k)} />)}</ul>
+            </div>
+          ))}
+        </section>
+      ))}
+
+      {page === -4 && byLevel.map((g) => (
+        <section key={g.lv}>
+          <h2>Level {g.lv} · {g.name}</h2>
+          {g.ls.filter(([l]) => !l.capstone).map(([l, i]) => (
+            <div key={l.id} className="note">
+              <h3><a href="#" onClick={(e) => { e.preventDefault(); open(i) }}>{l.title}</a></h3>
+              <div className="prose" dangerouslySetInnerHTML={md(l.gotcha)} />
+            </div>
+          ))}
+        </section>
+      ))}
+
+      {page === -3 && <div className="prose cheatsheet" dangerouslySetInnerHTML={md(stripDatasetTags(cheatsheet))} />}
+      {page === -5 && <div className="prose" dangerouslySetInnerHTML={md(stripDatasetTags(patterns))} />}
+    </div>
+  )
+}

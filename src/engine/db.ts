@@ -3,9 +3,33 @@ import { PGlite } from '@electric-sql/pglite'
 export type Cell = string | number | boolean | null
 export type Result = { cols: string[]; rows: Cell[][]; message?: string }
 
+// Hidden helpers for grading engineering exercises by behaviour, not by names the learner chose.
+const GRADER = `
+CREATE SCHEMA grader;
+-- Does this statement fail? Always rolls back its own effects.
+CREATE FUNCTION grader.fails(q text) RETURNS boolean LANGUAGE plpgsql AS $g$
+BEGIN
+  BEGIN
+    EXECUTE q;
+    RAISE SQLSTATE 'GR000';
+  EXCEPTION
+    WHEN SQLSTATE 'GR000' THEN RETURN false;
+    WHEN others THEN RETURN true;
+  END;
+END $g$;
+-- The query plan as text (for "does this use an index?" checks).
+CREATE FUNCTION grader.plan(q text) RETURNS text LANGUAGE plpgsql AS $g$
+DECLARE r text; out text := '';
+BEGIN
+  FOR r IN EXECUTE 'EXPLAIN ' || q LOOP out := out || r || E'\\n'; END LOOP;
+  RETURN out;
+END $g$;
+`
+
 export async function createDb(seed: string) {
   const db = new PGlite()
   await db.exec(seed)
+  await db.exec(GRADER + 'ANALYZE;') // fresh statistics, so the planner behaves like a real database
   return db
 }
 
@@ -30,8 +54,44 @@ export async function runSql(db: PGlite, sql: string): Promise<Result> {
   return { cols: [], rows: [], message: `Done. ${affected} row(s) affected.` }
 }
 
-// Learner SQL that manages its own transaction would escape our BEGIN/ROLLBACK sandbox.
-export const touchesTx = (sql: string) => /\b(begin|commit|rollback|start\s+transaction)\b/i.test(sql.replace(/'[^']*'/g, "''"))
+const TX = /^(begin|start\s+transaction|commit|end|rollback)(\s+(work|transaction))?\s*(?=;|$)/i
+
+/**
+ * Lessons run inside BEGIN … ROLLBACK, so a learner's own BEGIN/COMMIT/ROLLBACK would escape it.
+ * Rewrite them (top-level statements only) into savepoints, which behave the same inside our transaction.
+ */
+export function savepointed(sql: string): string {
+  let out = '', i = 0, atStart = true, depth = 0
+  const copyUntil = (end: number) => { out += sql.slice(i, end); i = end }
+  while (i < sql.length) {
+    if (atStart) {
+      const ws = /^\s*/.exec(sql.slice(i))![0]
+      copyUntil(i + ws.length)
+      if (sql.startsWith('--', i)) { const e = sql.indexOf('\n', i); copyUntil(e < 0 ? sql.length : e + 1); continue }
+      const k = TX.exec(sql.slice(i))
+      if (k) {
+        const w = k[1][0].toLowerCase()
+        if (w === 'b' || w === 's') { out += 'SAVEPOINT learner'; depth++ }
+        else if (depth === 0) out += 'DO $$ BEGIN END $$' // COMMIT/ROLLBACK with nothing open: harmless no-op, like Postgres's warning
+        else { out += w === 'r' ? 'ROLLBACK TO SAVEPOINT learner; RELEASE SAVEPOINT learner' : 'RELEASE SAVEPOINT learner'; depth-- }
+        i += k[0].length
+      }
+      atStart = false
+      continue
+    }
+    const c = sql[i]
+    if (c === "'") { const e = sql.indexOf("'", i + 1); copyUntil(e < 0 ? sql.length : e + 1); continue }
+    const dollar = c === '$' && /^\$\w*\$/.exec(sql.slice(i))
+    if (dollar) { const e = sql.indexOf(dollar[0], i + dollar[0].length); copyUntil(e < 0 ? sql.length : e + dollar[0].length); continue }
+    if (sql.startsWith('--', i)) { const e = sql.indexOf('\n', i); copyUntil(e < 0 ? sql.length : e + 1); continue }
+    out += c; i++
+    if (c === ';') atStart = true
+  }
+  return out
+}
+
+/** Run learner SQL in a rolled-back transaction (their own transaction statements become savepoints). */
+export const runSandboxed = (db: PGlite, sql: string) => sandboxed(db, () => runSql(db, savepointed(sql)))
 
 /** Run fn inside a transaction that is always rolled back, so the dataset never changes. */
 export async function sandboxed<T>(db: PGlite, fn: () => Promise<T>): Promise<T> {

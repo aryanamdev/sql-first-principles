@@ -1,0 +1,117 @@
+---
+level: 5
+title: "Case study: MRR and churn"
+dataset: saas
+example: |
+  -- MRR on one date = the sum of mrr over subscriptions live on that date.
+  SELECT sum(mrr) AS mrr_on_1_jul_2024
+  FROM subscriptions
+  WHERE started_on <= '2024-07-01'
+    AND (ended_on IS NULL OR ended_on > '2024-07-01');
+predict:
+  question: "An account upgrading from starter to pro ends one subscription and starts another the same day. Does a naive 'subscriptions that ended' count include upgrades? How many ended subscriptions were followed by a new one for the same account on the same day?"
+  sql: |
+    SELECT count(*)
+    FROM subscriptions s
+    WHERE s.ended_on IS NOT NULL
+      AND EXISTS (SELECT 1 FROM subscriptions n WHERE n.account_id = s.account_id AND n.started_on = s.ended_on);
+  kind: value
+exercises:
+  - prompt: |
+      Finance wants **MRR on the 1st of every month of 2024**. Columns: month (date), mrr. Oldest first.
+    solution: |
+      SELECT m::date, coalesce(sum(s.mrr), 0)
+      FROM generate_series(date '2024-01-01', date '2024-12-01', interval '1 month') AS m
+      LEFT JOIN subscriptions s
+        ON s.started_on <= m AND (s.ended_on IS NULL OR s.ended_on > m)
+      GROUP BY m
+      ORDER BY m;
+    ordered: true
+    hints:
+      - "Generate the 12 month-start dates, then attach every subscription live on each date."
+      - "Live on date m: started_on <= m AND (ended_on IS NULL OR ended_on > m)."
+      - "SELECT m::date, coalesce(sum(s.mrr), 0) FROM generate_series(date '2024-01-01', date '2024-12-01', interval '1 month') AS m LEFT JOIN subscriptions s ON … GROUP BY m ORDER BY m;"
+    explain: |
+      A **range join**: each subscription matches every month-start inside its lifetime. `ended_on > m` (not `>=`) because a subscription ending on 1 March isn't live on 1 March.
+  - prompt: |
+      **Churn** per month of 2024: accounts whose subscription ended that month **without** a replacement subscription starting the same day (an upgrade isn't churn). Columns: month (date), churned accounts, churned MRR. Only months with churn. Oldest first.
+    solution: |
+      SELECT date_trunc('month', s.ended_on)::date AS month, count(*), sum(s.mrr)
+      FROM subscriptions s
+      WHERE s.ended_on >= '2024-01-01' AND s.ended_on < '2025-01-01'
+        AND NOT EXISTS (SELECT 1 FROM subscriptions n
+                        WHERE n.account_id = s.account_id AND n.started_on = s.ended_on)
+      GROUP BY 1
+      ORDER BY 1;
+    ordered: true
+    hints:
+      - "Ended subscriptions in 2024, minus the ones replaced by an upgrade."
+      - "NOT EXISTS a subscription for the same account starting on the same day it ended."
+      - "… WHERE s.ended_on >= '2024-01-01' AND s.ended_on < '2025-01-01' AND NOT EXISTS (SELECT 1 FROM subscriptions n WHERE n.account_id = s.account_id AND n.started_on = s.ended_on) GROUP BY 1 ORDER BY 1;"
+    explain: |
+      Without the NOT EXISTS, every upgrade would be reported as churn, the most expensive misunderstanding a SaaS dashboard can have.
+  - prompt: |
+      **Logo churn rate** per month of 2024: churned accounts that month ÷ accounts with a live subscription on the **1st** of that month, as a % with 2 decimals. Include every month (0 when nobody churned). Columns: month, active at start, churned, churn %.
+    solution: |
+      WITH months AS (
+        SELECT m::date AS m FROM generate_series(date '2024-01-01', date '2024-12-01', interval '1 month') AS m
+      ),
+      active AS (
+        SELECT mo.m, count(DISTINCT s.account_id) AS n
+        FROM months mo JOIN subscriptions s
+          ON s.started_on <= mo.m AND (s.ended_on IS NULL OR s.ended_on > mo.m)
+        GROUP BY mo.m
+      ),
+      churned AS (
+        SELECT date_trunc('month', s.ended_on)::date AS m, count(*) AS n
+        FROM subscriptions s
+        WHERE s.ended_on IS NOT NULL
+          AND NOT EXISTS (SELECT 1 FROM subscriptions x WHERE x.account_id = s.account_id AND x.started_on = s.ended_on)
+        GROUP BY 1
+      )
+      SELECT a.m, a.n, coalesce(c.n, 0), round(100.0 * coalesce(c.n, 0) / a.n, 2)
+      FROM active a LEFT JOIN churned c ON c.m = a.m
+      ORDER BY a.m;
+    ordered: true
+    hints:
+      - "Two per-month numbers built separately (denominator and numerator), then joined: aggregate before joining."
+      - "Denominator: distinct accounts with a live subscription on the 1st. Numerator: the churn query from the last exercise."
+      - "… SELECT a.m, a.n, coalesce(c.n, 0), round(100.0 * coalesce(c.n, 0) / a.n, 2) FROM active a LEFT JOIN churned c ON c.m = a.m ORDER BY a.m;"
+    explain: |
+      Every rate needs a clear denominator: here, accounts that **could** churn that month. LEFT JOIN + coalesce keeps zero-churn months visible.
+keyidea:
+  - "**MRR on a date** = sum of mrr over subscriptions live that date: `started_on <= d AND (ended_on IS NULL OR ended_on > d)`."
+  - "Monthly series: `generate_series` of dates, **range-joined** to subscriptions."
+  - "An **upgrade** (end + same-day start) is not churn. Always exclude replacements."
+  - "Churn rate = churned ÷ active at period start. Build numerator and denominator separately, then join."
+---
+## Why
+
+Every SaaS board meeting opens with two numbers: **MRR** (monthly recurring revenue) and **churn** (how much of it walks out each month). They look simple, but they're computed from subscriptions with start and end dates, plan changes and cancellations, and most early-stage dashboards get them wrong by counting upgrades as churn.
+
+## What
+
+A subscription is an interval of time:
+
+```
+account 7: starter ├──────────┤ pro ├──────────────▶ (still live)
+                   Mar 2023   Sep 2023
+account 9: starter ├────────────────┤               (churned Jun 2024)
+```
+
+- **MRR on date d**: add up every interval that covers d.
+- **Churn in month M**: intervals that end in M **with no new interval starting** the same day for that account.
+- **Expansion**: an interval replaced by a pricier one (starter → pro).
+
+## How
+
+```sql
+SELECT m::date, sum(s.mrr)
+FROM generate_series(date '2024-01-01', date '2024-12-01', interval '1 month') m
+JOIN subscriptions s ON s.started_on <= m AND (s.ended_on IS NULL OR s.ended_on > m)
+GROUP BY m ORDER BY m;
+```
+
+## Gotcha
+
+Off-by-one dates. Is a subscription that ends on 1 March live on 1 March? Pick a convention (here: `ended_on` is the first day **without** service, so `ended_on > d`), write it down, and use it everywhere. Mixing `>` and `>=` between two reports is how finance and product end up presenting different MRR to the same board.

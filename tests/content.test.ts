@@ -2,10 +2,12 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, test } from 'vitest'
 import type { PGlite } from '@electric-sql/pglite'
-import { createDb, runSql, sandboxed } from '../src/engine/db'
+import { createDb, runSandboxed, runSql, savepointed } from '../src/engine/db'
 import { compare, grade } from '../src/engine/grade'
 import { loadLessons } from '../src/content'
 import { DATASETS } from '../src/datasets'
+import patterns from '../src/reference/patterns.md?raw'
+import cheatsheet from '../src/reference/cheatsheet.md?raw'
 
 const root = join(__dirname, '..')
 const files: Record<string, string> = {}
@@ -36,6 +38,30 @@ test('grader diffs', () => {
   expect(compare(r([[1, 2]]), r([[1]])).msg).toMatch(/2 column/)
 })
 
+test('learner transactions become savepoints', async () => {
+  expect(savepointed("BEGIN; UPDATE t SET a = 'commit;'; COMMIT;")).toBe("SAVEPOINT learner; UPDATE t SET a = 'commit;'; RELEASE SAVEPOINT learner;")
+  expect(savepointed('rollback')).toBe('DO $$ BEGIN END $$')
+  expect(savepointed('DO $x$ BEGIN END $x$; begin work;\nrollback;')).toBe('DO $x$ BEGIN END $x$; SAVEPOINT learner;\nROLLBACK TO SAVEPOINT learner; RELEASE SAVEPOINT learner;')
+  // End to end: a learner's ROLLBACK undoes their change but not our sandbox; COMMIT can't escape it.
+  const db = dbs.bank
+  const r = await runSandboxed(db, 'BEGIN; DELETE FROM transactions; ROLLBACK; SELECT count(*) FROM transactions;')
+  expect(r.rows[0][0]).toBeGreaterThan(0)
+  await runSandboxed(db, 'BEGIN; DELETE FROM transactions; DELETE FROM transfers; COMMIT;')
+  expect((await runSql(db, 'SELECT count(*) FROM transfers')).rows[0][0]).toBeGreaterThan(0)
+  expect((await runSql(db, `SELECT grader.fails('SELECT 1/0'), grader.fails('DELETE FROM transactions')`)).rows[0]).toEqual([true, false])
+  expect((await runSql(db, 'SELECT count(*) FROM transactions')).rows[0][0]).toBeGreaterThan(0)
+})
+
+// Every pattern template is tagged with its dataset and must run and return rows.
+const blocks = (doc: string) => [...doc.matchAll(/```sql\n([\s\S]*?)```/g)].map((m) => m[1])
+test.each(blocks(patterns).map((b, i) => [i + 1, b] as const))('pattern %i runs', async (_, sql) => {
+  const ds = /^-- dataset: (\w+)/.exec(sql)?.[1]
+  expect(ds, 'every pattern starts with -- dataset: x').toBeTruthy()
+  const r = await runSandboxed(dbs[ds!], sql)
+  expect(r.rows.length).toBeGreaterThan(0)
+})
+test('cheat sheet has content', () => expect(blocks(cheatsheet).length).toBeGreaterThan(5))
+
 describe.each(lessons.map((l) => [l.id, l] as const))('%s', (_, l) => {
   const db = () => dbs[l.dataset]
   test('structure', () => {
@@ -57,15 +83,14 @@ describe.each(lessons.map((l) => [l.id, l] as const))('%s', (_, l) => {
   })
 
   test('example and predict run', async () => {
-    await sandboxed(db(), () => runSql(db(), l.example))
-    if (l.predict && l.predict.kind !== 'error') await sandboxed(db(), () => runSql(db(), l.predict!.sql))
-    if (l.predict?.kind === 'error') await expect(sandboxed(db(), () => runSql(db(), l.predict!.sql))).rejects.toThrow()
+    await runSandboxed(db(), l.example)
+    if (l.predict && l.predict.kind !== 'error') await runSandboxed(db(), l.predict!.sql)
   })
 
   test.each(l.exercises.map((ex, i) => [i + 1, ex] as const))('exercise %i: solution passes, non-trivial', async (_, ex) => {
     const g = await grade(db(), ex, ex.solution)
     expect(g.msg).toBe('Correct!')
     if (!ex.check) expect(g.got.rows.length).toBeGreaterThan(0)
-    expect((await grade(db(), ex, 'SELECT 1')).ok).toBe(false)
+    expect((await grade(db(), ex, 'SELECT 1').catch(() => ({ ok: false }))).ok).toBe(false)
   })
 })

@@ -1,0 +1,101 @@
+---
+level: 4
+title: "Indexes and EXPLAIN: making queries fast"
+dataset: logs
+example: |
+  -- How does Postgres find one user's requests? Read the plan, then add the index line below and run again.
+  -- CREATE INDEX requests_user_id_idx ON requests (user_id);
+  EXPLAIN ANALYZE
+  SELECT * FROM requests WHERE user_id = 42;
+predict:
+  question: "Postgres creates one index automatically for every primary key. How many indexes does `requests` have right now?"
+  sql: |
+    SELECT count(*) FROM pg_indexes WHERE tablename = 'requests';
+  kind: value
+exercises:
+  - prompt: |
+      Support looks up a user's requests all day (`WHERE user_id = …`). Create the index that lets Postgres **stop scanning the whole table** for that query.
+    solution: |
+      CREATE INDEX requests_user_id_idx ON requests (user_id);
+    check: |
+      SELECT grader.plan('SELECT * FROM requests WHERE user_id = 42') LIKE '%Index%'
+    hints:
+      - "Look at the plan in the example: 'Seq Scan' means every row is read."
+      - "CREATE INDEX some_name ON table (column)"
+      - "CREATE INDEX requests_user_id_idx ON requests (user_id);"
+    explain: |
+      The grader asks the planner how it would run the query; it must now use an index (Index Scan or Bitmap Index Scan). Try `EXPLAIN ANALYZE` before and after: the execution time drops by an order of magnitude even on just 20,000 rows.
+  - prompt: |
+      The checkout dashboard runs this constantly:
+
+      ```sql
+      SELECT * FROM requests
+      WHERE endpoint = '/api/checkout' AND ts >= '2024-03-08 14:00' AND ts < '2024-03-08 15:30';
+      ```
+      Create **one composite index** that serves both conditions (equality column first).
+    solution: |
+      CREATE INDEX requests_endpoint_ts_idx ON requests (endpoint, ts);
+    check: |
+      SELECT EXISTS (SELECT 1 FROM pg_indexes WHERE tablename = 'requests' AND indexdef LIKE '%(endpoint, ts)%'),
+             grader.plan($$SELECT * FROM requests WHERE endpoint = '/api/checkout' AND ts >= '2024-03-08 14:00' AND ts < '2024-03-08 15:30'$$) LIKE '%Index%'
+    hints:
+      - "An index can cover several columns; order matters."
+      - "Put the column compared with = first, the range column (ts) second."
+      - "CREATE INDEX requests_endpoint_ts_idx ON requests (endpoint, ts);"
+    explain: |
+      A composite index is sorted by endpoint, then by ts within each endpoint, like a phone book sorted by surname then first name. Postgres jumps to `/api/checkout`, then to 14:00, and reads forward until 15:30. With `(ts, endpoint)` it would have to read every endpoint in the time window.
+  - prompt: |
+      SRE's error page queries `WHERE status >= 500`, about 1% of rows. Create a **partial index** that only contains those rows.
+    solution: |
+      CREATE INDEX requests_errors_idx ON requests (ts) WHERE status >= 500;
+    check: |
+      SELECT EXISTS (SELECT 1 FROM pg_indexes WHERE tablename = 'requests' AND indexdef LIKE '%WHERE%status >= 500%'),
+             grader.plan('SELECT * FROM requests WHERE status >= 500 ORDER BY ts') LIKE '%Index%'
+    hints:
+      - "CREATE INDEX … WHERE condition indexes only matching rows."
+      - "Index the column you sort or filter by within those rows (ts), and add WHERE status >= 500."
+      - "CREATE INDEX requests_errors_idx ON requests (ts) WHERE status >= 500;"
+    explain: |
+      A partial index is tiny (1% of the table) and costs nothing on the 99% of inserts it doesn't cover. Postgres uses it whenever a query's WHERE implies the index's condition.
+keyidea:
+  - "Without an index, Postgres reads every row (**Seq Scan**). An index is a sorted lookup structure (a B-tree) that jumps straight to matching rows."
+  - "`EXPLAIN` shows the plan; `EXPLAIN ANALYZE` runs it and shows real times and row counts."
+  - "Composite index `(a, b)`: use for `a = ? AND b …`; equality columns first, range column last. It also serves `a = ?` alone, not `b` alone."
+  - "Every index slows INSERT/UPDATE and takes space. Index what you **query often and selectively**, not every column."
+  - "Indexes don't help when most rows match, or when you wrap the column in a function (`lower(endpoint)`) unless the index is on that expression."
+---
+## Why
+
+SRE's dashboard queries the logs table hundreds of times a minute. Today it has 20,000 rows; in production, 2 billion. Each query reads **every row** to find a few dozen. Faster hardware won't fix an algorithm that grows with the table. We need a way to **find rows without looking at all of them**.
+
+## What
+
+An **index** is a separate, sorted structure (a B-tree) mapping column values to row locations, like the index at the back of a book.
+
+| Without index (Seq Scan) | With index (Index Scan) |
+|---|---|
+| read all N rows, keep matches | walk the tree (about log N steps), read only matches |
+| 20,000 rows → 20,000 checks | 20,000 rows → ~15 steps + the matches |
+
+**EXPLAIN** shows the plan Postgres chose; **EXPLAIN ANALYZE** also runs it and reports actual time:
+
+```
+Seq Scan on requests  (actual time=0.01..2.10 rows=22)   Filter: (user_id = 42)  Rows Removed by Filter: 19583
+Bitmap Index Scan on requests_user_id_idx  (actual time=0.02..0.02 rows=22)
+```
+
+Read plans bottom-up (innermost first). Look for: *Seq Scan* on big tables, *Rows Removed by Filter* in the thousands, and estimated vs actual row counts that disagree wildly.
+
+## How
+
+```sql
+EXPLAIN ANALYZE SELECT * FROM requests WHERE user_id = 42;   -- before
+CREATE INDEX requests_user_id_idx ON requests (user_id);
+EXPLAIN ANALYZE SELECT * FROM requests WHERE user_id = 42;   -- after
+```
+
+(Only the last statement's output is shown, so run "before" and "after" as separate runs, or uncomment the index line in the example.)
+
+## Gotcha
+
+An index on `endpoint` does **not** help `WHERE lower(endpoint) = '/api/search'`: the index is sorted by `endpoint`, not by `lower(endpoint)`. Either index the expression (`CREATE INDEX … ON requests (lower(endpoint))`) or clean the data so you don't need the function. And for small tables or conditions matching most rows, a Seq Scan **is** the fastest plan; Postgres is right to ignore your index.

@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { PGlite } from '@electric-sql/pglite'
 import { marked } from 'marked'
-import { createDb, runSql, sandboxed, touchesTx, type Result } from './engine/db'
+import { createDb, runSandboxed, runSql, type Result } from './engine/db'
 import { grade, compare } from './engine/grade'
 import { explainError } from './engine/errors'
 import { loadLessons, LEVELS, type Lesson, type Predict } from './content'
 import { Editor } from './Editor'
+import { PAGES, Reference } from './Reference'
 import { DATASETS } from './datasets'
 
 const LESSONS = loadLessons(import.meta.glob('/content/**/*.md', { query: '?raw', import: 'default', eager: true }))
@@ -60,7 +61,8 @@ export default function App() {
   const [sbx, setSbx] = useStored('sbx', 'ecommerce')
   const [boots, setBoots] = useState(0)
 
-  const lesson: Lesson | null = cur === SANDBOX ? null : LESSONS[cur] ?? LESSONS[0]
+  const isRef = PAGES.some((p) => p.id === cur)
+  const lesson: Lesson | null = cur < 0 ? null : LESSONS[cur] ?? LESSONS[0]
   const ex = lesson && tab >= 0 ? lesson.exercises[tab] : null
   const dsKey = lesson ? lesson.dataset : DATASETS[sbx] ? sbx : 'ecommerce'
   const ds = DATASETS[dsKey]
@@ -92,10 +94,6 @@ export default function App() {
   const run = async () => {
     if (!db || busy) return
     localStorage.setItem('q:' + docKey, sql)
-    if (lesson && touchesTx(sql)) {
-      setOut({ error: 'BEGIN / COMMIT / ROLLBACK are disabled in lessons.', explain: 'Lessons auto-undo every change so you can\'t break the data. Transactions get their own lessons in Level 4: use the Sandbox to experiment now.' })
-      return
-    }
     setBusy(true); setStatus(null)
     try {
       if (!lesson) {
@@ -105,7 +103,7 @@ export default function App() {
           dbs.set(dsKey, Promise.resolve({ db, schema: s })); setSchema(s)
         }
       } else if (!ex) {
-        setOut({ result: await sandboxed(db, () => runSql(db, sql)) })
+        setOut({ result: await runSandboxed(db, sql) })
       } else {
         const g = await grade(db, ex, sql)
         setOut({ result: g.got }); setStatus(g)
@@ -129,7 +127,7 @@ export default function App() {
   const lessonDone = (l: Lesson) => l.exercises.filter((_, i) => done.includes(`${l.id}#${i}`)).length
 
   return (
-    <div className="app">
+    <div className={isRef ? 'app ref' : 'app'}>
       <header>
         <strong>🧱 SQL from First Principles</strong>
         <span className="spacer" />
@@ -160,10 +158,14 @@ export default function App() {
           <h3>Practice</h3>
           <button className={cur === SANDBOX ? 'on' : ''} onClick={() => { setCur(SANDBOX); setTab(-1) }}>🧪 Sandbox</button>
         </section>
+        <section>
+          <h3>Reference</h3>
+          {PAGES.map((p) => <button key={p.id} className={cur === p.id ? 'on' : ''} onClick={() => setCur(p.id)}>{p.icon} {p.title}</button>)}
+        </section>
       </nav>
 
       <article>
-        {lesson ? (
+        {isRef ? <Reference page={cur} lessons={LESSONS} open={(i) => { setCur(i); setTab(-1) }} /> : lesson ? (
           <>
             <p className="eyebrow">Level {lesson.level} · {LEVELS[lesson.level]}{lesson.capstone ? ' · Capstone' : ''} · {ds.name} data</p>
             <h1>{lesson.title}</h1>
@@ -195,7 +197,7 @@ export default function App() {
         )}
       </article>
 
-      <main className="bench">
+      {!isRef && <main className="bench">
         {lesson && (
           <div className="tabs" role="tablist">
             <button role="tab" aria-selected={tab === -1} className={tab === -1 ? 'on' : ''} onClick={() => setTab(-1)}>Try it</button>
@@ -238,7 +240,7 @@ export default function App() {
           </div>
         )}
         {out.result && <ResultTable r={out.result} />}
-      </main>
+      </main>}
 
       {showSchema && <SchemaPanel schema={schema} onClose={() => setShowSchema(false)} />}
     </div>
@@ -268,7 +270,7 @@ function PredictBox({ p, db }: { p: Predict; db: PGlite }) {
 
   const check = async (g: string) => {
     let result: Result | undefined, failed = false, err = ''
-    try { result = await sandboxed(db, () => runSql(db, p.sql)) } catch (e) { failed = true; err = (e as Error).message }
+    try { result = await runSandboxed(db, p.sql) } catch (e) { failed = true; err = (e as Error).message }
     if (p.kind === 'error') return setRes({ ok: (g === 'error') === failed, actual: failed ? `It fails: ${err}` : 'It runs fine.', result })
     if (!result) return setRes({ ok: false, actual: err })
     if (p.kind === 'rowcount') return setRes({ ok: Number(g) === result.rows.length, actual: `${result.rows.length} rows`, result })

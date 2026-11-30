@@ -1,0 +1,86 @@
+---
+level: 4
+title: "Capstone: hardening Ledgerly for launch"
+dataset: bank
+capstone: true
+example: |
+  -- Explore first: the ledger, the cache, and how they relate.
+  SELECT b.account_id, b.balance, sum(x.amount) AS ledger_sum
+  FROM account_balances b
+  JOIN transactions x ON x.account_id = b.account_id
+  GROUP BY b.account_id, b.balance
+  ORDER BY b.account_id
+  LIMIT 5;
+exercises:
+  - prompt: |
+      **Risk team:** *"Make it impossible for a cached balance to go negative, and impossible to post a ledger row with a kind we don't know."* Allowed kinds: `deposit`, `salary`, `withdrawal`, `card`, `fee`, `interest`, `transfer_in`, `transfer_out`.
+    solution: |
+      ALTER TABLE account_balances ADD CONSTRAINT balance_not_negative CHECK (balance >= 0);
+      ALTER TABLE transactions ADD CONSTRAINT known_kind
+        CHECK (kind IN ('deposit', 'salary', 'withdrawal', 'card', 'fee', 'interest', 'transfer_in', 'transfer_out'));
+    check: |
+      SELECT grader.fails('UPDATE account_balances SET balance = -1 WHERE account_id = 1'),
+             grader.fails($$INSERT INTO transactions (account_id, amount, kind, posted_at) VALUES (1, 5, 'bonus', now())$$),
+             grader.fails($$INSERT INTO transactions (account_id, amount, kind, posted_at) VALUES (1, 5, 'deposit', now())$$),
+             grader.fails('UPDATE account_balances SET balance = 0 WHERE account_id = 1')
+    explain: |
+      - Two CHECK constraints. The grader confirms bad writes fail **and** good ones still succeed.
+  - prompt: |
+      **Operations:** *"Charge the monthly ₹250 fee to every **current** account, posted at `'2024-06-30 23:30+00'`. Ledger and cache must change together."*
+    solution: |
+      BEGIN;
+      INSERT INTO transactions (account_id, amount, kind, posted_at)
+      SELECT id, -250, 'fee', '2024-06-30 23:30+00' FROM accounts WHERE kind = 'current';
+      UPDATE account_balances b SET balance = balance - 250
+      FROM accounts a WHERE a.id = b.account_id AND a.kind = 'current';
+      COMMIT;
+    check: |
+      SELECT (SELECT count(*) FROM transactions WHERE kind = 'fee' AND posted_at = '2024-06-30 23:30+00'),
+             (SELECT count(*) FROM account_balances b
+               WHERE b.balance <> (SELECT sum(amount) FROM transactions x WHERE x.account_id = b.account_id))
+    explain: |
+      - INSERT … SELECT posts one fee per current account; UPDATE … FROM adjusts exactly those caches.
+      - One transaction, so a failure halfway leaves neither change behind.
+  - prompt: |
+      **Mobile team:** *"The app's statement screen runs this on every open. Make it fast."*
+
+      ```sql
+      SELECT * FROM transactions WHERE account_id = 7 ORDER BY posted_at DESC LIMIT 20;
+      ```
+    solution: |
+      CREATE INDEX transactions_account_posted_idx ON transactions (account_id, posted_at);
+    check: |
+      SELECT grader.plan('SELECT * FROM transactions WHERE account_id = 7 ORDER BY posted_at DESC LIMIT 20') LIKE '%Index Scan%transactions_%'
+    explain: |
+      - Equality column first, sort column second: Postgres jumps to account 7 and reads its rows already in time order (backwards for DESC), stopping after 20. No sort step at all.
+  - prompt: |
+      **Support team:** *"We need a view called `account_statement` with columns account_id, posted_at, kind, amount and balance (the running balance after each row, in posting order, ties by transaction id)."*
+    solution: |
+      CREATE VIEW account_statement AS
+        SELECT account_id, posted_at, kind, amount,
+               sum(amount) OVER (PARTITION BY account_id ORDER BY posted_at, id) AS balance
+        FROM transactions;
+    check: |
+      SELECT account_id, posted_at, kind, amount, balance FROM account_statement WHERE account_id IN (7, 12)
+    explain: |
+      - A running total (Level 3) saved as a view (Level 4): support reads a statement with one simple SELECT, and it's always current.
+keyidea:
+  - "Constraints first: make bad states impossible, then write code."
+  - "Every write that touches two places (ledger + cache) goes in one transaction."
+  - "Index for the query you actually run: equality columns, then the sort column."
+  - "Views give complex logic a simple, shared name."
+---
+## The scenario
+
+Ledgerly launches its mobile app next week. Four teams sent requirements to harden the database. No hints: everything you need is in Level 4. Every run is rolled back, so try, check, and try again.
+
+## How to approach each request
+
+1. **Constraints**: what must never be true? Write it as a CHECK.
+2. **Writes**: which tables must stay in agreement? Change them in one transaction.
+3. **Speed**: read the query's WHERE and ORDER BY; that's your index.
+4. **Sharing**: wrap the logic in a view so nobody re-implements it.
+
+## Gotcha
+
+Each request is checked by **behaviour**: bad writes must fail, good writes must still work, plans must use your index, and the ledger and cache must agree. A solution that "looks right" but over-restricts (rejecting valid kinds) or forgets the cache fails, just like it would in production.

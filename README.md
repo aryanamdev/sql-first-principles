@@ -32,7 +32,7 @@ exercises:
     solution: |
       SELECT ...;
     ordered: false       # true when the request implies ORDER BY
-    check: SELECT ...    # only for INSERT/UPDATE/DELETE: compares this query's output afterwards
+    check: SELECT ...    # for INSERT/UPDATE/DELETE/DDL: compares this query's output afterwards
     hints: [nudge, approach, near-solution]
     explain: |
       Line-by-line explanation shown with the solution.
@@ -44,10 +44,18 @@ keyidea: [3–5 bullets]
 ## Gotcha
 ```
 
+For engineering exercises, grade **behaviour** with the hidden helpers in `check`:
+`grader.fails('UPDATE … bad value')` (true if Postgres rejects it; always rolled back) and
+`grader.plan('SELECT …') LIKE '%Index%'` (does the planner use an index?).
+Lesson `dataset:` is one of `ecommerce` (default), `rides`, `saas`, `bank`, `logs`.
+
+Explore a dataset from the terminal while writing: `node scripts/query.mjs rides "SELECT count(*) FROM trips"`.
+
 Then run `npm test`: it fails if a solution doesn't pass its own grader, returns nothing, or a section is missing.
 
 ## Layout
 
 - `src/engine/`: PGlite runner (every attempt runs in `BEGIN … ROLLBACK`), grader, error explainer
-- `src/datasets/ecommerce.sql`: ShopKart seed data (deterministic, deliberately messy)
-- `content/`: lessons
+- `src/datasets/*.sql`: five deterministic, deliberately messy datasets (ShopKart, ZipRide, Tasklane, Ledgerly, API logs)
+- `content/level-0 … level-5/`: 64 lessons
+- `src/reference/`: Cheat sheet and Patterns pages (Notes and Gotchas are generated from the lessons); every pattern is run by the tests

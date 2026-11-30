@@ -1,5 +1,5 @@
 import type { PGlite } from '@electric-sql/pglite'
-import { runSql, sandboxed, type Cell, type Result } from './db'
+import { runSandboxed, runSql, sandboxed, savepointed, type Cell, type Result } from './db'
 
 export type Exercise = {
   prompt: string
@@ -56,11 +56,11 @@ export function compare(got: Result, want: Result, ordered = false): { ok: boole
 /** Grade learner SQL against the reference solution on identical (rolled-back) data. */
 export async function grade(db: PGlite, ex: Exercise, sql: string): Promise<Grade> {
   const exec = (q: string) => sandboxed(db, async () => {
-    const r = await runSql(db, q)
+    const r = await runSql(db, savepointed(q))
     return ex.check ? runSql(db, ex.check) : r
   })
   const want = await exec(ex.solution)
-  const got = await sandboxed(db, () => runSql(db, sql)) // what the learner sees
+  const got = await runSandboxed(db, sql) // what the learner sees
   const compared = ex.check ? await exec(sql) : got
   return { ...compare(compared, want, ex.ordered), got }
 }

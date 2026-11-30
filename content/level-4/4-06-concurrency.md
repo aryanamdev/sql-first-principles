@@ -1,0 +1,123 @@
+---
+level: 4
+title: "Concurrency: the lost update and how to prevent it"
+dataset: bank
+example: |
+  -- Replay of a race: app servers A and B both process a withdrawal from account 5 at the same moment.
+  -- Each READS the balance, subtracts in app code, then WRITES the result back.
+  CREATE TEMP TABLE seen AS                                   -- t1: both read the same balance
+    SELECT 'A' AS server, balance FROM account_balances WHERE account_id = 5
+    UNION ALL
+    SELECT 'B', balance FROM account_balances WHERE account_id = 5;
+  UPDATE account_balances SET balance = (SELECT balance FROM seen WHERE server = 'A') - 1000
+  WHERE account_id = 5;                                       -- t2: A writes (read - 1000)
+  UPDATE account_balances SET balance = (SELECT balance FROM seen WHERE server = 'B') - 2000
+  WHERE account_id = 5;                                       -- t3: B writes (read - 2000), erasing A
+  SELECT (SELECT balance FROM seen LIMIT 1) AS before,
+         balance AS after,
+         (SELECT balance FROM seen LIMIT 1) - 3000 AS should_be
+  FROM account_balances WHERE account_id = 5;
+predict:
+  question: "₹3,000 was withdrawn in total. By how much did the stored balance actually drop? (Answer as a negative number.)"
+  sql: |
+    CREATE TEMP TABLE seen AS
+      SELECT 'A' AS server, balance FROM account_balances WHERE account_id = 5
+      UNION ALL SELECT 'B', balance FROM account_balances WHERE account_id = 5;
+    UPDATE account_balances SET balance = (SELECT balance FROM seen WHERE server = 'A') - 1000 WHERE account_id = 5;
+    UPDATE account_balances SET balance = (SELECT balance FROM seen WHERE server = 'B') - 2000 WHERE account_id = 5;
+    SELECT balance - (SELECT balance FROM seen LIMIT 1) FROM account_balances WHERE account_id = 5;
+  kind: value
+exercises:
+  - prompt: |
+      Process the same two withdrawals from account **5** (₹1,000 and ₹2,000) the **safe** way: two statements that can't lose each other's work, whatever order they run in.
+    solution: |
+      UPDATE account_balances SET balance = balance - 1000 WHERE account_id = 5;
+      UPDATE account_balances SET balance = balance - 2000 WHERE account_id = 5;
+    check: |
+      SELECT account_id, balance FROM account_balances ORDER BY account_id
+    hints:
+      - "The bug: the new value was computed from a stale copy read earlier."
+      - "Let the database compute from the current value inside the UPDATE itself."
+      - "UPDATE account_balances SET balance = balance - 1000 WHERE account_id = 5; and the same with 2000."
+    explain: |
+      `SET balance = balance - 1000` reads and writes in one step, while holding a row lock. A second UPDATE on the same row waits for the first to commit, then applies to the **new** value.
+  - prompt: |
+      Account **21** asks to withdraw **₹40,000**, then **₹20,000**. Each withdrawal must happen **only if the balance covers it**, decided atomically (no separate SELECT). Write both.
+    solution: |
+      UPDATE account_balances SET balance = balance - 40000 WHERE account_id = 21 AND balance >= 40000;
+      UPDATE account_balances SET balance = balance - 20000 WHERE account_id = 21 AND balance >= 20000;
+    check: |
+      SELECT account_id, balance FROM account_balances ORDER BY account_id
+    hints:
+      - "A separate 'SELECT balance, then decide' can be raced. Put the condition in the UPDATE."
+      - "Add AND balance >= amount to the WHERE. If it's false, the UPDATE matches 0 rows."
+      - "UPDATE account_balances SET balance = balance - 40000 WHERE account_id = 21 AND balance >= 40000; (then the same for 20000)"
+    explain: |
+      Account 21 has about ₹34,000: the ₹40,000 withdrawal matches **0 rows** (the app reads "0 rows updated" as "insufficient funds"), and the ₹20,000 one succeeds. The check and the write are one atomic statement.
+  - prompt: |
+      Charge account **7** a **₹250 fee** using the explicit-lock pattern: in one transaction, lock its balance row with `SELECT … FOR UPDATE`, insert the ledger row (kind `fee`, amount −250, posted_at `'2024-06-30 23:59+00'`), then update the cached balance.
+    solution: |
+      BEGIN;
+      SELECT balance FROM account_balances WHERE account_id = 7 FOR UPDATE;
+      INSERT INTO transactions (account_id, amount, kind, posted_at) VALUES (7, -250, 'fee', '2024-06-30 23:59+00');
+      UPDATE account_balances SET balance = balance - 250 WHERE account_id = 7;
+      COMMIT;
+    check: |
+      SELECT b.account_id, b.balance, (SELECT sum(amount) FROM transactions x WHERE x.account_id = b.account_id)
+      FROM account_balances b ORDER BY b.account_id
+    hints:
+      - "FOR UPDATE at the end of a SELECT locks the rows it returns until the transaction ends."
+      - "BEGIN; SELECT … FOR UPDATE; INSERT …; UPDATE …; COMMIT;"
+      - "BEGIN; SELECT balance FROM account_balances WHERE account_id = 7 FOR UPDATE; INSERT INTO transactions (account_id, amount, kind, posted_at) VALUES (7, -250, 'fee', '2024-06-30 23:59+00'); UPDATE account_balances SET balance = balance - 250 WHERE account_id = 7; COMMIT;"
+    explain: |
+      `FOR UPDATE` is for when your app must **read, think, then write** (check a limit, call a fraud API). Any other transaction that tries to lock or update that row waits until you COMMIT, so nobody acts on a stale read.
+keyidea:
+  - "**Lost update**: two sessions read the same value, both write a result computed from it; the second silently erases the first."
+  - "Fix 1: compute in the database, atomically: `SET balance = balance - 100`."
+  - "Fix 2: put the guard in the write: `UPDATE … WHERE balance >= 100`, then check the row count."
+  - "Fix 3: lock before you read: `SELECT … FOR UPDATE` inside a transaction."
+  - "Isolation levels (READ COMMITTED default, REPEATABLE READ, SERIALIZABLE) trade concurrency for stronger guarantees; SERIALIZABLE apps must retry on serialization errors."
+---
+## Why
+
+Ledgerly's mobile app and its web app both let a customer withdraw. One evening a customer taps "withdraw" on both at once. Each server reads ₹50,000, subtracts its amount and writes the result back. The bank paid out twice but recorded once. Transactions alone don't prevent this: each server's transaction was perfectly atomic. The bug lives **between** transactions.
+
+## What
+
+The timeline of a **lost update**:
+
+| time | Server A | Server B | stored balance |
+|---|---|---|---|
+| t1 | read 50,000 | read 50,000 | 50,000 |
+| t2 | write 50,000 − 1,000 | | 49,000 |
+| t3 | | write 50,000 − 2,000 | **48,000** ✗ (should be 47,000) |
+
+*This app's in-browser Postgres has a single connection, so the example **replays** that interleaving step by step. On a real server it happens with two connections and no warning.*
+
+Three standard fixes:
+
+1. **Atomic update**: `SET balance = balance - 1000`. Postgres locks the row, so a concurrent UPDATE waits and then applies to the fresh value.
+2. **Conditional update**: `… WHERE balance >= 1000`. The check and the change are one step; 0 rows updated means "refused".
+3. **Pessimistic lock**: `SELECT … FOR UPDATE` in a transaction, when the decision needs app logic between read and write.
+
+**Isolation levels** decide what a transaction may see of others' concurrent work:
+
+| Level | Guarantees | Cost |
+|---|---|---|
+| READ COMMITTED (default) | never see uncommitted data | each statement sees a fresh snapshot |
+| REPEATABLE READ | whole transaction sees one snapshot | conflicting writes raise errors |
+| SERIALIZABLE | result equals some one-at-a-time order | you must retry on serialization failure |
+
+## How
+
+```sql
+-- Safe withdrawal: atomic, guarded, and the app checks the row count.
+UPDATE account_balances
+SET balance = balance - 1000
+WHERE account_id = 5 AND balance >= 1000
+RETURNING balance;   -- 0 rows returned = insufficient funds
+```
+
+## Gotcha
+
+The bug is invisible in testing, because tests run one request at a time. Any code shaped *"SELECT a value → compute in the app → UPDATE with the result"* has this race. Search your codebase for that shape.

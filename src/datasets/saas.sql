@@ -43,7 +43,8 @@ CREATE TABLE events (
   id          serial PRIMARY KEY,
   user_id     integer NOT NULL REFERENCES users(id),
   event_name  text NOT NULL,           -- signup | create_project | invite_teammate | login
-  occurred_at timestamptz NOT NULL
+  occurred_at timestamptz NOT NULL,
+  properties  jsonb                    -- event details sent by the app (shape depends on event_name)
 );
 
 SELECT setseed(0.31);
@@ -129,8 +130,22 @@ WHERE u.id % 9 <> 4                                         -- some users never 
   AND u.created_at + day * interval '1 day' < '2025-01-01'
   AND random() + day * 0 < CASE WHEN u.id % 10 = 0 THEN 0.85 ELSE 0.25 END; -- (day * 0 keeps random() per row, not per user)
 
+-- Event properties as JSON. Older app versions didn't send the device for some logins.
+UPDATE events SET properties = CASE event_name
+  WHEN 'login' THEN jsonb_build_object('device', (ARRAY['web','web','ios','android'])[1 + id % 4],
+                                       'app_version', (ARRAY['3.1.0','3.2.0','3.2.1'])[1 + (id / 7) % 3])
+  WHEN 'create_project' THEN jsonb_build_object('template', (ARRAY['blank','kanban','roadmap','sprint'])[1 + id % 4],
+                                                'private', id % 3 = 0)
+  WHEN 'invite_teammate' THEN jsonb_build_object('via', CASE WHEN id % 5 = 0 THEN 'link' ELSE 'email' END,
+                                                 'invitees', 1 + id % 4)
+  ELSE jsonb_build_object('source', (ARRAY['google','direct','referral','linkedin'])[1 + id % 4])
+END;
+UPDATE events SET properties = properties - 'device' WHERE event_name = 'login' AND id % 50 = 0;
+
 UPDATE users u SET last_seen_at = l.last
 FROM (SELECT user_id, max(occurred_at) AS last FROM events WHERE event_name = 'login' GROUP BY user_id) l
 WHERE l.user_id = u.id;
+
+CREATE INDEX events_user_event_idx ON events (user_id, event_name);
 
 SELECT setseed(0);
