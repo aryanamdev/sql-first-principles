@@ -108,3 +108,4 @@ select { font: inherit; color: var(--fg); background: var(--panel); border: 1px 
 .cheatsheet pre, .cheatsheet table { break-inside: avoid; }
 @media (max-width: 1100px) { .app.ref { grid-template-areas: "head head" "nav art" "nav art"; } }
 @media print { .copy, .reference .ghost { display: none; } .reference { max-width: none; } }
+.primary.danger { background: var(--bad); }

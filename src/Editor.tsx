@@ -18,17 +18,25 @@ export function Editor({ docKey, value, onChange, onRun, dark, schema }: Props) 
   const host = useRef<HTMLDivElement>(null)
   const cb = useRef({ onChange, onRun })
   cb.current = { onChange, onRun }
+  // The editor is rebuilt when the theme or schema changes; keep the current text unless the document itself changed.
+  const last = useRef({ docKey, doc: value })
 
   useEffect(() => {
+    const doc = last.current.docKey === docKey ? last.current.doc : value
+    last.current = { docKey, doc }
     const view = new EditorView({
       parent: host.current!,
-      doc: value,
+      doc,
       extensions: [
         Prec.highest(keymap.of([{ key: 'Mod-Enter', run: () => (cb.current.onRun(), true) }])),
         basicSetup,
         sql({ dialect: PostgreSQL, schema, upperCaseKeywords: true }),
         EditorView.lineWrapping,
-        EditorView.updateListener.of((u) => u.docChanged && cb.current.onChange(u.state.doc.toString())),
+        EditorView.updateListener.of((u) => {
+          if (!u.docChanged) return
+          last.current.doc = u.state.doc.toString()
+          cb.current.onChange(last.current.doc)
+        }),
         ...(dark ? [oneDark] : []),
       ],
     })

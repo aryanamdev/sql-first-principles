@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
-import type { PGlite } from '@electric-sql/pglite'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { marked } from 'marked'
-import { createDb, runSandboxed, runSql, type Result } from './engine/db'
-import { grade, compare } from './engine/grade'
+import type { Result } from './engine/db'
+import { compare } from './engine/grade'
+import { pg, STOPPED } from './engine/pg'
 import { explainError } from './engine/errors'
 import { loadLessons, LEVELS, type Lesson, type Predict } from './content'
 import { Editor } from './Editor'
@@ -36,17 +36,10 @@ FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace JOIN pg_attribute 
 WHERE n.nspname = 'public' AND c.relkind = 'r' AND a.attnum > 0 AND NOT a.attisdropped
 ORDER BY c.relname, a.attnum`
 const toSchema = (r: Result) => r.rows.map(([table, col, type, pk, fk]) => ({ table, col, type, pk, fk }) as SchemaCol)
-
-// One Postgres per dataset, booted on first use (~4s) and kept for the session.
-type Loaded = { db: PGlite; schema: SchemaCol[] }
-const dbs = new Map<string, Promise<Loaded>>()
-const load = (ds: string) => {
-  if (!dbs.has(ds)) dbs.set(ds, createDb(DATASETS[ds].sql).then(async (db) => ({ db, schema: toSchema(await runSql(db, SCHEMA_SQL)) })))
-  return dbs.get(ds)!
-}
+const TIMEOUT_S = 20 // auto-stop runaway queries
 
 export default function App() {
-  const [db, setDb] = useState<PGlite | null>(null)
+  const [ready, setReady] = useState(false) // current dataset booted in the worker
   const [schema, setSchema] = useState<SchemaCol[]>([])
   const [cur, setCur] = useStored('cur', 0)
   const [tab, setTab] = useState<number>(-1) // -1 = example, n = exercise n
@@ -68,20 +61,21 @@ export default function App() {
   const ds = DATASETS[dsKey]
   const docKey = `${lesson?.id ?? 'sandbox-' + dsKey}:${tab}`
   const initial = localStorage.getItem('q:' + docKey) ?? (ex ? '' : lesson?.example ?? ds.starter)
-  const [sql, setSql] = useState(initial)
+  const editorText = useRef(initial) // read at click time, so Run always uses exactly what's in the editor
 
   useEffect(() => document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light'), [dark])
 
   useEffect(() => {
+    // One Postgres per dataset inside the worker, booted on first use (~4s). Reading the schema boots it.
     let live = true
-    setDb(null)
-    load(dsKey).then((l) => { if (live) { setDb(l.db); setSchema(l.schema) } })
+    setReady(false)
+    pg.raw(dsKey, SCHEMA_SQL).then((r) => { if (live) { setSchema(toSchema(r)); setReady(true) } }, () => {})
     return () => { live = false }
   }, [dsKey, boots])
 
   // Reset per-view state when switching lesson/tab.
   useEffect(() => {
-    setSql(initial); setOut({}); setStatus(null); setHints(0); setShowSol(false)
+    editorText.current = initial; setOut({}); setStatus(null); setHints(0); setShowSol(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [docKey])
 
@@ -92,36 +86,45 @@ export default function App() {
   }, [schema])
 
   const run = async () => {
-    if (!db || busy) return
+    if (!ready || busy) return
+    const sql = editorText.current
     localStorage.setItem('q:' + docKey, sql)
     setBusy(true); setStatus(null)
+    const timer = setTimeout(() => stop(`Stopped after ${TIMEOUT_S} seconds.`), TIMEOUT_S * 1000)
     try {
       if (!lesson) {
-        setOut({ result: await runSql(db, sql) }) // sandbox: changes persist until Reset DB
-        if (/\b(create|alter|drop)\b/i.test(sql)) {
-          const s = toSchema(await runSql(db, SCHEMA_SQL))
-          dbs.set(dsKey, Promise.resolve({ db, schema: s })); setSchema(s)
-        }
+        setOut({ result: await pg.raw(dsKey, sql) }) // sandbox: changes persist until Reset DB
+        if (/\b(create|alter|drop)\b/i.test(sql)) setSchema(toSchema(await pg.raw(dsKey, SCHEMA_SQL)))
       } else if (!ex) {
-        setOut({ result: await runSandboxed(db, sql) })
+        setOut({ result: await pg.sandboxed(dsKey, sql) })
       } else {
-        const g = await grade(db, ex, sql)
+        const g = await pg.grade(dsKey, ex, sql)
         setOut({ result: g.got }); setStatus(g)
         const k = `${lesson.id}#${tab}`
         if (g.ok && !done.includes(k)) setDone([...done, k])
       }
     } catch (e) {
       const msg = (e as Error).message
-      setOut({ error: msg, explain: explainError(msg) })
+      if (msg !== STOPPED) setOut({ error: msg, explain: explainError(msg) })
     } finally {
+      clearTimeout(timer)
       setBusy(false)
     }
   }
 
+  // Kill the worker mid-query; Postgres restarts and reloads the dataset.
+  const stop = (why = 'Stopped.') => {
+    pg.stop()
+    setReady(false)
+    setOut({ error: why, explain: 'Postgres was restarted and the dataset reloaded, so nothing was changed. Long-running queries usually mean a missing join condition (a CROSS JOIN by accident) or a recursive CTE that never stops.' })
+    setBoots((b) => b + 1)
+  }
+
   const resetDb = async () => {
     if (!confirm(`Reload ${ds.name} from scratch? (Sandbox changes will be lost.)`)) return
-    dbs.get(dsKey)?.then((l) => l.db.close())
-    dbs.delete(dsKey); setBoots((b) => b + 1)
+    setReady(false)
+    await pg.reset(dsKey)
+    setBoots((b) => b + 1)
   }
 
   const lessonDone = (l: Lesson) => l.exercises.filter((_, i) => done.includes(`${l.id}#${i}`)).length
@@ -170,7 +173,7 @@ export default function App() {
             <p className="eyebrow">Level {lesson.level} · {LEVELS[lesson.level]}{lesson.capstone ? ' · Capstone' : ''} · {ds.name} data</p>
             <h1>{lesson.title}</h1>
             <div className="prose" dangerouslySetInnerHTML={md(lesson.body)} />
-            {lesson.predict && db && <PredictBox key={lesson.id} p={lesson.predict} db={db} />}
+            {lesson.predict && ready && <PredictBox key={lesson.id} p={lesson.predict} ds={dsKey} />}
             {lesson.gotcha && <aside className="gotcha"><h4>⚠️ Gotcha</h4><div className="prose" dangerouslySetInnerHTML={md(lesson.gotcha)} /></aside>}
             {lesson.keyidea?.length > 0 && (
               <aside className="keyidea"><h4>🔑 Key idea</h4><ul>{lesson.keyidea.map((k, i) => <li key={i} dangerouslySetInnerHTML={mdInline(k)} />)}</ul></aside>
@@ -212,15 +215,17 @@ export default function App() {
           {ex ? <div dangerouslySetInnerHTML={md(ex.prompt)} /> : lesson ? <p>Play with the example. Change it, break it, run it again: the data resets every run.</p> : <p>Sandbox mode.</p>}
         </div>
 
-        <Editor docKey={docKey} value={initial} onChange={setSql} onRun={run} dark={dark} schema={cmSchema} />
+        <Editor docKey={docKey} value={initial} onChange={(v) => { editorText.current = v }} onRun={run} dark={dark} schema={cmSchema} />
 
         <div className="actions">
-          <button className="primary" onClick={run} disabled={!db || busy}>{!db ? 'Loading Postgres…' : busy ? 'Running…' : 'Run ▶'}</button>
+          {busy
+            ? <button className="primary danger" onClick={() => stop()}>Stop ■</button>
+            : <button className="primary" onClick={run} disabled={!ready}>{ready ? 'Run ▶' : 'Loading Postgres…'}</button>}
           {ex && ex.hints?.length ? (
             <button className="ghost" disabled={hints >= ex.hints.length} onClick={() => setHints(hints + 1)}>Hint {Math.min(hints + 1, ex.hints.length)}/{ex.hints.length}</button>
           ) : null}
           {ex && <button className="ghost" onClick={() => setShowSol(true)}>Solution</button>}
-          <button className="ghost" onClick={resetDb} disabled={!db}>Reset DB</button>
+          <button className="ghost" onClick={resetDb} disabled={!ready || busy}>Reset DB</button>
           <small className="spacer">Ctrl/⌘ + Enter</small>
         </div>
 
@@ -264,13 +269,13 @@ function ResultTable({ r, max = 200 }: { r: Result; max?: number }) {
   )
 }
 
-function PredictBox({ p, db }: { p: Predict; db: PGlite }) {
+function PredictBox({ p, ds }: { p: Predict; ds: string }) {
   const [guess, setGuess] = useState('')
   const [res, setRes] = useState<{ ok: boolean; actual: string; result?: Result } | null>(null)
 
   const check = async (g: string) => {
     let result: Result | undefined, failed = false, err = ''
-    try { result = await runSandboxed(db, p.sql) } catch (e) { failed = true; err = (e as Error).message }
+    try { result = await pg.sandboxed(ds, p.sql) } catch (e) { failed = true; err = (e as Error).message }
     if (p.kind === 'error') return setRes({ ok: (g === 'error') === failed, actual: failed ? `It fails: ${err}` : 'It runs fine.', result })
     if (!result) return setRes({ ok: false, actual: err })
     if (p.kind === 'rowcount') return setRes({ ok: Number(g) === result.rows.length, actual: `${result.rows.length} rows`, result })

@@ -55,7 +55,7 @@ Then run `npm test`: it fails if a solution doesn't pass its own grader, returns
 
 ## Layout
 
-- `src/engine/`: PGlite runner (every attempt runs in `BEGIN … ROLLBACK`), grader, error explainer
+- `src/engine/`: Postgres runs in a Web Worker (`worker.ts`, client `pg.ts`) so long queries can be stopped (auto-stop after 20 s); every lesson attempt runs in `BEGIN … ROLLBACK`; grader; error explainer
 - `src/datasets/*.sql`: five deterministic, deliberately messy datasets (ShopKart, ZipRide, Tasklane, Ledgerly, API logs)
 - `content/level-0 … level-5/`: 64 lessons
 - `src/reference/`: Cheat sheet and Patterns pages (Notes and Gotchas are generated from the lessons); every pattern is run by the tests
