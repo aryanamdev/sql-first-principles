@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { marked } from 'marked'
 import type { Result } from './engine/db'
-import { compare } from './engine/grade'
+import { compare, diffRows, type Grade } from './engine/grade'
 import { pg, STOPPED } from './engine/pg'
 import { explainError } from './engine/errors'
 import { loadLessons, LEVELS, type Lesson, type Predict } from './content'
 import { Editor } from './Editor'
-import { PAGES, Reference } from './Reference'
+import { PAGES, Reference, plainClick } from './Reference'
+import { toPath, useRoute, type Route } from './route'
+import { saveProgress, supabase, syncProgress, useUser } from './auth'
+import { Account } from './Account'
 import { DATASETS } from './datasets'
 
 const LESSONS = loadLessons(import.meta.glob('/content/**/*.md', { query: '?raw', import: 'default', eager: true }))
-const SANDBOX = -1
 const md = (s: string) => ({ __html: marked.parse(s, { async: false }) })
 const mdInline = (s: string) => ({ __html: marked.parseInline(s, { async: false }) })
 
@@ -41,29 +43,50 @@ const TIMEOUT_S = 20 // auto-stop runaway queries
 export default function App() {
   const [ready, setReady] = useState(false) // current dataset booted in the worker
   const [schema, setSchema] = useState<SchemaCol[]>([])
-  const [cur, setCur] = useStored('cur', 0)
-  const [tab, setTab] = useState<number>(-1) // -1 = example, n = exercise n
+  const [route, go] = useRoute(LESSONS, Object.keys(DATASETS))
   const [done, setDone] = useStored<string[]>('done', [])
   const [dark, setDark] = useStored('dark', matchMedia('(prefers-color-scheme: dark)').matches)
   const [showSchema, setShowSchema] = useState(false)
   const [out, setOut] = useState<Out>({})
-  const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null)
+  const [status, setStatus] = useState<Grade | null>(null)
   const [hints, setHints] = useState(0)
   const [showSol, setShowSol] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [sbx, setSbx] = useStored('sbx', 'ecommerce')
+  const [sbx, setSbx] = useStored('sbx', 'ecommerce') // last sandbox dataset, for the nav link
   const [boots, setBoots] = useState(0)
+  const user = useUser()
+  const [syncing, setSyncing] = useState(false)
 
-  const isRef = PAGES.some((p) => p.id === cur)
-  const lesson: Lesson | null = cur < 0 ? null : LESSONS[cur] ?? LESSONS[0]
+  const isRef = route.kind === 'page'
+  const cur = route.kind === 'lesson' ? route.index : -1
+  const lesson: Lesson | null = route.kind === 'lesson' ? LESSONS[route.index] : null
+  const tab = route.kind === 'lesson' ? route.tab : -1
   const ex = lesson && tab >= 0 ? lesson.exercises[tab] : null
-  const dsKey = lesson ? lesson.dataset : DATASETS[sbx] ? sbx : 'ecommerce'
+  const dsKey = lesson ? lesson.dataset : route.kind === 'sandbox' ? route.ds : DATASETS[sbx] ? sbx : 'ecommerce'
+  const openLesson = (index: number, t = -1) => go({ kind: 'lesson', index, tab: t })
+  const setTab = (t: number) => openLesson(cur, t)
+  // A real link (shareable, opens in a new tab on ctrl/middle-click) that navigates in-app on a plain click.
+  const link = (r: Route) => ({ href: toPath(r, LESSONS), onClick: (e: React.MouseEvent) => { if (plainClick(e)) { e.preventDefault(); go(r) } } })
   const ds = DATASETS[dsKey]
   const docKey = `${lesson?.id ?? 'sandbox-' + dsKey}:${tab}`
   const initial = localStorage.getItem('q:' + docKey) ?? (ex ? '' : lesson?.example ?? ds.starter)
   const editorText = useRef(initial) // read at click time, so Run always uses exactly what's in the editor
 
   useEffect(() => document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light'), [dark])
+
+  // On sign-in: merge this browser's progress with the account's (both directions).
+  useEffect(() => {
+    if (!user) return
+    setSyncing(true)
+    syncProgress(JSON.parse(localStorage.getItem('done') ?? '[]'))
+      .then(setDone, (e) => console.warn('progress sync failed', e))
+      .finally(() => setSyncing(false))
+  }, [user, setDone])
+  useEffect(() => { if (route.kind === 'sandbox') setSbx(route.ds) }, [route, setSbx])
+  useEffect(() => {
+    const t = lesson ? lesson.title + (ex ? ` · Exercise ${tab + 1}` : '') : route.kind === 'page' ? PAGES.find((p) => p.slug === route.slug)!.title : `Sandbox · ${ds.name}`
+    document.title = `${t} | SQL from First Principles`
+  }, [lesson, ex, tab, route, ds])
 
   useEffect(() => {
     // One Postgres per dataset inside the worker, booted on first use (~4s). Reading the schema boots it.
@@ -101,7 +124,10 @@ export default function App() {
         const g = await pg.grade(dsKey, ex, sql)
         setOut({ result: g.got }); setStatus(g)
         const k = `${lesson.id}#${tab}`
-        if (g.ok && !done.includes(k)) setDone([...done, k])
+        if (g.ok && !done.includes(k)) {
+          setDone([...done, k])
+          if (user) saveProgress([k]).catch((e) => console.warn('progress save failed', e))
+        }
       }
     } catch (e) {
       const msg = (e as Error).message
@@ -134,6 +160,7 @@ export default function App() {
       <header>
         <strong>🧱 SQL from First Principles</strong>
         <span className="spacer" />
+        {supabase && <Account user={user} syncing={syncing} />}
         <button className="ghost" onClick={() => setShowSchema(!showSchema)}>{showSchema ? 'Hide schema' : 'Schema'}</button>
         <button className="ghost" onClick={() => setDark(!dark)} aria-label="Toggle theme">{dark ? '☀️' : '🌙'}</button>
       </header>
@@ -148,10 +175,10 @@ export default function App() {
               {ls.map(([l, i]) => {
                 const n = lessonDone(l)
                 return (
-                  <button key={l.id} className={i === cur ? 'on' : ''} onClick={() => { setCur(i); setTab(-1) }}>
+                  <a key={l.id} className={i === cur ? 'on' : ''} aria-current={i === cur ? 'page' : undefined} {...link({ kind: 'lesson', index: i, tab: -1 })}>
                     <span>{l.title}</span>
                     <small className={n === l.exercises.length ? 'ok' : ''}>{n === l.exercises.length ? '✓' : n ? `${n}/${l.exercises.length}` : ''}</small>
-                  </button>
+                  </a>
                 )
               })}
             </section>
@@ -159,16 +186,16 @@ export default function App() {
         })}
         <section>
           <h3>Practice</h3>
-          <button className={cur === SANDBOX ? 'on' : ''} onClick={() => { setCur(SANDBOX); setTab(-1) }}>🧪 Sandbox</button>
+          <a className={route.kind === 'sandbox' ? 'on' : ''} {...link({ kind: 'sandbox', ds: sbx })}>🧪 Sandbox</a>
         </section>
         <section>
           <h3>Reference</h3>
-          {PAGES.map((p) => <button key={p.id} className={cur === p.id ? 'on' : ''} onClick={() => setCur(p.id)}>{p.icon} {p.title}</button>)}
+          {PAGES.map((p) => <a key={p.slug} className={route.kind === 'page' && route.slug === p.slug ? 'on' : ''} {...link({ kind: 'page', slug: p.slug })}>{p.icon} {p.title}</a>)}
         </section>
       </nav>
 
       <article>
-        {isRef ? <Reference page={cur} lessons={LESSONS} open={(i) => { setCur(i); setTab(-1) }} /> : lesson ? (
+        {route.kind === 'page' ? <Reference page={route.slug} lessons={LESSONS} open={(i) => openLesson(i)} /> : lesson ? (
           <>
             <p className="eyebrow">Level {lesson.level} · {LEVELS[lesson.level]}{lesson.capstone ? ' · Capstone' : ''} · {ds.name} data</p>
             <h1>{lesson.title}</h1>
@@ -179,8 +206,8 @@ export default function App() {
               <aside className="keyidea"><h4>🔑 Key idea</h4><ul>{lesson.keyidea.map((k, i) => <li key={i} dangerouslySetInnerHTML={mdInline(k)} />)}</ul></aside>
             )}
             <div className="pager">
-              <button className="ghost" disabled={cur === 0} onClick={() => { setCur(cur - 1); setTab(-1) }}>← Previous</button>
-              <button className="ghost" disabled={cur >= LESSONS.length - 1} onClick={() => { setCur(cur + 1); setTab(-1) }}>Next lesson →</button>
+              {cur > 0 ? <a className="ghost" {...link({ kind: 'lesson', index: cur - 1, tab: -1 })}>← Previous</a> : <span />}
+              {cur < LESSONS.length - 1 && <a className="ghost" {...link({ kind: 'lesson', index: cur + 1, tab: -1 })}>Next lesson →</a>}
             </div>
           </>
         ) : (
@@ -190,7 +217,7 @@ export default function App() {
             <div className="prose">
               <p>Anything goes: query, <code>CREATE TABLE</code>, <code>INSERT</code>, <code>UPDATE</code>. Unlike lessons, changes here <b>stick</b> until you press <b>Reset DB</b>.</p>
               <label className="row">Dataset:
-                <select value={dsKey} onChange={(e) => setSbx(e.target.value)}>
+                <select value={dsKey} onChange={(e) => go({ kind: 'sandbox', ds: e.target.value })}>
                   {Object.entries(DATASETS).map(([k, d]) => <option key={k} value={k}>{d.name}</option>)}
                 </select>
               </label>
@@ -245,6 +272,7 @@ export default function App() {
           </div>
         )}
         {out.result && <ResultTable r={out.result} />}
+        {status && !status.ok && status.want.cols.length > 0 && ex && <Compare g={status} ordered={!!ex.ordered} dml={!!ex.check} />}
       </main>}
 
       {showSchema && <SchemaPanel schema={schema} onClose={() => setShowSchema(false)} />}
@@ -252,7 +280,7 @@ export default function App() {
   )
 }
 
-function ResultTable({ r, max = 200 }: { r: Result; max?: number }) {
+function ResultTable({ r, max = 200, marks, mark }: { r: Result; max?: number; marks?: Set<number>; mark?: string }) {
   if (!r.cols.length) return <p className="muted">{r.message}</p>
   return (
     <div className="result">
@@ -260,12 +288,28 @@ function ResultTable({ r, max = 200 }: { r: Result; max?: number }) {
         <thead><tr>{r.cols.map((c, i) => <th key={i}>{c}</th>)}</tr></thead>
         <tbody>
           {r.rows.slice(0, max).map((row, i) => (
-            <tr key={i}>{row.map((v, j) => v === null ? <td key={j} className="null">NULL</td> : <td key={j} className={typeof v === 'number' ? 'num' : ''}>{String(v)}</td>)}</tr>
+            <tr key={i} className={marks?.has(i) ? mark : undefined}>{row.map((v, j) => v === null ? <td key={j} className="null">NULL</td> : <td key={j} className={typeof v === 'number' ? 'num' : ''}>{String(v)}</td>)}</tr>
           ))}
         </tbody>
       </table>
       <small className="muted">{r.rows.length} row{r.rows.length === 1 ? '' : 's'}{r.rows.length > max ? ` (showing first ${max})` : ''}</small>
     </div>
+  )
+}
+
+// Side by side after a wrong answer, with the rows that differ highlighted. Collapsed: it's half a spoiler.
+function Compare({ g, ordered, dml }: { g: Grade; ordered: boolean; dml: boolean }) {
+  const { extra, missing } = diffRows(g.compared, g.want, ordered)
+  return (
+    <details className="compare">
+      <summary>Compare your output with the expected output</summary>
+      {dml && <p className="muted">This exercise changes data, so the grader compares the tables <b>after</b> your SQL ran, using its own check query.</p>}
+      <p className="muted"><span className="swatch extra" /> in yours but not expected · <span className="swatch missing" /> expected but missing from yours{ordered ? ' (row order matters here)' : ''}</p>
+      <div className="side">
+        <div><h4>Yours</h4><ResultTable r={g.compared} marks={extra} mark="extra" max={50} /></div>
+        <div><h4>Expected</h4><ResultTable r={g.want} marks={missing} mark="missing" max={50} /></div>
+      </div>
+    </details>
   )
 }
 

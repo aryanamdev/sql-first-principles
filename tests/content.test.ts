@@ -2,10 +2,11 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, test } from 'vitest'
 import type { PGlite } from '@electric-sql/pglite'
-import { createDb, runSandboxed, runSql, savepointed } from '../src/engine/db'
-import { compare, grade } from '../src/engine/grade'
+import { createDb, loadDb, runSandboxed, runSql, savepointed, seedHash } from '../src/engine/db'
+import { compare, diffRows, grade } from '../src/engine/grade'
 import { loadLessons } from '../src/content'
 import { DATASETS } from '../src/datasets'
+import { parse, toPath, type Route } from '../src/route'
 import patterns from '../src/reference/patterns.md?raw'
 import cheatsheet from '../src/reference/cheatsheet.md?raw'
 
@@ -36,6 +37,9 @@ test('grader diffs', () => {
   expect(compare(r([['12.00']]), r([[12]])).ok).toBe(true)
   expect(compare(r([[null]]), r([['NULL']])).ok).toBe(false)
   expect(compare(r([[1, 2]]), r([[1]])).msg).toMatch(/2 column/)
+  // Highlighting: unordered matches as multisets; ordered compares position by position.
+  expect(diffRows(r([[1], [2], [2]]), r([[2], [3]]))).toEqual({ extra: new Set([0, 2]), missing: new Set([1]) })
+  expect(diffRows(r([[1], [2]]), r([[2], [1]]), true)).toEqual({ extra: new Set([0, 1]), missing: new Set([0, 1]) })
 })
 
 test('learner transactions become savepoints', async () => {
@@ -60,6 +64,25 @@ test.each(blocks(patterns).map((b, i) => [i + 1, b] as const))('pattern %i runs'
   const r = await runSandboxed(dbs[ds!], sql)
   expect(r.rows.length).toBeGreaterThan(0)
 })
+test('every lesson, exercise, sandbox and page has a round-tripping URL', () => {
+  const ds = Object.keys(DATASETS)
+  const routes: Route[] = [
+    ...lessons.flatMap((l, index) => [-1, ...l.exercises.map((_, i) => i)].map((tab) => ({ kind: 'lesson' as const, index, tab }))),
+    ...ds.map((d) => ({ kind: 'sandbox' as const, ds: d })),
+    ...['notes', 'cheat-sheet', 'gotchas', 'patterns'].map((slug) => ({ kind: 'page' as const, slug })),
+  ]
+  for (const r of routes) expect(parse(toPath(r, lessons), lessons, ds)).toEqual(r)
+  expect(parse('/lesson/nope', lessons, ds)).toBeNull()
+  expect(parse('/lesson/1-03-where/exercise/99', lessons, ds)).toEqual({ kind: 'lesson', index: lessons.findIndex((l) => l.id === '1-03-where'), tab: -1 })
+})
+test('a dumped dataset restores with data and grader helpers intact', async () => {
+  const tar = await dbs.bank.dumpDataDir('gzip')
+  const db = await loadDb(await tar.arrayBuffer())
+  expect((await runSql(db, `SELECT count(*), grader.fails('SELECT 1/0') FROM transfers`)).rows[0]).toEqual([300, true])
+  await db.close()
+  expect(await seedHash('x')).toBe(await seedHash('x'))
+  expect(await seedHash('x')).not.toBe(await seedHash('y'))
+}, 30_000)
 test('cheat sheet has content', () => expect(blocks(cheatsheet).length).toBeGreaterThan(5))
 
 describe.each(lessons.map((l) => [l.id, l] as const))('%s', (_, l) => {

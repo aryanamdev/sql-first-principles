@@ -6,12 +6,15 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prebuild": "node scripts/snapshots.ts",
+    "snapshots": "node scripts/snapshots.ts"
   },
   "dependencies": {
     "@codemirror/lang-sql": "^6.10.0",
     "@codemirror/theme-one-dark": "^6.1.3",
     "@electric-sql/pglite": "^0.6.1",
+    "@supabase/supabase-js": "^2.120.0",
     "codemirror": "^6.0.2",
     "marked": "^18.3.0",
     "react": "^19.3.1",

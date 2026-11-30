@@ -26,6 +26,19 @@ BEGIN
 END $g$;
 `
 
+/** Fingerprint of everything a dataset snapshot is built from; a stale snapshot is ignored. */
+export async function seedHash(seed: string) {
+  const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(GRADER + seed)))
+  return [...bytes.slice(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+/** Restore a database saved with dumpDataDir (much faster than seeding: no initdb, no inserts). */
+export async function loadDb(tarball: ArrayBuffer) {
+  const gz = new Uint8Array(tarball, 0, 2)
+  const type = gz[0] === 0x1f && gz[1] === 0x8b ? 'application/x-gzip' : 'application/x-tar' // a CDN may have unzipped it already
+  return PGlite.create({ loadDataDir: new Blob([tarball], { type }) })
+}
+
 export async function createDb(seed: string) {
   const db = new PGlite()
   await db.exec(seed)

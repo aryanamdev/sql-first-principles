@@ -2,14 +2,31 @@
 // Postgres lives here, off the UI thread, so a runaway query can't freeze the page:
 // the UI can always terminate this worker and start a fresh one.
 import type { PGlite } from '@electric-sql/pglite'
-import { createDb, runSandboxed, runSql } from './db'
+import { createDb, loadDb, runSandboxed, runSql, seedHash } from './db'
 import { grade } from './grade'
 import { DATASETS } from '../datasets'
 import type { Req } from './pg'
 
+// Prebuilt snapshots (scripts/snapshots.ts) load in about a second; seeding from SQL is the fallback.
+const base = `${import.meta.env.BASE_URL}snapshots/`
+let manifest: Promise<Record<string, string>> | null = null
+async function open(ds: string): Promise<PGlite> {
+  const seed = DATASETS[ds].sql
+  try {
+    manifest ??= fetch(base + 'manifest.json').then((r) => (r.ok ? r.json() : {}))
+    if ((await manifest)[ds] === (await seedHash(seed))) {
+      const res = await fetch(`${base}${ds}.tar.gz`)
+      if (res.ok) return await loadDb(await res.arrayBuffer())
+    }
+  } catch {
+    // missing or stale snapshot (e.g. in dev after editing a seed): fall through
+  }
+  return createDb(seed)
+}
+
 const dbs = new Map<string, Promise<PGlite>>()
 const get = (ds: string) => {
-  if (!dbs.has(ds)) dbs.set(ds, createDb(DATASETS[ds].sql))
+  if (!dbs.has(ds)) dbs.set(ds, open(ds))
   return dbs.get(ds)!
 }
 

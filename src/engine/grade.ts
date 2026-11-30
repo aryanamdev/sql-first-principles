@@ -10,7 +10,8 @@ export type Exercise = {
   explain?: string
 }
 
-export type Grade = { ok: boolean; msg: string; got: Result }
+// got = what the learner's SQL returned; compared/want = what was actually compared (the check query's output for DML).
+export type Grade = { ok: boolean; msg: string; got: Result; compared: Result; want: Result }
 
 // Compare by value, not by type: 12, "12" and "12.00" are equal; floats compared at 2 decimals.
 const norm = (v: Cell): string => {
@@ -62,5 +63,24 @@ export async function grade(db: PGlite, ex: Exercise, sql: string): Promise<Grad
   const want = await exec(ex.solution)
   const got = await runSandboxed(db, sql) // what the learner sees
   const compared = ex.check ? await exec(sql) : got
-  return { ...compare(compared, want, ex.ordered), got }
+  return { ...compare(compared, want, ex.ordered), got, compared, want }
+}
+
+/** Which rows to highlight in a side-by-side view: learner rows not in the answer, answer rows the learner lacks. */
+export function diffRows(got: Result, want: Result, ordered = false) {
+  const g = got.rows.map(key), w = want.rows.map(key)
+  const extra = new Set<number>(), missing = new Set<number>()
+  if (ordered) {
+    g.forEach((k, i) => k !== w[i] && extra.add(i))
+    w.forEach((k, i) => k !== g[i] && missing.add(i))
+    return { extra, missing }
+  }
+  const unmatched = (from: string[], against: string[], into: Set<number>) => {
+    const left = new Map<string, number>()
+    for (const k of against) left.set(k, (left.get(k) ?? 0) + 1)
+    from.forEach((k, i) => { const n = left.get(k) ?? 0; if (n) left.set(k, n - 1); else into.add(i) })
+  }
+  unmatched(g, w, extra)
+  unmatched(w, g, missing)
+  return { extra, missing }
 }
