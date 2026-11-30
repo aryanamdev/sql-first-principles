@@ -15,6 +15,9 @@ await Promise.all(names.map(async (ds) => {
   const seed = readFileSync(new URL(`${ds}.sql`, src), 'utf8')
   manifest[ds] = await seedHash(seed)
   const db = await createDb(seed)
+  // Drop the write-ahead log of the seed's inserts (about half the download): the data is already in the
+  // table files after a checkpoint, and with recycling off, switched-out WAL segments are deleted, not kept.
+  for (const q of ['SET wal_recycle = off', 'CHECKPOINT', 'SELECT pg_switch_wal()', 'CHECKPOINT', 'SELECT pg_switch_wal()', 'CHECKPOINT']) await db.exec(q)
   const tar = await db.dumpDataDir('gzip')
   await db.close()
   writeFileSync(new URL(`${ds}.tar.gz`, out), new Uint8Array(await tar.arrayBuffer()))
