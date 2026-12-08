@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { User } from '@supabase/supabase-js'
-import { deleteAccount, signIn, signOut } from './auth'
+import { deleteAccount, PROVIDERS, signIn, signOut } from './auth'
 
 const PRIVACY = 'Signing in is optional. We store your name and email from GitHub or Google, and which exercises you completed. That\'s all: no queries, no tracking. Delete your account from this menu at any time.'
 
@@ -27,8 +27,9 @@ export function Account({ user, syncing }: { user: User | null; syncing: boolean
           ) : (
             <>
               <p className="muted">Keep your progress on every device.</p>
-              <button className="ghost" role="menuitem" onClick={() => signIn('github')}>Continue with GitHub</button>
-              <button className="ghost" role="menuitem" onClick={() => signIn('google')}>Continue with Google</button>
+              {PROVIDERS.map((p) => (
+                <button key={p} className="ghost" role="menuitem" onClick={() => signIn(p)}>Continue with {p === 'github' ? 'GitHub' : 'Google'}</button>
+              ))}
             </>
           )}
           <p className="muted small">{PRIVACY}</p>

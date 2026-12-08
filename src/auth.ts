@@ -8,6 +8,9 @@ const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined
 export const supabase = url && key ? createClient(url, key, { auth: { flowType: 'pkce' } }) : null
 
 export type Provider = 'github' | 'google'
+// Only offer providers that are enabled in the Supabase project. Default: GitHub only.
+export const PROVIDERS = ((import.meta.env.VITE_SUPABASE_PROVIDERS as string | undefined) ?? 'github')
+  .split(',').map((p) => p.trim()).filter((p): p is Provider => p === 'github' || p === 'google')
 
 export function useUser() {
   const [user, setUser] = useState<User | null>(null)

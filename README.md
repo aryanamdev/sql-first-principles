@@ -66,7 +66,7 @@ Without configuration the app has no accounts and keeps progress in the browser.
 
 1. Create a project at [supabase.com](https://supabase.com) (free tier is enough).
 2. **SQL Editor** → run [`supabase/migrations/20261201000000_progress.sql`](supabase/migrations/20261201000000_progress.sql) (progress table, row-level security, "delete my account").
-3. **Authentication → Providers**: enable **GitHub** and **Google**. Each needs an OAuth app whose callback URL is `https://<project>.supabase.co/auth/v1/callback`
+3. **Authentication → Providers**: enable **GitHub** (and optionally **Google**; then also set `VITE_SUPABASE_PROVIDERS=github,google`). Each needs an OAuth app whose callback URL is `https://<project>.supabase.co/auth/v1/callback`
    (GitHub: Settings → Developer settings → OAuth Apps; Google: Cloud Console → Credentials → OAuth client ID).
 4. **Authentication → URL Configuration**: Site URL `https://sql-first-principles.vercel.app`; add `http://localhost:5173/**` and `https://sql-first-principles.vercel.app/**` to Redirect URLs.
 5. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (Project Settings → API Keys) to Vercel → Settings → Environment Variables, then redeploy. Locally, put them in `.env.local` (see `.env.example`).
