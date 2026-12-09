@@ -86,6 +86,15 @@ LEFT JOIN requests ON date_trunc('hour', ts) = hour
 count(r.id)                               → 0 for empty hours
 ```
 
+```viz
+type: steps
+steps:
+  - caption: "GROUP BY date_trunc('hour', ts) only produces hours that had rows: 01:00 to 03:00 are simply missing."
+    tables: [{name: grouped, cols: [hour, requests], rows: [["00:00", 25], ["04:00", 78], ["05:00", 91]]}]
+  - caption: "generate_series builds every hour, then LEFT JOIN attaches the counts. The gap now shows as zeros."
+    tables: [{name: filled, cols: [hour, requests], rows: [["00:00", 25], ["01:00", 0], ["02:00", 0], ["03:00", 0], ["04:00", 78], ["05:00", 91]], highlight: [1, 2, 3]}]
+```
+
 ## How
 
 ```sql

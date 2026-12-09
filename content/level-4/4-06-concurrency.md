@@ -86,11 +86,16 @@ Ledgerly's mobile app and its web app both let a customer withdraw. One evening 
 
 The timeline of a **lost update**:
 
-| time | Server A | Server B | stored balance |
-|---|---|---|---|
-| t1 | read 50,000 | read 50,000 | 50,000 |
-| t2 | write 50,000 − 1,000 | | 49,000 |
-| t3 | | write 50,000 − 2,000 | **48,000** ✗ (should be 47,000) |
+```viz
+type: timeline
+lanes: [Server A, Server B]
+value: stored balance
+steps:
+  - {lane: 0, text: "reads 50,000", value: 50000}
+  - {lane: 1, text: "reads 50,000", value: 50000}
+  - {lane: 0, text: "writes 50,000 − 1,000", value: 49000}
+  - {lane: 1, text: "writes 50,000 − 2,000 (erases A's withdrawal)", value: 48000, bad: true}
+```
 
 *This app's in-browser Postgres has a single connection, so the example **replays** that interleaving step by step. On a real server it happens with two connections and no warning.*
 

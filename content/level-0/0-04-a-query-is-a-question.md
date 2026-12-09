@@ -64,6 +64,16 @@ Here's the twist: you **write** `SELECT` first, but Postgres **runs** it almost 
 
 **FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT**
 
+```viz
+type: pipeline
+steps:
+  - ["FROM products", "all 24 products are loaded"]
+  - ["WHERE category = 'Sports'", "only the 4 Sports products survive"]
+  - ["SELECT name, price", "each row is cut down to 2 columns"]
+  - ["ORDER BY price DESC", "the 4 rows are sorted, most expensive first"]
+  - ["LIMIT 3", "only the first 3 are kept"]
+```
+
 > **Mental model:** an assembly line. `FROM` dumps the whole table onto the belt. `WHERE` throws rows off. `SELECT` cuts each row down to the columns you want. `ORDER BY` sorts what's left. `LIMIT` keeps the first few. (`GROUP BY`/`HAVING` come in Level 2.)
 
 Keep this order in mind for the rest of the course: it explains most "why doesn't this work?" moments.

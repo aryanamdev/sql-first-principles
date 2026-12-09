@@ -75,6 +75,17 @@ Recall the execution order:
 
 `FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT`
 
+```viz
+type: groupby
+by: driver_id
+agg: count
+having: {label: "count(*) >= 3", keep: [1, 2]}
+table:
+  name: trips
+  cols: [id, driver_id]
+  rows: [[50, 1], [51, 2], [52, 1], [53, 3], [54, 1], [55, 2], [56, 1], [57, 2], [58, 2]]
+```
+
 `WHERE` runs **before** the buckets exist, so it can only see individual rows. `count(*)` is only known **after** grouping. So SQL has a second filter that runs after grouping: **HAVING**.
 
 > **Mental model:** WHERE is a bouncer checking each person at the door. HAVING is a judge looking at each finished team.

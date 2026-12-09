@@ -80,11 +80,17 @@ A bank account's **balance** at any moment is the sum of every transaction up to
 
 Put `ORDER BY` inside `OVER`, and the window becomes **"from the first row up to the current row"**:
 
-| posted_at | amount | sum(amount) OVER (ORDER BY posted_at, id) |
-|---|---|---|
-| Jan 1 | +100,000 | 100,000 |
-| Jan 3 | −2,500 | 97,500 |
-| Feb 1 | +38,500 | 136,000 |
+```viz
+type: window
+order: posted_at
+func: "sum:amount"
+frame: running
+as: "balance"
+table:
+  name: transactions
+  cols: [posted_at, amount]
+  rows: [["2024-01-01", 100000], ["2024-01-03", -2500], ["2024-02-01", 38500], ["2024-02-09", -4200]]
+```
 
 Without ORDER BY the window is every row (the grand total on every line). With it, the window **grows**.
 

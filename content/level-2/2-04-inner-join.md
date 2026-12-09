@@ -65,29 +65,13 @@ An order row says `customer_id = 42`. Support wants a **name** and an **email** 
 
 `JOIN … ON` pairs rows from two tables whenever the `ON` condition is true. Row matching, no Venn diagrams:
 
-**orders**
-
-| id | customer_id |
-|---|---|
-| 101 | 7 |
-| 102 | 9 |
-| 103 | 7 |
-
-**customers**
-
-| id | name |
-|---|---|
-| 7 | Asha |
-| 9 | Dev |
-| 12 | Meera |
-
-**orders JOIN customers ON customers.id = orders.customer_id**
-
-| o.id | customer_id | c.id | name |
-|---|---|---|---|
-| 101 | 7 | 7 | Asha |
-| 102 | 9 | 9 | Dev |
-| 103 | 7 | 7 | Asha |
+```viz
+type: join
+kind: inner
+on: [customer_id, id]
+left: {name: orders, cols: [id, customer_id], rows: [[101, 7], [102, 9], [103, 7]]}
+right: {name: customers, cols: [id, name], rows: [[7, Asha], [9, Dev], [12, Meera]]}
+```
 
 Asha appears twice (two orders). Meera has no order, so she's **not in the output**. That's what *inner* means: only matched pairs survive.
 

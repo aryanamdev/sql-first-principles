@@ -78,6 +78,21 @@ FROM ( SELECT rider_id, count(*) AS n FROM trips GROUP BY rider_id ) AS per_ride
 
 The outer query treats `per_rider` like any other table: filter it, group it, join it.
 
+```viz
+type: steps
+steps:
+  - caption: "Stage 1 starts from raw trips…"
+    tables: [{name: trips, cols: [id, rider_id], rows: [[1, 7], [2, 9], [3, 7], [4, 7], [5, 9], [6, 12]]}]
+  - caption: "…and the inner query turns them into a small table: one row per rider with their count n."
+    tables:
+      - {name: trips, cols: [id, rider_id], rows: [[1, 7], [2, 9], [3, 7], [4, 7], [5, 9], [6, 12]], dim: [0, 1, 2, 3, 4, 5]}
+      - {name: per_rider, cols: [rider_id, n], rows: [[7, 3], [9, 2], [12, 1]], highlight: [0, 1, 2]}
+  - caption: "Stage 2, the outer query, aggregates that table: avg(n) = 2."
+    tables:
+      - {name: per_rider, cols: [rider_id, n], rows: [[7, 3], [9, 2], [12, 1]]}
+      - {name: result, cols: ["avg(n)"], rows: [[2]], highlight: [0]}
+```
+
 > **Mental model:** a pipeline. The inner query is stage 1, writing to a temporary table; the outer query is stage 2, reading it.
 
 ## How

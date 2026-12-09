@@ -63,14 +63,15 @@ Last lesson gave us **one** number for the whole table. But the ops manager's re
 
 `GROUP BY col` sorts rows into **buckets**, one per distinct value of `col`. Then every aggregate runs **once per bucket**.
 
-Row matching, step by step:
-
-| orders (before) | → bucket | → after `count(*)` |
-|---|---|---|
-| 1 · delivered | delivered: 1, 3, 4 | delivered · 3 |
-| 2 · cancelled | cancelled: 2 | cancelled · 1 |
-| 3 · delivered | | |
-| 4 · delivered | | |
+```viz
+type: groupby
+by: status
+agg: count
+table:
+  name: orders
+  cols: [id, status]
+  rows: [[1, delivered], [2, cancelled], [3, delivered], [4, shipped], [5, delivered], [6, cancelled]]
+```
 
 > **Mental model:** GROUP BY collapses rows into buckets, then aggregates squash each bucket into one value. The output has **one row per bucket**.
 

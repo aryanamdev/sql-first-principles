@@ -69,13 +69,13 @@ Finance builds "revenue per order" by joining orders → order_items → payment
 
 A join returns one row **per matching pair**. Order 291 has 4 items and 2 payments, so joining both to it gives 4 × 2 = **8 rows**:
 
-| item | line_total | payment | amount |
-|---|---|---|---|
-| A | 500 | P1 | 2,300 |
-| A | 500 | P2 | 2,300 |
-| B | 800 | P1 | 2,300 |
-| B | 800 | P2 | 2,300 |
-| … | … | … | … |
+```viz
+type: join
+kind: inner
+on: [order_id, order_id]
+left: {name: order_items, cols: [item, order_id, line_total], rows: [[A, 291, 500], [B, 291, 800], [C, 291, 400], [D, 291, 600]]}
+right: {name: payments, cols: [payment, order_id, amount], rows: [[P1, 291, 2300], [P2, 291, 2300]]}
+```
 
 Now `sum(line_total)` counts every item **twice**, and `sum(amount)` counts every payment **four times**. The rows "fanned out".
 

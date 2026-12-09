@@ -103,13 +103,18 @@ Product asks: *"What's the longest login streak a user has had?"* Streaks are **
 
 On consecutive days, the date and the row number both go up by exactly 1. So their **difference stays constant**, and changes when a day is skipped:
 
-| day | row_number | day − row_number |
-|---|---|---|
-| Jan 5 | 1 | Jan 4 |
-| Jan 6 | 2 | Jan 4 |
-| Jan 7 | 3 | Jan 4 |
-| Jan 10 | 4 | **Jan 6** ← new island |
-| Jan 11 | 5 | Jan 6 |
+```viz
+type: steps
+steps:
+  - caption: "Login days for one user."
+    tables: [{name: days, cols: [day], rows: [[Jan 5], [Jan 6], [Jan 7], [Jan 10], [Jan 11]]}]
+  - caption: "Number them in order with row_number()."
+    tables: [{name: days, cols: [day, rn], rows: [[Jan 5, 1], [Jan 6, 2], [Jan 7, 3], [Jan 10, 4], [Jan 11, 5]]}]
+  - caption: "Subtract: on consecutive days the result stays constant (Jan 4), then jumps when a day is skipped (Jan 6). That value names the island."
+    tables: [{name: days, cols: [day, rn, day − rn], rows: [[Jan 5, 1, Jan 4], [Jan 6, 2, Jan 4], [Jan 7, 3, Jan 4], [Jan 10, 4, Jan 6], [Jan 11, 5, Jan 6]], highlight: [0, 1, 2]}]
+  - caption: "GROUP BY that value: two streaks, 3 days and 2 days."
+    tables: [{name: streaks, cols: [start, finish, days], rows: [[Jan 5, Jan 7, 3], [Jan 10, Jan 11, 2]], highlight: [0]}]
+```
 
 `GROUP BY` that difference: two islands, Jan 5–7 (3 days) and Jan 10–11 (2 days).
 

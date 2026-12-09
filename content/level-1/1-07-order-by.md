@@ -62,6 +62,28 @@ A table is a **set** of rows. Sets have no order. If you don't ask for an order,
 - `DESC`: largest first
 - Several columns: the first decides; the next only breaks **ties**.
 
+```viz
+type: steps
+steps:
+  - caption: "Without ORDER BY: rows come back in whatever order Postgres finds cheapest."
+    tables:
+      - name: products
+        cols: [name, price]
+        rows: [[Yoga Mat, 799], [Steel Water Bottle, 599], [Table Lamp, 999], [SQL for Humans, 599], [Mystery Box, 999]]
+  - caption: "ORDER BY price: cheapest first. But two rows tie at 599 and two at 999, so their order is still a coin toss."
+    tables:
+      - name: products
+        cols: [name, price]
+        rows: [[Steel Water Bottle, 599], [SQL for Humans, 599], [Yoga Mat, 799], [Table Lamp, 999], [Mystery Box, 999]]
+        highlight: [0, 1, 3, 4]
+  - caption: "ORDER BY price, name: name breaks the ties, so the order is the same every time."
+    tables:
+      - name: products
+        cols: [name, price]
+        rows: [[SQL for Humans, 599], [Steel Water Bottle, 599], [Yoga Mat, 799], [Mystery Box, 999], [Table Lamp, 999]]
+        highlight: [0, 1, 3, 4]
+```
+
 Sorting runs near the end of the line, **after `SELECT`**, so it can use aliases: `ORDER BY margin DESC` works.
 
 > **Mental model:** sorting a stack of index cards. First pile by category; within each pile, by price.

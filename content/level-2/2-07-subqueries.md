@@ -65,6 +65,21 @@ WHERE price > (SELECT avg(price) FROM products)
 WHERE price > 1953.17
 ```
 
+```viz
+type: steps
+steps:
+  - caption: "1. The inner query runs first: SELECT avg(price) FROM products."
+    tables: [{name: inner query, cols: ["avg(price)"], rows: [[1953.17]]}]
+  - caption: "2. Its single value is plugged into the outer query: WHERE price > 1953.17."
+    tables:
+      - {name: inner query, cols: ["avg(price)"], rows: [[1953.17]], highlight: [0]}
+      - {name: products, cols: [name, price], rows: [[Smartwatch, 5999], [Notebook Pack, 349], [Running Shoes, 3999], [Yoga Mat, 799], [Denim Jacket, 2999]]}
+  - caption: "3. Rows above the average are kept."
+    tables:
+      - {name: inner query, cols: ["avg(price)"], rows: [[1953.17]]}
+      - {name: products, cols: [name, price], rows: [[Smartwatch, 5999], [Notebook Pack, 349], [Running Shoes, 3999], [Yoga Mat, 799], [Denim Jacket, 2999]], highlight: [0, 2, 4], drop: [1, 3]}
+```
+
 Two shapes so far:
 
 | Subquery returns | Use it with | Example |

@@ -65,6 +65,20 @@ So SQL uses **three-valued logic**: `TRUE`, `FALSE`, `UNKNOWN`.
 | `NULL IS NULL` | **true** |
 | `5 + NULL` | NULL |
 
+```viz
+type: filter
+condition: "city <> 'Mumbai'"
+table:
+  name: customers
+  cols: [id, name, city]
+  rows:
+    - [1, Diya Verma, Delhi]
+    - [2, Vivaan Iyer, Mumbai]
+    - [23, Rohan Nair, null]
+    - [4, Aditya Reddy, Pune]
+results: [true, false, null, true]
+```
+
 `WHERE` keeps a row only when the condition is **TRUE**. Unknown is treated like false.
 
 > **Mental model:** NULL is a sealed envelope. You can't say what's inside equals anything: you can only say "this envelope is sealed" (`IS NULL`).

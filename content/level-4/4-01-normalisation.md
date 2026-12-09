@@ -80,6 +80,19 @@ Before ShopKart had a database, it had this export: one row per order line, with
 | product name copied into every line | `products.name`, one row per product |
 | change a city = update N rows (and miss some) | change a city = update 1 row |
 
+```viz
+type: steps
+steps:
+  - caption: "The export copies the customer's city into every order line."
+    tables: [{name: legacy_order_export, cols: [order_id, customer_email, customer_city], rows: [[3, arjun@…, Kolkata], [6, arjun@…, Kolkata], [9, arjun@…, Kolkata]]}]
+  - caption: "Someone fixes the city in one row only. Now the data contradicts itself: which city is true?"
+    tables: [{name: legacy_order_export, cols: [order_id, customer_email, customer_city], rows: [[3, arjun@…, Kolkata], [6, arjun@…, Navi Mumbai], [9, arjun@…, Kolkata]], highlight: [1]}]
+  - caption: "Normalised: the city lives in ONE row of customers; orders only point to the customer. It can't disagree with itself."
+    tables:
+      - {name: customers, cols: [email, city], rows: [[arjun@…, Navi Mumbai]], highlight: [0]}
+      - {name: orders, cols: [id, customer_email], rows: [[3, arjun@…], [6, arjun@…], [9, arjun@…]]}
+```
+
 Three classic anomalies of copied facts:
 
 - **Update anomaly**: you change some copies and not others.

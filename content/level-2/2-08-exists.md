@@ -78,6 +78,16 @@ keyidea:
 
 One NULL in the list makes `NOT IN` unknown for **every** row.
 
+```viz
+type: filter
+condition: "id NOT IN (1, 2, NULL)"
+table:
+  name: drivers
+  cols: [id, name]
+  rows: [[1, Ravi], [2, Suresh], [57, Ajay]]
+results: [false, false, null]
+```
+
 **EXISTS** asks a yes/no question: *does this subquery return any row?*
 
 ```sql

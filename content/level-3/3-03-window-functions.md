@@ -71,11 +71,18 @@ Pricing wants each trip **next to** its zone's average fare, to spot overcharges
 
 A **window function** is an aggregate with `OVER (…)` after it. It computes over a *window* of related rows, then writes the answer **onto each row**:
 
-| id | zone | fare | avg(fare) OVER (PARTITION BY zone) |
-|---|---|---|---|
-| 1 | 1 | 300 | 250 |
-| 2 | 1 | 200 | 250 |
-| 3 | 2 | 180 | 180 |
+```viz
+type: window
+partition: zone
+order: id
+func: "avg:fare"
+frame: all
+as: "avg(fare) OVER (PARTITION BY zone)"
+table:
+  name: trips
+  cols: [id, zone, fare]
+  rows: [[1, 1, 300], [2, 1, 200], [3, 2, 180], [4, 2, 220], [5, 1, 250]]
+```
 
 Three rows in, three rows out. Compare GROUP BY: three rows in, two rows out.
 

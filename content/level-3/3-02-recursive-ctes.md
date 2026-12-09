@@ -99,6 +99,19 @@ Postgres runs it in rounds:
 
 The result is all rounds stacked.
 
+```viz
+type: steps
+steps:
+  - caption: "Anchor: Asha's direct reports."
+    tables: [{name: team, cols: [name, reports_to], rows: [[Sameer, Asha], [Pooja, Asha]], highlight: [0, 1]}]
+  - caption: "Round 1: whoever reports to someone found so far."
+    tables: [{name: team, cols: [name, reports_to], rows: [[Sameer, Asha], [Pooja, Asha], [Rahul, Sameer], [Sneha, Sameer], [Vikram, Sameer], [Neha, Pooja], [Arjun, Pooja]], highlight: [2, 3, 4, 5, 6]}]
+  - caption: "Round 2: one more layer."
+    tables: [{name: team, cols: [name, reports_to], rows: [[Sameer, Asha], [Pooja, Asha], [Rahul, Sameer], [Sneha, Sameer], [Vikram, Sameer], [Neha, Pooja], [Arjun, Pooja], [Nikhil, Neha]], highlight: [7]}]
+  - caption: "Round 3 finds nobody new, so the recursion stops. All rounds together are the result."
+    tables: [{name: team, cols: [name, reports_to], rows: [[Sameer, Asha], [Pooja, Asha], [Rahul, Sameer], [Sneha, Sameer], [Vikram, Sameer], [Neha, Pooja], [Arjun, Pooja], [Nikhil, Neha]]}]
+```
+
 ## How
 
 ```sql

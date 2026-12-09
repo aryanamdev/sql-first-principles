@@ -70,30 +70,13 @@ Five drivers just joined ZipRide and haven't had a trip. The onboarding team ask
 
 `A LEFT JOIN B` = an inner join, **plus** every row of A that found no match, padded with NULLs.
 
-**drivers**
-
-| id | name |
-|---|---|
-| 1 | Ravi |
-| 2 | Suresh |
-| 3 | Anil |
-
-**trips**
-
-| id | driver_id |
-|---|---|
-| 50 | 1 |
-| 51 | 1 |
-| 52 | 2 |
-
-**drivers LEFT JOIN trips ON trips.driver_id = drivers.id**
-
-| d.id | name | t.id | driver_id |
-|---|---|---|---|
-| 1 | Ravi | 50 | 1 |
-| 1 | Ravi | 51 | 1 |
-| 2 | Suresh | 52 | 2 |
-| 3 | Anil | NULL | NULL |
+```viz
+type: join
+kind: left
+on: [id, driver_id]
+left: {name: drivers, cols: [id, name], rows: [[1, Ravi], [2, Suresh], [3, Anil]]}
+right: {name: trips, cols: [id, driver_id], rows: [[50, 1], [51, 1], [52, 2]]}
+```
 
 Anil survives, with NULLs where his trip would be. "Left" = the table written first, the one whose rows are all kept.
 

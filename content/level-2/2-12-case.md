@@ -85,6 +85,15 @@ END
 
 It's an **expression**: it produces one value per row, just like `price * 2` does. So you can use it in SELECT, WHERE, GROUP BY, ORDER BY, and **inside aggregates**.
 
+```viz
+type: steps
+steps:
+  - caption: "Each trip has an exact distance…"
+    tables: [{name: trips, cols: [id, distance_km], rows: [[1, 3.2], [2, 9.0], [3, 18.5], [4, 4.9], [5, 15.0]]}]
+  - caption: "…CASE checks the branches top to bottom and writes a label into a new column. First true branch wins."
+    tables: [{name: result, cols: [id, distance_km, band], rows: [[1, 3.2, short], [2, 9.0, medium], [3, 18.5, long], [4, 4.9, short], [5, 15.0, long]], highlight: [0, 3]}]
+```
+
 ## How
 
 ```sql

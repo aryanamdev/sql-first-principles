@@ -56,6 +56,17 @@ Finance asks: *"Which payment methods do customers use?"* There are 1,178 paymen
 
 It happens at the `SELECT` step: FROM → WHERE → **SELECT DISTINCT** → ORDER BY → LIMIT.
 
+```viz
+type: steps
+steps:
+  - caption: "SELECT city FROM customers: one row per customer, so cities repeat."
+    tables: [{name: result, cols: [city], rows: [[Delhi], [Mumbai], [Delhi], [Pune], [Mumbai], [Delhi]]}]
+  - caption: "DISTINCT lets only the first copy of each value through."
+    tables: [{name: result, cols: [city], rows: [[Delhi], [Mumbai], [Delhi], [Pune], [Mumbai], [Delhi]], drop: [2, 4, 5]}]
+  - caption: "3 rows left. (Careful: 'Mumbai' and 'mumbai ' would still count as different values.)"
+    tables: [{name: result, cols: [city], rows: [[Delhi], [Mumbai], [Pune]]}]
+```
+
 > **Mental model:** pour the result rows through a sieve that only lets the first copy of each unique row through.
 
 ## How

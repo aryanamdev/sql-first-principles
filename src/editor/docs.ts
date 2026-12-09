@@ -1,0 +1,117 @@
+// Plain-English reference shown on hover, in autocomplete and as signature hints while typing.
+export type Doc = { sig: string; desc: string; example?: string; fn?: boolean }
+
+const d = (sig: string, desc: string, example?: string): Doc => ({ sig, desc, example })
+const f = (sig: string, desc: string, example?: string): Doc => ({ sig, desc, example, fn: true })
+
+export const DOCS: Record<string, Doc> = {
+  // Clauses, in the order Postgres runs them.
+  'FROM': d('FROM table [alias]', 'Step 1: which table(s) the rows come from. Joins happen here too.', 'FROM orders o'),
+  'JOIN': d('JOIN table ON condition', 'Attach rows from another table where the condition is true. Plain JOIN = INNER JOIN: unmatched rows disappear.', 'JOIN customers c ON c.id = o.customer_id'),
+  'LEFT JOIN': d('LEFT JOIN table ON condition', 'Keep every row from the left table; where nothing matches, the right side is NULL.', 'LEFT JOIN trips t ON t.driver_id = d.id'),
+  'RIGHT JOIN': d('RIGHT JOIN table ON condition', 'Mirror of LEFT JOIN: keeps every row from the right table. Usually clearer to swap tables and use LEFT JOIN.'),
+  'FULL JOIN': d('FULL JOIN table ON condition', 'Keep all rows from both sides, matched where possible. Used for reconciling two lists.'),
+  'CROSS JOIN': d('CROSS JOIN table', 'Every row paired with every row (rows × rows). No ON clause.'),
+  'ON': d('ON left.col = right.col', 'The matching rule of a JOIN. Read it aloud: "the order\'s customer_id equals the customer\'s id".'),
+  'WHERE': d('WHERE condition', 'Step 2: keep only rows where the condition is TRUE. Runs before grouping, so no aggregates here (use HAVING).', "WHERE status = 'delivered'"),
+  'GROUP BY': d('GROUP BY col, …', 'Step 3: sort rows into buckets, one per distinct value. Aggregates then squash each bucket into one row.', 'GROUP BY status'),
+  'HAVING': d('HAVING aggregate_condition', 'Step 4: filter whole buckets after GROUP BY. Can use count(), sum()…', 'HAVING count(*) > 5'),
+  'SELECT': d('SELECT col, expr AS alias, …', 'Step 5: choose and compute the output columns. Written first, but runs after FROM/WHERE/GROUP BY.', 'SELECT name, price * 2 AS doubled'),
+  'DISTINCT': d('SELECT DISTINCT col, …', 'Remove duplicate result rows (all selected columns must match).'),
+  'ORDER BY': d('ORDER BY col [ASC|DESC], …', 'Step 6: sort the result. Add a unique tie-breaker (like id) for a stable order.', 'ORDER BY price DESC, id'),
+  'LIMIT': d('LIMIT n', 'Step 7: keep at most n rows (after sorting).', 'LIMIT 10'),
+  'OFFSET': d('OFFSET n', 'Skip the first n rows (pagination). Always combine with ORDER BY.'),
+  'AS': d('expr AS name', 'Give a column, table or subquery a name (alias).'),
+  'WITH': d('WITH name AS (SELECT …) SELECT …', 'A CTE: name a step of your query and use it like a table below. Chain steps with commas.'),
+  'RECURSIVE': d('WITH RECURSIVE t AS (anchor UNION ALL step) …', 'A CTE that refers to itself: walks trees and chains. The step repeats until it returns no rows.'),
+  'UNION': d('query UNION query', 'Stack two results and remove duplicate rows. Same number of columns on both sides.'),
+  'UNION ALL': d('query UNION ALL query', 'Stack two results, keeping duplicates. Faster than UNION.'),
+  // Conditions.
+  'AND': d('a AND b', 'True only when both are true. AND binds tighter than OR: use parentheses when mixing.'),
+  'OR': d('a OR b', 'True when either is true. Mixing with AND? Add parentheses.'),
+  'NOT': d('NOT condition', 'Flip true/false. NOT of unknown (NULL) is still unknown.'),
+  'IN': d('x IN (a, b, c)', 'True if x equals any item. Also takes a subquery: x IN (SELECT …).', "status IN ('pending', 'shipped')"),
+  'BETWEEN': d('x BETWEEN low AND high', 'Inclusive range: x >= low AND x <= high. For timestamps prefer a half-open range (>= and <).'),
+  'LIKE': d("col LIKE 'pattern'", "Case-sensitive pattern match. % = any characters, _ = exactly one.", "name LIKE 'Pen%'"),
+  'ILIKE': d("col ILIKE 'pattern'", 'Like LIKE, but ignores upper/lower case (Postgres).'),
+  'IS': d('x IS NULL / x IS NOT NULL', 'The only correct way to test for NULL. x = NULL is never true.'),
+  'NULL': d('NULL', 'Unknown / missing. Any comparison with NULL is unknown, and WHERE drops unknown rows.'),
+  'EXISTS': d('EXISTS (SELECT 1 FROM … WHERE …)', 'True if the subquery returns at least one row. NOT EXISTS is the NULL-safe "has no match".'),
+  'CASE': d('CASE WHEN cond THEN x … ELSE y END', 'If/else inside a query. Branches are checked top to bottom; the first true one wins.'),
+  'OVER': d('agg(x) OVER (PARTITION BY … ORDER BY …)', 'Turns an aggregate into a window function: computed per row, without collapsing rows.'),
+  'PARTITION BY': d('OVER (PARTITION BY col)', 'Split rows into groups for a window function, like GROUP BY but rows stay.'),
+  'FILTER': d('agg(…) FILTER (WHERE cond)', 'Aggregate only the rows matching cond. Great for pivots.', "count(*) FILTER (WHERE status = 'paid')"),
+  // Writes, schema, transactions.
+  'INSERT': d('INSERT INTO t (cols) VALUES (…)', 'Add rows. Always list the columns.'),
+  'UPDATE': d('UPDATE t SET col = expr WHERE …', 'Change rows. No WHERE = every row! Preview with a SELECT first.'),
+  'DELETE': d('DELETE FROM t WHERE …', 'Remove rows. No WHERE = every row!'),
+  'RETURNING': d('… RETURNING cols', 'Make INSERT/UPDATE/DELETE return the rows they changed.'),
+  'CONFLICT': d('ON CONFLICT (key) DO UPDATE SET col = EXCLUDED.col', 'Upsert: insert, or update the existing row when the key already exists.'),
+  'BEGIN': d('BEGIN; … COMMIT;', 'Start a transaction: everything until COMMIT happens all-or-nothing. ROLLBACK undoes it.'),
+  'COMMIT': d('COMMIT', 'Make the transaction\'s changes permanent and visible.'),
+  'ROLLBACK': d('ROLLBACK', 'Throw away every change since BEGIN.'),
+  'CREATE': d('CREATE TABLE / INDEX / VIEW …', 'Create a database object.'),
+  'INDEX': d('CREATE INDEX name ON t (col)', 'A sorted lookup structure that lets Postgres find rows without scanning the table.'),
+  'EXPLAIN': d('EXPLAIN [ANALYZE] SELECT …', 'Show how Postgres will run a query (ANALYZE: run it and show real timings).'),
+  'PRIMARY': d('PRIMARY KEY', 'Unique + not null: the row\'s identity.'),
+  'REFERENCES': d('col REFERENCES other(id)', 'Foreign key: the value must exist in the other table.'),
+  'CHECK': d('CHECK (condition)', 'A rule every row must satisfy, enforced on every write.'),
+  // Functions.
+  'count': f('count(*) | count(col) | count(DISTINCT col)', 'count(*) counts rows; count(col) counts non-NULL values.'),
+  'sum': f('sum(numeric_col)', 'Total of non-NULL values. NULL if there are none (wrap in coalesce(…, 0)).'),
+  'avg': f('avg(numeric_col)', 'Mean of non-NULL values (NULLs are not counted as 0).'),
+  'min': f('min(col)', 'Smallest value. Works on numbers, text and dates.'),
+  'max': f('max(col)', 'Largest value. Works on numbers, text and dates.'),
+  'round': f('round(number, decimals)', 'Round to n decimals.', 'round(avg(price), 2)'),
+  'abs': f('abs(number)', 'Absolute value.'),
+  'ceil': f('ceil(number)', 'Round up to a whole number.'),
+  'floor': f('floor(number)', 'Round down to a whole number.'),
+  'coalesce': f('coalesce(a, b, …)', 'The first non-NULL argument. Use it for defaults.', "coalesce(city, 'Unknown')"),
+  'nullif': f('nullif(a, b)', 'NULL when a = b, else a. Classic: x / nullif(y, 0).'),
+  'lower': f('lower(text)', 'Lower-case.'),
+  'upper': f('upper(text)', 'Upper-case.'),
+  'trim': f('trim(text)', 'Remove spaces at both ends.'),
+  'initcap': f('initcap(text)', 'Capitalise Each Word.'),
+  'length': f('length(text)', 'Number of characters (spaces count).'),
+  'replace': f('replace(text, from, to)', 'Replace every occurrence of from with to.'),
+  'split_part': f('split_part(text, delimiter, n)', 'The n-th piece after splitting.', "split_part(email, '@', 2)"),
+  'substring': f('substring(text FROM start FOR length)', 'Part of a string (1-based).'),
+  'concat': f('concat(a, b, …)', 'Join values into text (NULLs are skipped; a || b would give NULL).'),
+  'date_trunc': f("date_trunc('hour' | 'day' | 'week' | 'month', ts)", 'Snap a timestamp to the start of its bucket. The basis of time-series GROUP BY.', "date_trunc('month', ordered_at)"),
+  'date_bin': f("date_bin(interval '15 minutes', ts, origin)", 'Bucket timestamps into any width.'),
+  'extract': f('extract(year | month | hour | isodow | epoch FROM ts)', 'Pull out one part of a date or interval.'),
+  'now': f('now()', 'The current timestamp (start of the transaction).'),
+  'generate_series': f('generate_series(start, stop, step)', 'Make a list of numbers or timestamps. Used to fill gaps in time series.'),
+  'row_number': f('row_number() OVER (PARTITION BY … ORDER BY …)', 'Number rows 1, 2, 3… within each partition. Top-N per group.'),
+  'rank': f('rank() OVER (ORDER BY …)', 'Ties share a rank, then it skips (1, 2, 2, 4).'),
+  'dense_rank': f('dense_rank() OVER (ORDER BY …)', 'Ties share a rank, no gaps (1, 2, 2, 3).'),
+  'lag': f('lag(col [, offset, default]) OVER (ORDER BY …)', 'Value from the previous row in the window.'),
+  'lead': f('lead(col [, offset, default]) OVER (ORDER BY …)', 'Value from the next row in the window.'),
+  'percentile_cont': f('percentile_cont(0.5) WITHIN GROUP (ORDER BY col)', 'Percentile (0.5 = median).'),
+  'string_agg': f("string_agg(col, ', ')", 'Concatenate values of a group into one string.'),
+  'jsonb_build_object': f("jsonb_build_object('key', value, …)", 'Build a JSON object.'),
+}
+
+const lower = new Map(Object.keys(DOCS).map((k) => [k.toLowerCase(), k]))
+export const lookup = (word: string) => {
+  const k = lower.get(word.toLowerCase())
+  return k ? { name: k, ...DOCS[k] } : null
+}
+
+// Snippet templates offered by autocomplete (${…} are tab stops).
+export const SNIPPETS: { label: string; detail: string; template: string }[] = [
+  { label: 'select-from-where', detail: 'SELECT … FROM … WHERE …', template: 'SELECT ${columns}\nFROM ${table}\nWHERE ${condition};' },
+  { label: 'group-count', detail: 'count per group', template: 'SELECT ${col}, count(*)\nFROM ${table}\nGROUP BY ${col}\nORDER BY count(*) DESC;' },
+  { label: 'join', detail: 'JOIN … ON …', template: 'JOIN ${table} ${t} ON ${t}.${id} = ${other}.${fk}' },
+  { label: 'left-join', detail: 'LEFT JOIN … ON …', template: 'LEFT JOIN ${table} ${t} ON ${t}.${fk} = ${other}.${id}' },
+  { label: 'anti-join', detail: 'rows with no match (NOT EXISTS)', template: 'WHERE NOT EXISTS (\n  SELECT 1 FROM ${table} x WHERE x.${fk} = ${t}.${id}\n)' },
+  { label: 'case', detail: 'CASE WHEN … THEN … ELSE … END', template: "CASE\n  WHEN ${condition} THEN ${value}\n  ELSE ${other}\nEND" },
+  { label: 'cte', detail: 'WITH step AS (…) SELECT …', template: 'WITH ${step} AS (\n  SELECT ${cols}\n  FROM ${table}\n)\nSELECT *\nFROM ${step};' },
+  { label: 'top-n-per-group', detail: 'row_number() pattern', template: 'WITH ranked AS (\n  SELECT *, row_number() OVER (PARTITION BY ${group} ORDER BY ${metric} DESC, id) AS n\n  FROM ${table}\n)\nSELECT * FROM ranked WHERE n <= ${limit};' },
+  { label: 'running-total', detail: 'sum(…) OVER (ORDER BY …)', template: 'sum(${amount}) OVER (ORDER BY ${time}, id)' },
+  { label: 'window', detail: 'agg OVER (PARTITION BY … ORDER BY …)', template: '${agg}(${col}) OVER (PARTITION BY ${group} ORDER BY ${order})' },
+  { label: 'filter-count', detail: 'count(*) FILTER (WHERE …)', template: 'count(*) FILTER (WHERE ${condition})' },
+  { label: 'upsert', detail: 'INSERT … ON CONFLICT DO UPDATE', template: 'INSERT INTO ${table} (${cols})\nVALUES (${values})\nON CONFLICT (${key}) DO UPDATE SET ${col} = EXCLUDED.${col};' },
+  { label: 'transaction', detail: 'BEGIN; … COMMIT;', template: 'BEGIN;\n${statements}\nCOMMIT;' },
+  { label: 'time-buckets', detail: 'count per day/hour', template: "SELECT date_trunc('${day}', ${ts}) AS bucket, count(*)\nFROM ${table}\nGROUP BY 1\nORDER BY 1;" },
+]

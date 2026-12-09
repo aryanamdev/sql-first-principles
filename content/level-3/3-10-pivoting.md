@@ -95,6 +95,17 @@ Finance's spreadsheet has months **down** the side and statuses **across** the t
 | Jan | 70 | 3 |
 | Feb | 72 | 0 |
 
+```viz
+type: steps
+steps:
+  - caption: "Long format: one row per (month, status). Good for storing, hard to read."
+    tables: [{name: long, cols: [month, status, n], rows: [[Jan, paid, 70], [Jan, open, 3], [Feb, paid, 72]]}]
+  - caption: "GROUP BY month makes the rows; each count(*) FILTER (WHERE status = …) makes one column."
+    tables:
+      - {name: long, cols: [month, status, n], rows: [[Jan, paid, 70], [Jan, open, 3], [Feb, paid, 72]], dim: [0, 1, 2]}
+      - {name: wide, cols: [month, paid, open], rows: [[Jan, 70, 3], [Feb, 72, 0]], highlight: [0, 1]}
+```
+
 The trick: GROUP BY the row label (month), and write **one aggregate per column**, each counting only its own rows. Postgres has a neat clause for "only its own rows": `FILTER`.
 
 ## How

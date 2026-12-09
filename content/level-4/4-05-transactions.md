@@ -113,6 +113,17 @@ BEGIN;
 → Postgres undoes the debit automatically. Nobody ever saw it.
 ```
 
+```viz
+type: timeline
+lanes: [Your transaction, Postgres]
+value: "A's balance"
+steps:
+  - {lane: 0, text: "BEGIN", value: 50000}
+  - {lane: 0, text: "debit A: −5,000", value: 45000}
+  - {lane: 0, text: "credit B fails (error)", value: 45000, bad: true}
+  - {lane: 1, text: "ROLLBACK: every change in the transaction is undone", value: 50000}
+```
+
 | Command | Meaning |
 |---|---|
 | `BEGIN;` | start a group |

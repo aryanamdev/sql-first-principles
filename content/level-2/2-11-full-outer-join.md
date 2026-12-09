@@ -73,30 +73,13 @@ New dataset: **Ledgerly**, a bank ledger. Two systems record every transfer: the
 
 `A FULL JOIN B` keeps everything:
 
-**transfers (completed)**
-
-| id |
-|---|
-| 1 |
-| 2 |
-| 3 |
-
-**ledger legs**
-
-| transfer_id |
-|---|
-| 1 |
-| 3 |
-| 9 |
-
-**FULL JOIN ON transfer_id = id**
-
-| t.id | transfer_id | meaning |
-|---|---|---|
-| 1 | 1 | ✓ matched |
-| 2 | NULL | transfer with no ledger row |
-| 3 | 3 | ✓ matched |
-| NULL | 9 | ledger row with no completed transfer |
+```viz
+type: join
+kind: full
+on: [id, transfer_id]
+left: {name: transfers, cols: [id], rows: [[1], [2], [3]]}
+right: {name: ledger, cols: [transfer_id], rows: [[1], [3], [9]]}
+```
 
 ## How
 

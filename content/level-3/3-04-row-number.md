@@ -83,13 +83,17 @@ The ops manager asks for *"the 3 longest trips **in each city**"*. `ORDER BY dis
 
 `row_number()` is a window function that **numbers rows** inside each partition, in the order you specify:
 
-| city | trip | km | row_number() OVER (PARTITION BY city ORDER BY km DESC) |
-|---|---|---|---|
-| Delhi | 88 | 23.4 | 1 |
-| Delhi | 12 | 22.9 | 2 |
-| Delhi | 301 | 22.1 | 3 |
-| Delhi | 7 | 21.8 | 4 |
-| Mumbai | 55 | 23.5 | 1 ← restarts |
+```viz
+type: window
+partition: city
+order: km desc
+func: row_number
+as: "row_number()"
+table:
+  name: trips
+  cols: [trip, city, km]
+  rows: [[88, Delhi, 23.4], [12, Delhi, 22.9], [55, Mumbai, 23.5], [301, Delhi, 22.1], [7, Delhi, 21.8], [64, Mumbai, 20.2]]
+```
 
 Then keep rows with number ≤ 3.
 

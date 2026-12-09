@@ -81,6 +81,18 @@ Deduplication has three steps:
 | 1171 | 97 | 10:03:01 | 2 ✗ duplicate |
 | 502 | 98 | 11:20:00 | 1 ✓ keep |
 
+```viz
+type: window
+partition: order_id
+order: paid_at
+func: row_number
+as: "n"
+table:
+  name: payments
+  cols: [id, order_id, paid_at]
+  rows: [[501, 97, "10:03:00"], [1171, 97, "10:03:01"], [502, 98, "11:20:00"], [503, 99, "11:45:10"]]
+```
+
 ## How
 
 ```sql

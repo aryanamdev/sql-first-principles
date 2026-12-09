@@ -64,6 +64,21 @@ Comparison operators:
 | `<` `>` | less / greater than |
 | `<=` `>=` | less / greater or equal |
 
+```viz
+type: filter
+condition: "price > 2000"
+table:
+  name: products
+  cols: [id, name, price]
+  rows:
+    - [1, Wireless Earbuds, 2499]
+    - [7, Cotton T-Shirt, 499]
+    - [2, Smartwatch, 5999]
+    - [16, Yoga Mat, 799]
+    - [17, Cricket Bat, 3299]
+results: [true, false, true, false, true]
+```
+
 > **Mental model:** `WHERE` is a bouncer at the door. Every row is asked the same question; only rows that answer **yes** get in. Remember the assembly line: FROM → **WHERE** → SELECT: the bouncer works before the scissors.
 
 ## How

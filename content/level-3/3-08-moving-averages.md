@@ -109,6 +109,18 @@ day 4
 | `ROWS BETWEEN 6 PRECEDING AND CURRENT ROW` | last 7 rows |
 | `ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING` | centred, 3 rows |
 
+```viz
+type: window
+order: day
+func: "avg:requests"
+frame: 2
+as: "3-day avg"
+table:
+  name: daily
+  cols: [day, requests]
+  rows: [["03-01", 1450], ["03-02", 1380], ["03-03", 1510], ["03-04", 1490], ["03-05", 1620]]
+```
+
 ## How
 
 ```sql

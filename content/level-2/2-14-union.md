@@ -72,12 +72,12 @@ Support wants a customer's **timeline**: orders and returns, in date order, in o
 
 `UNION ALL` glues the rows of two queries together, top to bottom:
 
-| at | event | id |
-|---|---|---|
-| 2024-02-03 | order | 812 |
-| 2024-05-19 | order | 1033 |
-| ⬇ *UNION ALL* | | |
-| 2024-05-25 | return | 41 |
+```viz
+type: union
+all: false
+top: {name: "SELECT city FROM customers", cols: [city], rows: [[Delhi], [Pune], [Mumbai]]}
+bottom: {name: "SELECT city FROM riders", cols: [city], rows: [[Pune], [Goa]]}
+```
 
 Rules: both queries return the **same number of columns**, matched **by position** (not by name), with compatible types.
 

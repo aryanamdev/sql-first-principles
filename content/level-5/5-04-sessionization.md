@@ -89,13 +89,16 @@ Product asks *"how long do people use the app per visit?"* The logs only have in
 
 Rule: a new session starts when the gap since the user's previous request is more than 30 minutes.
 
-| ts | gap | new session? | running sum = session |
-|---|---|---|---|
-| 09:00 | (none) | 1 | 1 |
-| 09:05 | 5 min | 0 | 1 |
-| 09:20 | 15 min | 0 | 1 |
-| 13:10 | 3 h 50 | 1 | 2 |
-| 13:12 | 2 min | 0 | 2 |
+```viz
+type: steps
+steps:
+  - caption: "One user's requests, with the gap since their previous request."
+    tables: [{name: requests, cols: [ts, gap], rows: [["09:00", "-"], ["09:05", 5 min], ["09:20", 15 min], ["13:10", 3 h 50], ["13:12", 2 min]]}]
+  - caption: "Flag the rows that start a session: the first one, and any gap over 30 minutes."
+    tables: [{name: requests, cols: [ts, gap, new_session], rows: [["09:00", "-", 1], ["09:05", 5 min, 0], ["09:20", 15 min, 0], ["13:10", 3 h 50, 1], ["13:12", 2 min, 0]], highlight: [0, 3]}]
+  - caption: "A running sum of the flags numbers the sessions: 1, 1, 1, 2, 2."
+    tables: [{name: requests, cols: [ts, new_session, session], rows: [["09:00", 1, 1], ["09:05", 0, 1], ["09:20", 0, 1], ["13:10", 1, 2], ["13:12", 0, 2]], highlight: [3, 4]}]
+```
 
 This is gaps-and-islands (Level 3) with a different island rule: instead of "consecutive days", "within 30 minutes".
 

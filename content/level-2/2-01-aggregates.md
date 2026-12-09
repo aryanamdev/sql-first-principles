@@ -68,6 +68,17 @@ An **aggregate function** takes a whole column of values and returns **one** val
 
 > **Mental model:** pour every row into a funnel; one value drips out the bottom.
 
+```viz
+type: steps
+steps:
+  - caption: "Four trips go into the funnel. One was cancelled, so its fare is NULL."
+    tables: [{name: trips, cols: [id, fare], rows: [[1, 180], [2, 240], [3, null], [4, 300]]}]
+  - caption: "Each aggregate squashes all of them into ONE value. count(*) counts rows; count(fare), sum and avg skip the NULL."
+    tables:
+      - {name: trips, cols: [id, fare], rows: [[1, 180], [2, 240], [3, null], [4, 300]], dim: [0, 1, 2, 3]}
+      - {name: result, cols: ["count(*)", "count(fare)", "sum(fare)", "avg(fare)"], rows: [[4, 3, 720, 240]]}
+```
+
 Where does it fit in the execution order?
 
 `FROM → WHERE → `**aggregate**` → SELECT → ORDER BY → LIMIT`

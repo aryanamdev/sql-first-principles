@@ -7,6 +7,9 @@ import { compare, diffRows, grade } from '../src/engine/grade'
 import { loadLessons } from '../src/content'
 import { DATASETS } from '../src/datasets'
 import { parse, toPath, type Route } from '../src/route'
+import { compile, type Spec } from '../src/viz/compile'
+import { lint, statements } from '../src/editor/analyze'
+import { parse as parseYaml } from 'yaml'
 import patterns from '../src/reference/patterns.md?raw'
 import cheatsheet from '../src/reference/cheatsheet.md?raw'
 
@@ -83,6 +86,48 @@ test('a dumped dataset restores with data and grader helpers intact', async () =
   expect(await seedHash('x')).toBe(await seedHash('x'))
   expect(await seedHash('x')).not.toBe(await seedHash('y'))
 }, 30_000)
+test('diagram engine: joins, buckets and windows compute the right results', () => {
+  const last = (spec: Spec) => compile(spec).at(-1)!.tables
+  const L = { name: 'drivers', cols: ['id', 'name'], rows: [[1, 'Ravi'], [2, 'Suresh'], [3, 'Anil']] }
+  const R = { name: 'trips', cols: ['id', 'driver_id'], rows: [[50, 1], [51, 1], [52, 2], [53, 9]] }
+  const out = (kind: 'inner' | 'left' | 'full' | 'cross') => last({ type: 'join', kind, left: L, right: R, on: ['id', 'driver_id'] }).find((t) => t.title === 'result')!.rows.length
+  expect([out('inner'), out('left'), out('full'), out('cross')]).toEqual([3, 4, 5, 12])
+  const g = last({ type: 'groupby', table: { name: 't', cols: ['k', 'v'], rows: [['a', 1], ['b', 2], ['a', 3]] }, by: 'k', agg: 'sum:v' })
+  expect(g.find((t) => t.title === 'result')!.rows.map((r) => r.cells)).toEqual([['a', 4], ['b', 2]])
+  const w = (func: string, frame?: 'all' | 'running' | number) => last({ type: 'window', table: { name: 't', cols: ['id', 'p', 'x'], rows: [[1, 'a', 10], [2, 'a', 20], [3, 'b', 5], [4, 'a', 30]] }, partition: 'p', order: 'id', func, frame })[0].rows.map((r) => r.cells.at(-1))
+  expect(w('sum:x', 'running')).toEqual([10, 30, 60, 5])
+  expect(w('sum:x')).toEqual([60, 60, 60, 5])
+  expect(w('avg:x', 1)).toEqual([10, 15, 25, 5])
+  expect(w('row_number')).toEqual([1, 2, 3, 1])
+  expect(w('lag:x')).toEqual([null, 10, 20, null])
+})
+
+test('every diagram in every lesson compiles', () => {
+  let n = 0
+  for (const l of lessons) for (const m of (l.body + l.gotcha).matchAll(/```viz\n([\s\S]*?)```/g)) {
+    const frames = compile(parseYaml(m[1]))
+    expect(frames.length, l.id).toBeGreaterThan(1)
+    n++
+  }
+  expect(n).toBeGreaterThan(20)
+})
+
+test('live hints catch common mistakes and leave correct SQL alone', () => {
+  const msgs = (q: string) => lint(q).map((h) => h.message.split(' ').slice(0, 3).join(' '))
+  expect(msgs('SELECT * FROM t WHERE email = NULL')[0]).toMatch(/Nothing is ever/)
+  expect(msgs('SELECT a, FROM t')[0]).toMatch(/Remove the comma/)
+  expect(msgs('SELECT status FROM orders WHERE count(*) > 5 GROUP BY status')[0]).toMatch(/WHERE runs before/)
+  expect(msgs('SELECT a FROM t GROUP BY a WHERE a > 1')[0]).toMatch(/WHERE must come/)
+  expect(msgs(`SELECT * FROM t WHERE city = "Pune"`)[0]).toMatch(/Double quotes mean/)
+  expect(msgs('SELECT * FROM t WHERE id NOT IN (SELECT x FROM u)')[0]).toMatch(/If this subquery/)
+  // Strings, subqueries and HAVING must not trigger false alarms.
+  expect(lint(`SELECT 'a = NULL, from' AS x FROM t WHERE id IN (SELECT max(id) FROM u) GROUP BY x HAVING count(*) > 1 ORDER BY x LIMIT 5`)).toEqual([])
+  expect(lint(`WITH s AS (SELECT a FROM t ORDER BY a) SELECT * FROM s WHERE a IS NULL`)).toEqual([])
+  // Every model solution in the course is free of errors (warnings like NOT IN advice are allowed).
+  for (const l of lessons) for (const ex of l.exercises) expect(lint(ex.solution).filter((h) => h.severity === 'error'), `${l.id}: ${ex.solution}`).toEqual([])
+  expect(statements('SELECT 1 UNION SELECT 2; SELECT 3').length).toBe(3)
+})
+
 test('cheat sheet has content', () => expect(blocks(cheatsheet).length).toBeGreaterThan(5))
 
 describe.each(lessons.map((l) => [l.id, l] as const))('%s', (_, l) => {

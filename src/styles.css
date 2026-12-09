@@ -127,3 +127,62 @@ tr.missing td { background: color-mix(in srgb, var(--ok) 18%, transparent); }
 .account .menu p { margin: 0; font-size: 13px; }
 .account .menu .small { font-size: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
 .danger-text { color: var(--bad); }
+
+/* Animated explainers (```viz blocks). */
+.viz { margin: 18px 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.viz-stage { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; min-height: 120px; }
+.viz-table { overflow-x: auto; max-width: 100%; }
+.viz-title { font: 600 12px var(--mono); color: var(--muted); margin-bottom: 4px; }
+.viz table { border-collapse: collapse; font: 13px var(--mono); font-variant-ligatures: none; }
+.viz th { text-align: left; background: var(--code-bg); }
+.viz th, .viz td { border: 1px solid var(--line); padding: 3px 9px; white-space: nowrap; }
+.viz td.null { color: var(--muted); font-style: italic; }
+.viz tr { transition: background-color .35s, opacity .35s, transform .45s ease; }
+.viz tr.s-active td { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+.viz tr.s-match td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.viz tr.s-new { animation: viz-in .45s ease; }
+.viz tr.s-new td { background: color-mix(in srgb, var(--ok) 20%, transparent); }
+.viz tr.s-kept td { background: color-mix(in srgb, var(--ok) 14%, transparent); }
+.viz tr.s-dropped { opacity: .35; }
+.viz tr.s-dropped td { text-decoration: line-through; }
+.viz tr.s-dim { opacity: .4; }
+@keyframes viz-in { from { opacity: 0; transform: translateX(-8px); } }
+/* Bucket / partition colours (left edge stripe so state colours still show). */
+.viz tr.g0 td:first-child { box-shadow: inset 4px 0 #4f8ef7; } .viz tr.g1 td:first-child { box-shadow: inset 4px 0 #e8a33d; }
+.viz tr.g2 td:first-child { box-shadow: inset 4px 0 #3fb37f; } .viz tr.g3 td:first-child { box-shadow: inset 4px 0 #c86bd6; }
+.viz tr.g4 td:first-child { box-shadow: inset 4px 0 #e5615c; } .viz tr.g5 td:first-child { box-shadow: inset 4px 0 #20b2c8; }
+.viz td.tag { border: 0; }
+.pill { font: 600 11px system-ui; padding: 1px 7px; border-radius: 999px; background: var(--code-bg); }
+.pill.true { color: var(--ok); } .pill.false, .pill.nomatch { color: var(--bad); } .pill.unknown { color: #b9861c; }
+.viz figcaption { margin: 10px 0 8px; min-height: 2.6em; font-size: 14px; }
+.viz-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.viz-controls .primary { padding: 5px 14px; }
+.viz-dots { display: flex; gap: 4px; margin: 0 6px; flex-wrap: wrap; }
+.viz-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); cursor: pointer; }
+.viz-dots i.past { background: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.viz-dots i.on { background: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .viz tr, .viz tr.s-new { transition: none; animation: none; } }
+
+/* Lesson step cards. */
+.steps-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 14px; position: sticky; top: -24px; padding: 8px 0; background: var(--bg); z-index: 2; }
+.steps { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; flex: 1; }
+.steps button { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 3px 11px 3px 4px; font-size: 13px; display: flex; gap: 6px; align-items: center; }
+.steps b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--code-bg); font-size: 11px; }
+.steps button.past b { background: color-mix(in srgb, var(--ok) 35%, var(--code-bg)); }
+.steps button.on { border-color: var(--accent); font-weight: 600; }
+.steps button.on b { background: var(--accent); color: var(--accent-fg); }
+.toggle { font-size: 13px; color: var(--muted); display: flex; gap: 4px; align-items: center; white-space: nowrap; }
+.card-section h2 { font-size: 20px; margin: 4px 0 8px; }
+.card-section .prose p, .card-section .prose li { font-size: 15.5px; }
+.fade { animation: fade-in .3s ease; }
+@keyframes fade-in { from { opacity: 0; transform: translateY(6px); } }
+a.primary { display: inline-block; text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { .fade { animation: none; } }
+
+/* Execution-order guide under the editor. */
+.clause-guide { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font: 12px var(--mono); }
+.clause-guide span { color: var(--muted); opacity: .55; }
+.clause-guide span.on { color: var(--fg); opacity: 1; font-weight: 700; }
+.clause-guide i { font-style: normal; margin: 0 4px; opacity: .6; }
+.clause-guide > .muted:first-child { font-family: system-ui; opacity: 1; margin-right: 4px; }
+.cm-tooltip-lint, .cm-tooltip-hover { max-width: 420px; }

@@ -106,6 +106,17 @@ Three numbering functions, same window, different tie rules:
 - **rank** is sports ranking: two silver medals, no bronze.
 - **dense_rank** ranks the distinct values.
 
+```viz
+type: window
+order: trips desc
+func: rank
+as: "rank()"
+table:
+  name: drivers
+  cols: [driver_id, trips]
+  rows: [[25, 17], [21, 15], [37, 14], [2, 14], [13, 12]]
+```
+
 ## How
 
 ```sql

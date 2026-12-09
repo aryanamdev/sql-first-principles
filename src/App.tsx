@@ -10,6 +10,8 @@ import { PAGES, Reference, plainClick } from './Reference'
 import { toPath, useRoute, type Route } from './route'
 import { saveProgress, supabase, syncProgress, useUser } from './auth'
 import { Account } from './Account'
+import { Markdown, sections, Steps } from './Lesson'
+import { RUN_ORDER, statements } from './editor/analyze'
 import { DATASETS } from './datasets'
 
 const LESSONS = loadLessons(import.meta.glob('/content/**/*.md', { query: '?raw', import: 'default', eager: true }))
@@ -98,9 +100,16 @@ export default function App() {
 
   // Reset per-view state when switching lesson/tab.
   useEffect(() => {
-    editorText.current = initial; setOut({}); setStatus(null); setHints(0); setShowSol(false)
+    editorText.current = initial; setLive(initial); setOut({}); setStatus(null); setHints(0); setShowSol(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [docKey])
+
+  const types = useMemo(() => {
+    const t: Record<string, Record<string, string>> = {}
+    for (const c of schema) (t[c.table] ??= {})[c.col] = c.type
+    return t
+  }, [schema])
+  const [live, setLive] = useState(initial) // current editor text, for the clause-order guide
 
   const cmSchema = useMemo(() => {
     const s: Record<string, string[]> = {}
@@ -199,16 +208,16 @@ export default function App() {
           <>
             <p className="eyebrow">Level {lesson.level} · {LEVELS[lesson.level]}{lesson.capstone ? ' · Capstone' : ''} · {ds.name} data</p>
             <h1>{lesson.title}</h1>
-            <div className="prose" dangerouslySetInnerHTML={md(lesson.body)} />
-            {lesson.predict && ready && <PredictBox key={lesson.id} p={lesson.predict} ds={dsKey} />}
-            {lesson.gotcha && <aside className="gotcha"><h4>⚠️ Gotcha</h4><div className="prose" dangerouslySetInnerHTML={md(lesson.gotcha)} /></aside>}
-            {lesson.keyidea?.length > 0 && (
-              <aside className="keyidea"><h4>🔑 Key idea</h4><ul>{lesson.keyidea.map((k, i) => <li key={i} dangerouslySetInnerHTML={mdInline(k)} />)}</ul></aside>
-            )}
-            <div className="pager">
-              {cur > 0 ? <a className="ghost" {...link({ kind: 'lesson', index: cur - 1, tab: -1 })}>← Previous</a> : <span />}
-              {cur < LESSONS.length - 1 && <a className="ghost" {...link({ kind: 'lesson', index: cur + 1, tab: -1 })}>Next lesson →</a>}
-            </div>
+            <Steps
+              id={lesson.id}
+              cards={[
+                ...sections(lesson.body),
+                ...(lesson.predict ? [{ title: 'Predict', body: ready ? <PredictBox key={lesson.id} p={lesson.predict} ds={dsKey} /> : <p className="muted">Loading Postgres…</p> }] : []),
+                ...(lesson.gotcha ? [{ title: 'Gotcha', body: <aside className="gotcha"><h4>⚠️ Common mistake</h4><Markdown md={lesson.gotcha} /></aside> }] : []),
+                { title: 'Key idea', body: <aside className="keyidea"><h4>🔑 Remember</h4><ul>{lesson.keyidea.map((k, i) => <li key={i} dangerouslySetInnerHTML={mdInline(k)} />)}</ul><p className="muted">Now practise: pick <b>Exercise 1</b> on the right.</p></aside> },
+              ]}
+              end={cur < LESSONS.length - 1 ? <a className="primary" {...link({ kind: 'lesson', index: cur + 1, tab: -1 })}>Next lesson →</a> : <span />}
+            />
           </>
         ) : (
           <>
@@ -242,7 +251,8 @@ export default function App() {
           {ex ? <div dangerouslySetInnerHTML={md(ex.prompt)} /> : lesson ? <p>Play with the example. Change it, break it, run it again: the data resets every run.</p> : <p>Sandbox mode.</p>}
         </div>
 
-        <Editor docKey={docKey} value={initial} onChange={(v) => { editorText.current = v }} onRun={run} dark={dark} schema={cmSchema} />
+        <Editor docKey={docKey} value={initial} onChange={(v) => { editorText.current = v; setLive(v) }} onRun={run} dark={dark} schema={cmSchema} types={types} />
+        <ClauseGuide sql={live} />
 
         <div className="actions">
           {busy
@@ -253,7 +263,7 @@ export default function App() {
           ) : null}
           {ex && <button className="ghost" onClick={() => setShowSol(true)}>Solution</button>}
           <button className="ghost" onClick={resetDb} disabled={!ready || busy}>Reset DB</button>
-          <small className="spacer">Ctrl/⌘ + Enter</small>
+          <small className="spacer muted">Run: Ctrl/⌘ + Enter · Suggest: Ctrl + Space · Hover a word for help</small>
         </div>
 
         {ex && hints > 0 && <ol className="hints">{ex.hints!.slice(0, hints).map((h, i) => <li key={i} dangerouslySetInnerHTML={mdInline(h)} />)}</ol>}
@@ -310,6 +320,20 @@ function Compare({ g, ordered, dml }: { g: Grade; ordered: boolean; dml: boolean
         <div><h4>Expected</h4><ResultTable r={g.want} marks={missing} mark="missing" max={50} /></div>
       </div>
     </details>
+  )
+}
+
+// Shows the order Postgres runs the clauses you've written, so the "logical order" is always in view.
+function ClauseGuide({ sql }: { sql: string }) {
+  const used = new Set(statements(sql).flatMap((s) => s.map((c) => c.clause)))
+  if (!used.size) return null
+  return (
+    <div className="clause-guide" aria-label="Order Postgres runs your clauses">
+      <span className="muted">Runs as</span>
+      {RUN_ORDER.filter((c) => c !== 'OFFSET' || used.has(c)).map((c, i) => (
+        <span key={c} className={used.has(c) ? 'on' : ''}>{i > 0 && <i>→</i>}{c}</span>
+      ))}
+    </div>
   )
 }
 

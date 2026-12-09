@@ -77,6 +77,17 @@ An **index** is a separate, sorted structure (a B-tree) mapping column values to
 | read all N rows, keep matches | walk the tree (about log N steps), read only matches |
 | 20,000 rows → 20,000 checks | 20,000 rows → ~15 steps + the matches |
 
+```viz
+type: steps
+steps:
+  - caption: "Seq Scan: to find user 42, Postgres reads every row and checks it."
+    tables: [{name: requests, cols: [id, user_id], rows: [[1, 17], [2, 42], [3, 903], [4, 8], [5, 42], [6, 311], [7, 42], [8, 56]], highlight: [0, 1, 2, 3, 4, 5, 6, 7]}]
+  - caption: "Index: a separate list sorted by user_id. Postgres jumps straight to the 42s and reads only those rows."
+    tables:
+      - {name: "index on user_id", cols: [user_id, row], rows: [[8, 4], [17, 1], [42, 2], [42, 5], [42, 7], [56, 8], [311, 6], [903, 3]], highlight: [2, 3, 4], dim: [0, 1, 5, 6, 7]}
+      - {name: requests, cols: [id, user_id], rows: [[2, 42], [5, 42], [7, 42]], highlight: [0, 1, 2]}
+```
+
 **EXPLAIN** shows the plan Postgres chose; **EXPLAIN ANALYZE** also runs it and reports actual time:
 
 ```

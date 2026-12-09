@@ -94,6 +94,18 @@ keyidea:
 
 `PARTITION BY account_id` stops account 9 from seeing account 7's rows.
 
+```viz
+type: window
+partition: account
+order: started_on
+func: "lag:plan"
+as: "lag(plan)"
+table:
+  name: subscriptions
+  cols: [account, started_on, plan]
+  rows: [[7, "2023-03-01", starter], [7, "2023-09-14", pro], [9, "2023-04-02", starter], [7, "2024-02-01", enterprise]]
+```
+
 ## How
 
 ```sql

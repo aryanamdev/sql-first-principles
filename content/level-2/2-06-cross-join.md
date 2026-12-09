@@ -72,12 +72,12 @@ The ops dashboard shows trips per zone **per vehicle type**. But `GROUP BY` only
 
 `CROSS JOIN` pairs **every** row on the left with **every** row on the right. No matching condition.
 
-| zones | × | vehicles | = |
-|---|---|---|---|
-| Koramangala | | bike | Koramangala · bike |
-| Bandra | | auto | Koramangala · auto |
-| | | | Bandra · bike |
-| | | | Bandra · auto |
+```viz
+type: join
+kind: cross
+left: {name: zones, cols: [zone], rows: [[Koramangala], [Bandra]]}
+right: {name: vehicles, cols: [vehicle], rows: [[bike], [auto]]}
+```
 
 2 × 2 = 4 rows. 13 zones × 4 vehicles = 52.
 
