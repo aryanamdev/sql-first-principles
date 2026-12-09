@@ -199,7 +199,7 @@ export default function App() {
         </section>
         <section>
           <h3>Reference</h3>
-          {PAGES.map((p) => <a key={p.slug} className={route.kind === 'page' && route.slug === p.slug ? 'on' : ''} {...link({ kind: 'page', slug: p.slug })}>{p.icon} {p.title}</a>)}
+          {PAGES.filter((p) => !('hidden' in p)).map((p) => <a key={p.slug} className={route.kind === 'page' && route.slug === p.slug ? 'on' : ''} {...link({ kind: 'page', slug: p.slug })}>{p.icon} {p.title}</a>)}
         </section>
       </nav>
 

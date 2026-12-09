@@ -7,7 +7,7 @@ export type Route =
   | { kind: 'sandbox'; ds: string }
   | { kind: 'page'; slug: string }
 
-export const PAGE_SLUGS = ['notes', 'cheat-sheet', 'gotchas', 'patterns'] as const
+export const PAGE_SLUGS = ['notes', 'cheat-sheet', 'gotchas', 'patterns', 'privacy'] as const
 
 export function parse(path: string, lessons: Lesson[], datasets: string[]): Route | null {
   const [a, b, c, d] = path.split('/').filter(Boolean)

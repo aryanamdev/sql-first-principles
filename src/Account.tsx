@@ -32,7 +32,7 @@ export function Account({ user, syncing }: { user: User | null; syncing: boolean
               ))}
             </>
           )}
-          <p className="muted small">{PRIVACY}</p>
+          <p className="muted small">{PRIVACY} <a href="/privacy">Privacy policy</a></p>
         </div>
       )}
     </div>

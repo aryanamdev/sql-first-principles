@@ -3,12 +3,14 @@ import { marked } from 'marked'
 import { LEVELS, type Lesson } from './content'
 import cheatsheet from './reference/cheatsheet.md?raw'
 import patterns from './reference/patterns.md?raw'
+import privacy from './reference/privacy.md?raw'
 
 export const PAGES = [
   { slug: 'notes', icon: '📒', title: 'Notes', blurb: 'Every lesson\'s key ideas, by level. Made for revision.' },
   { slug: 'cheat-sheet', icon: '🧾', title: 'Cheat sheet', blurb: 'Syntax on one printable page.' },
   { slug: 'gotchas', icon: '⚠️', title: 'Gotchas', blurb: 'Every trap from the course, in one place.' },
   { slug: 'patterns', icon: '🧩', title: 'Patterns', blurb: 'Reusable query templates, each with when to use it and when not to.' },
+  { slug: 'privacy', icon: '🔒', title: 'Privacy', blurb: 'What we store if you sign in, and how to delete it.', hidden: true },
 ] as const
 
 // Let ctrl/cmd/middle-click open a new tab as usual.
@@ -72,6 +74,7 @@ export function Reference({ page, lessons, open }: { page: string; lessons: Less
       ))}
 
       {page === 'cheat-sheet' && <div className="prose cheatsheet" dangerouslySetInnerHTML={md(stripDatasetTags(cheatsheet))} />}
+      {page === 'privacy' && <div className="prose" dangerouslySetInnerHTML={md(privacy)} />}
       {page === 'patterns' && <div className="prose" dangerouslySetInnerHTML={md(stripDatasetTags(patterns))} />}
     </div>
   )
