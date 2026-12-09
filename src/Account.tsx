@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import type { User } from '@supabase/supabase-js'
-import { deleteAccount, PROVIDERS, signIn, signOut } from './auth'
+import { deleteAccount, PROVIDERS, signIn, signOut, takeSignInError } from './auth'
 
 const PRIVACY = 'Signing in is optional. We store your name and email from GitHub or Google, and which exercises you completed. That\'s all: no queries, no tracking. Delete your account from this menu at any time.'
 
 export function Account({ user, syncing }: { user: User | null; syncing: boolean }) {
   const [open, setOpen] = useState(false)
+  const [error, setError] = useState(takeSignInError)
   const name = (user?.user_metadata?.full_name || user?.user_metadata?.user_name || user?.email || 'Account') as string
 
   return (
@@ -13,6 +14,13 @@ export function Account({ user, syncing }: { user: User | null; syncing: boolean
       <button className="ghost" aria-expanded={open} onClick={() => setOpen(!open)}>
         {user ? `${syncing ? '⟳' : '☁️'} ${name.split(' ')[0]}` : 'Sign in to save progress'}
       </button>
+      {error && (
+        <div className="menu signin-error" role="alert">
+          <p><b>Sign-in didn't work.</b> {error}</p>
+          <p className="muted">Try again in a minute. If it keeps happening, sign in with the other provider and let us know.</p>
+          <button className="ghost" onClick={() => setError(null)}>Dismiss</button>
+        </div>
+      )}
       {open && (
         <div className="menu" role="menu">
           {user ? (

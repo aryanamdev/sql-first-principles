@@ -28,6 +28,15 @@ export const signIn = (provider: Provider) =>
 
 export const signOut = () => supabase!.auth.signOut()
 
+/** A failed sign-in comes back as ?error_description=… (and #…). Read it once, then clean the address bar. */
+export function takeSignInError(): string | null {
+  const params = new URLSearchParams(location.search + '&' + location.hash.slice(1))
+  const msg = params.get('error_description')
+  if (!msg) return null
+  history.replaceState(null, '', location.pathname)
+  return msg
+}
+
 export async function deleteAccount() {
   const { error } = await supabase!.rpc('delete_my_account')
   if (error) throw error

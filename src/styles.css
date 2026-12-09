@@ -186,3 +186,4 @@ a.primary { display: inline-block; text-decoration: none; }
 .clause-guide i { font-style: normal; margin: 0 4px; opacity: .6; }
 .clause-guide > .muted:first-child { font-family: system-ui; opacity: 1; margin-right: 4px; }
 .cm-tooltip-lint, .cm-tooltip-hover { max-width: 420px; }
+.account .signin-error { border-color: var(--bad); }
