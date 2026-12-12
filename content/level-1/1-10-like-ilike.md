@@ -46,6 +46,24 @@ keyidea:
   - "`LIKE` is case-sensitive; Postgres's `ILIKE` is not."
   - "Without `%` or `_`, LIKE is just `=`."
   - "Leading `%` (`'%term'`) can't use a normal index: fine here, slow on 100M rows."
+reasoning:
+  - kind: fast
+    prompt: |
+      The search box runs `WHERE name ILIKE '%pen%'` on a 10-million-row products table, and it's slow. Which change actually makes it fast?
+    choices:
+      - text: "A normal index on `name`."
+        why: |
+          A B-tree index is sorted by the start of the text. A pattern that **starts with %** could match anywhere, so the sort order doesn't help and Postgres still reads every row.
+      - text: "Switch to `LIKE` instead of `ILIKE`."
+        why: "Makes it case-sensitive (and wrong for 'Pen') without fixing the leading-% problem."
+      - text: "A trigram index (`CREATE INDEX … USING gin (name gin_trgm_ops)`, from the pg_trgm extension)."
+        correct: true
+        why: |
+          A trigram index stores every 3-letter chunk of each name, so Postgres can find rows containing 'pen' anywhere without a full scan. It's the standard fix for "contains" search.
+      - text: "`WHERE lower(name) LIKE '%pen%'`"
+        why: "Same leading-% problem, plus a function on the column. Still a full scan."
+    takeaway: |
+      Ordinary indexes help with **prefixes** (`'pen%'`). For "contains" search, use a trigram or full-text index.
 ---
 ## Why
 

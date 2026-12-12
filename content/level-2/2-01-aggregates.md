@@ -48,6 +48,23 @@ keyidea:
   - "`count(*)` counts rows. `count(col)` counts rows where col is **not NULL**. `count(DISTINCT col)` counts different values."
   - "`sum`/`avg`/`min`/`max` **ignore NULLs**: `avg` divides by the non-NULL count."
   - "Aggregates run after `WHERE`: filter first, then squash."
+reasoning:
+  - kind: concept
+    prompt: |
+      In a ride-hailing app, trips have a `fare`; cancelled trips have **NULL** fare. A dashboard shows `avg(fare)`. A colleague says "it's wrong, cancelled trips should count as 0." When is each version right?
+    choices:
+      - text: "`avg(fare)` answers *average fare of trips that were paid*; `avg(coalesce(fare, 0))` answers *average revenue per trip request*. Both can be right; they're different questions."
+        correct: true
+        why: |
+          `avg` ignores NULLs, so it divides by the number of **paid** trips. `coalesce(fare, 0)` turns unpaid trips into zeros, dividing by **all** requests. Pick the one that matches the business question, and label it.
+      - text: "`avg(fare)` is always right; NULLs should never be replaced."
+        why: "Replacing NULL is fine when NULL genuinely means zero for the question being asked (no revenue from a cancelled trip)."
+      - text: "`avg(coalesce(fare, 0))` is always right; NULLs are bugs."
+        why: "Here NULL is meaningful (no fare was charged). Turning it into 0 changes the meaning, which is only right for some questions."
+      - text: "They return the same number."
+        why: "They differ whenever there are NULLs, because the denominators differ."
+    takeaway: |
+      Before aggregating a nullable column, decide what **unknown** means for this question: excluded (`avg(x)`) or zero (`avg(coalesce(x, 0))`).
 ---
 ## Why
 

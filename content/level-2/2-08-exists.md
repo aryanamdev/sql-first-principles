@@ -60,6 +60,24 @@ keyidea:
   - "A **correlated** subquery refers to the outer row (`t.driver_id = d.id`) and is evaluated per outer row."
   - "`x NOT IN (list)` returns **no rows at all** if the list contains a NULL. Use `NOT EXISTS` instead."
   - "EXISTS never duplicates outer rows, unlike a JOIN."
+reasoning:
+  - kind: bug
+    prompt: |
+      Three ways to find **drivers who have never had a trip**. Some trips have no driver yet (`driver_id` is NULL). Which one returns the **wrong** answer?
+    choices:
+      - text: "`WHERE id NOT IN (SELECT driver_id FROM trips)`"
+        sql: "SELECT count(*) FROM drivers WHERE id NOT IN (SELECT driver_id FROM trips);"
+        correct: true
+        why: |
+          Returns **0**. One NULL in the list makes `id NOT IN (…)` unknown for every driver, so WHERE keeps nobody. No error, just a wrong answer.
+      - text: "`WHERE NOT EXISTS (SELECT 1 FROM trips t WHERE t.driver_id = d.id)`"
+        sql: "SELECT count(*) FROM drivers d WHERE NOT EXISTS (SELECT 1 FROM trips t WHERE t.driver_id = d.id);"
+        why: "Correct (5). It only asks whether a matching row exists; NULL driver_ids never match, so they're harmless."
+      - text: "`LEFT JOIN trips t ON t.driver_id = d.id WHERE t.id IS NULL`"
+        sql: "SELECT count(*) FROM drivers d LEFT JOIN trips t ON t.driver_id = d.id WHERE t.id IS NULL;"
+        why: "Correct (5). The anti-join: keep drivers whose join found nothing."
+    takeaway: |
+      Never use `NOT IN (subquery)` on a column that can be NULL. Use **NOT EXISTS** (or the LEFT JOIN anti-join).
 ---
 ## Why
 

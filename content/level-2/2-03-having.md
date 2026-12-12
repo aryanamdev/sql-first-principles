@@ -64,6 +64,28 @@ keyidea:
   - "HAVING can use aggregates (`count(*) > 18`); WHERE can't, because aggregates don't exist yet."
   - "Order: FROM → WHERE → GROUP BY → **HAVING** → SELECT → ORDER BY → LIMIT."
   - "If a condition is about a single row, put it in WHERE: it shrinks the work early."
+reasoning:
+  - kind: better
+    prompt: |
+      Ops wants drivers with **at least 60 completed trips**. Three colleagues wrote three queries. Which is best?
+    choices:
+      - text: "`WHERE status = 'completed' GROUP BY driver_id HAVING count(*) >= 60`"
+        sql: "SELECT driver_id FROM trips WHERE status = 'completed' GROUP BY driver_id HAVING count(*) >= 60;"
+        rows: 4
+        correct: true
+        why: |
+          Row condition in WHERE (it throws cancelled trips away **before** grouping, so less work), bucket condition in HAVING. Correct and efficient.
+      - text: "`GROUP BY driver_id HAVING count(*) >= 60`"
+        sql: "SELECT driver_id FROM trips GROUP BY driver_id HAVING count(*) >= 60;"
+        rows: 42
+        why: "Wrong answer: it counts **all** trips, including cancellations. Run both: very different numbers."
+      - text: "`GROUP BY driver_id, status HAVING status = 'completed' AND count(*) >= 60`"
+        sql: "SELECT driver_id FROM trips GROUP BY driver_id, status HAVING status = 'completed' AND count(*) >= 60;"
+        rows: 4
+        why: |
+          Right answer, wasteful route: it groups **every** trip by driver and status, then throws most buckets away. A filter that's about single rows belongs in WHERE.
+    takeaway: |
+      Filter rows in **WHERE** (early, cheap), filter buckets in **HAVING** (only for conditions on aggregates).
 ---
 ## Why
 

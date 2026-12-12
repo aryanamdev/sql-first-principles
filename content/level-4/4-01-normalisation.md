@@ -65,6 +65,22 @@ keyidea:
   - "Rule of thumb: every non-key column should describe **the key, the whole key, and nothing but the key**."
   - "Values that are facts **at a point in time** (the price paid on an order) belong on the event, even if they look duplicated."
   - "**Denormalise on purpose** for read speed (a cached balance, a reporting table), and keep it in sync in the same transaction, or rebuild it."
+reasoning:
+  - kind: concept
+    prompt: |
+      `order_items` stores `unit_price` even though `products` already has `price`. Is that duplication a mistake?
+    choices:
+      - text: "Yes. Normalise it away and read the price from products."
+        why: |
+          Then every past order would change its revenue whenever a product's price changes. History would silently rewrite itself.
+      - text: "No. `unit_price` is a fact about **the sale at that moment**; `products.price` is the **current** price. They're different facts."
+        correct: true
+        why: |
+          Normalisation removes copies of the **same** fact. A price snapshot on an order line is a different fact, so it belongs on the event.
+      - text: "It doesn't matter either way."
+        why: "It decides whether historical revenue stays correct, so it matters a lot."
+    takeaway: |
+      Ask of each column: *one fact about this key, or a snapshot taken at the time of an event?* Snapshots belong on the event.
 ---
 ## Why
 

@@ -77,6 +77,24 @@ keyidea:
   - "Fix 2: put the guard in the write: `UPDATE … WHERE balance >= 100`, then check the row count."
   - "Fix 3: lock before you read: `SELECT … FOR UPDATE` inside a transaction."
   - "Isolation levels (READ COMMITTED default, REPEATABLE READ, SERIALIZABLE) trade concurrency for stronger guarantees; SERIALIZABLE apps must retry on serialization errors."
+reasoning:
+  - kind: bug
+    prompt: |
+      A withdrawal endpoint does: `SELECT balance` → in code, `new = balance - amount` → `UPDATE … SET balance = new`. Under load, money goes missing. What's the fix?
+    choices:
+      - text: "Wrap the three steps in BEGIN … COMMIT."
+        why: |
+          Atomic, but not isolated enough: two transactions can still both read the same old balance (READ COMMITTED) and the second write overwrites the first.
+      - text: "Do it in one statement: `UPDATE … SET balance = balance - :amount WHERE id = :id AND balance >= :amount`, and check the row count."
+        correct: true
+        why: |
+          Postgres locks the row while updating and computes from the **current** value, so concurrent withdrawals queue up instead of overwriting. The WHERE makes the balance check atomic too.
+      - text: "Add a short sleep between the read and the write."
+        why: "Makes the race window bigger, not smaller."
+      - text: "Retry the request if the user complains."
+        why: "The lost update is silent; nobody gets an error to retry."
+    takeaway: |
+      "Read, compute in the app, write back" is a **lost update** waiting to happen. Compute in the UPDATE itself, or lock with SELECT … FOR UPDATE.
 ---
 ## Why
 

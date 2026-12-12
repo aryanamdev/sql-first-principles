@@ -45,6 +45,24 @@ keyidea:
   - "It compares **all selected columns together**: `DISTINCT a, b` gives unique *pairs*."
   - "For DISTINCT, NULLs count as equal: all NULLs collapse into one row."
   - "DISTINCT can't fix messy data: `'Mumbai'` and `'mumbai'` are different values."
+reasoning:
+  - kind: better
+    prompt: |
+      **How many different customers placed an order?** Which query answers that?
+    choices:
+      - text: "`SELECT count(customer_id) FROM orders`"
+        sql: "SELECT count(customer_id) FROM orders;"
+        why: "Counts order rows that have a customer: one per order, so repeat customers are counted many times."
+      - text: "`SELECT DISTINCT count(customer_id) FROM orders`"
+        sql: "SELECT DISTINCT count(customer_id) FROM orders;"
+        why: |
+          DISTINCT applies to the **result rows**, and there's only one result row (the count). It removes nothing; you still get the number of orders.
+      - text: "`SELECT count(DISTINCT customer_id) FROM orders`"
+        sql: "SELECT count(DISTINCT customer_id) FROM orders;"
+        correct: true
+        why: "The DISTINCT is inside the aggregate, so each customer id is counted once."
+    takeaway: |
+      Where DISTINCT sits changes the question: `SELECT DISTINCT …` de-duplicates output rows; `count(DISTINCT x)` counts different values of x.
 ---
 ## Why
 

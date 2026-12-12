@@ -85,6 +85,24 @@ keyidea:
   - "`rank()`: 1, 2, 2, 4: ties share a rank, then it **skips**. Use for \"top N, ties included\"."
   - "`dense_rank()`: 1, 2, 2, 3: ties share, **no gaps**. Use for \"top N distinct values\"."
   - "All three take `PARTITION BY` for per-group ranking, and all are filtered in an outer query."
+reasoning:
+  - kind: tool
+    prompt: |
+      The request: *"the top 3 drivers in each city by completed trips, **ties included**"*. Which numbering function?
+    choices:
+      - text: "`row_number()` and keep `<= 3`"
+        why: "Gives tied drivers different numbers, so a driver tied for 3rd can be cut arbitrarily. \"Ties included\" rules it out."
+      - text: "`rank()` and keep `<= 3`"
+        correct: true
+        why: |
+          Ties share a rank (1, 2, 3, 3), so everyone tied for third place stays. It may return more than 3 rows per city, which is exactly what "ties included" means.
+      - text: "`dense_rank()` and keep `<= 3`"
+        why: |
+          Keeps the top 3 **distinct values**: if many drivers tie, you could get 8 drivers across three trip counts. That answers "the 3 highest scores", a different question.
+      - text: "`ORDER BY trips DESC LIMIT 3`"
+        why: "Top 3 overall, not per city, and ties are cut arbitrarily."
+    takeaway: |
+      Read the request: exactly N rows → `row_number`; top N **with ties** → `rank`; top N **values** → `dense_rank`.
 ---
 ## Why
 

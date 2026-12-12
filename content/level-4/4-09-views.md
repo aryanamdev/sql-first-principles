@@ -73,6 +73,21 @@ keyidea:
   - "A **materialized view** stores the result: fast to read, but **stale** until `REFRESH MATERIALIZED VIEW`."
   - "Use views to give a business definition one home (\"active subscription\", \"paid revenue\")."
   - "Use materialized views for expensive dashboard queries that can be minutes or hours old."
+reasoning:
+  - kind: tool
+    prompt: |
+      A board dashboard runs a 40-second aggregation over two years of invoices. The data only changes in a nightly load. What fits?
+    choices:
+      - text: "A plain view"
+        why: "A view stores only the query text, so every dashboard load still runs the 40-second query."
+      - text: "A materialized view, refreshed after the nightly load"
+        correct: true
+        why: |
+          Reading it is reading a stored table: instant. It's stale between refreshes, but the data only changes nightly anyway.
+      - text: "Copy-paste the query into each dashboard tile."
+        why: "Still 40 seconds each time, and now the business logic lives in many places that drift apart."
+    takeaway: |
+      **View** = a named query (always fresh, no speed-up). **Materialized view** = a stored result (fast, refresh when the data changes).
 ---
 ## Why
 

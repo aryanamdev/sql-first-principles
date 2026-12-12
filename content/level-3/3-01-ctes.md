@@ -82,6 +82,21 @@ keyidea:
   - "Chain steps with commas: `WITH a AS (…), b AS (… FROM a …) SELECT … FROM b`. Each step can read the earlier ones."
   - "A CTE can be referenced **several times**; a derived table must be pasted again."
   - "Same power as derived tables, far easier to read: top to bottom instead of inside out."
+reasoning:
+  - kind: concept
+    prompt: |
+      A teammate rewrites a nested subquery as a CTE (`WITH paid AS (…)`) and says "now it's faster". Is that right in modern Postgres?
+    choices:
+      - text: "Usually no. Since Postgres 12, a simple CTE is **inlined** like a subquery, so the plan is the same. The win is readability, and reusing a step instead of pasting it twice."
+        correct: true
+        why: |
+          The optimiser treats `WITH x AS (…)` much like `FROM (…) x`. Write CTEs to make the logic readable, step by step; measure with EXPLAIN when speed matters.
+      - text: "Yes, CTEs are always computed once and cached, so they're always faster."
+        why: "That was true before Postgres 12 (CTEs were an \"optimisation fence\") and often made things **slower**. Today they're usually inlined."
+      - text: "No, CTEs are always slower because they create temporary tables."
+        why: "No temporary table is created for a normal CTE; it's part of the same query plan."
+    takeaway: |
+      Use CTEs for **clarity**: name each step of the logic. Don't assume they change speed; check the plan.
 ---
 ## Why
 

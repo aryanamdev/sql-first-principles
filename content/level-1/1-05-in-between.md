@@ -46,6 +46,29 @@ keyidea:
   - "`x BETWEEN a AND b` = `x >= a AND x <= b`, **both ends included**."
   - "For timestamps, use **half-open ranges**: `>= start AND < next_start`."
   - "Half-open ranges never overlap and never leave gaps: month after month, they tile perfectly."
+reasoning:
+  - kind: tool
+    prompt: |
+      Finance asks for **every order placed in March 2024**. `ordered_at` is a timestamp (date **and** time). Which condition is right?
+    choices:
+      - text: "`ordered_at BETWEEN '2024-03-01' AND '2024-03-31'`"
+        sql: "SELECT count(*) FROM orders WHERE ordered_at BETWEEN '2024-03-01' AND '2024-03-31';"
+        why: |
+          Looks right, but `'2024-03-31'` means **31 March at 00:00:00**. Every order later that day is silently missed. Run it: fewer orders than the real March total.
+      - text: "`extract(month FROM ordered_at) = 3`"
+        sql: "SELECT count(*) FROM orders WHERE extract(month FROM ordered_at) = 3;"
+        why: |
+          Correct today only because this table holds one year. Next year it quietly adds March 2025. And wrapping the column in a function stops Postgres from using an index on `ordered_at`.
+      - text: "`ordered_at >= '2024-03-01' AND ordered_at < '2024-04-01'`"
+        sql: "SELECT count(*) FROM orders WHERE ordered_at >= '2024-03-01' AND ordered_at < '2024-04-01';"
+        correct: true
+        why: |
+          A **half-open range**: from the first instant of March up to, but not including, the first instant of April. It never misses the last day, never overlaps the next month, and can use an index.
+      - text: "`ordered_at::date BETWEEN '2024-03-01' AND '2024-03-31'`"
+        why: |
+          Gives the right rows, but converts every row's timestamp before comparing, so an index on `ordered_at` can't be used. On a big table that's a full scan for every report.
+    takeaway: |
+      For time ranges use **start inclusive, end exclusive** on the raw column: `>= start AND < next_start`. It's correct for timestamps and fast.
 ---
 ## Why
 

@@ -53,6 +53,7 @@ export function Course({ slug }: { slug: string }) {
             <li><b className="tnum">{LEVELS.length}</b> levels</li>
             <li><b className="tnum">{LESSONS.length}</b> lessons</li>
             <li><b className="tnum">{TOTAL_EXERCISES}</b> exercises</li>
+            <li><b className="tnum">{LESSONS.reduce((n, l) => n + (l.reasoning?.length ?? 0), 0)}</b> reasoning challenges</li>
             <li><b className="tnum">{Object.keys(DATASETS).length}</b> real datasets</li>
             <li><b className="tnum">~{hours}h</b> of practice</li>
           </ul>
@@ -109,6 +110,7 @@ export function Course({ slug }: { slug: string }) {
                             <span className="status-dot" aria-label={state === 'done' ? 'Complete' : state === 'started' ? 'In progress' : 'Not started'}>{state === 'done' && <Icon name="check" size={13} />}</span>
                             <span className="grow">{l.title}{l.capstone && <span className="badge small-badge">Capstone</span>}</span>
                             {vizSources(l).length > 0 && <Icon name="film" size={15} className="muted" title="Animated explainer" />}
+                            {(l.reasoning?.length ?? 0) > 0 && <Icon name="bolt" size={15} className="muted" title="Reasoning challenge" />}
                             <span className="muted small tnum">{n}/{total} · {minutes(total)} min</span>
                           </a>
                         </li>

@@ -50,6 +50,24 @@ keyidea:
   - "`LIMIT` without `ORDER BY` gives *some* n rows, not the *top* n."
   - "`OFFSET k` skips k rows: page n = `LIMIT size OFFSET (n−1)*size`."
   - "Ties at the cut-off are picked arbitrarily; use `FETCH FIRST n ROWS WITH TIES` to include them."
+reasoning:
+  - kind: fast
+    prompt: |
+      An activity feed shows 20 rows per page with `ORDER BY id LIMIT 20 OFFSET 100000`. Page 5,000 takes seconds; page 1 is instant. What's the best fix?
+    choices:
+      - text: "Add an index on `id`."
+        why: |
+          `id` is the primary key, so it's already indexed. The cost isn't finding rows; it's that OFFSET must **read and throw away** 100,000 rows before returning 20.
+      - text: "Keyset pagination: remember the last id shown and ask for `WHERE id > :last_id ORDER BY id LIMIT 20`."
+        correct: true
+        why: |
+          The index jumps straight to the last id and reads just 20 rows, so page 5,000 costs the same as page 1. It also doesn't skip or repeat rows when new rows are inserted between page loads.
+      - text: "Increase the page size to 100 so there are fewer pages."
+        why: "Fewer pages, but deep pages are still slow for the same reason: everything before the offset is read and discarded."
+      - text: "Cache page 1."
+        why: "Helps page 1, which was already fast. Deep pages stay slow."
+    takeaway: |
+      `OFFSET n` costs work proportional to **n**. For deep or infinite scrolling, paginate by a key: `WHERE key > last_seen ORDER BY key LIMIT k`.
 ---
 ## Why
 

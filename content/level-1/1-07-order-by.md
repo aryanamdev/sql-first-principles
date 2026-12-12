@@ -49,6 +49,25 @@ keyidea:
   - "`ORDER BY a, b` sorts by a; b only breaks ties. Each column has its own `ASC`/`DESC`."
   - "Postgres puts NULLs **last** in ASC and **first** in DESC (`NULLS FIRST/LAST` overrides)."
   - "ORDER BY runs **after** SELECT, so it can use aliases."
+reasoning:
+  - kind: better
+    prompt: |
+      A product page lists items by price, 10 per page. Customers report seeing the **same product on page 1 and page 2**. Which ORDER BY fixes it?
+    choices:
+      - text: "`ORDER BY price`"
+        why: |
+          Several products share a price. Rows that tie can come back in any order, and that order can differ between the query for page 1 and page 2, so items jump pages.
+      - text: "`ORDER BY price, id`"
+        correct: true
+        why: |
+          `id` is unique, so it breaks every tie. The order is now **total**: the same every time, so pages never overlap or skip.
+      - text: "`ORDER BY price DESC`"
+        why: "Changes the direction, not the ties. Same problem, upside down."
+      - text: "Remove ORDER BY; rows come back in insertion order."
+        why: |
+          There is no insertion order guarantee. Without ORDER BY, Postgres returns rows in whatever order is cheapest, which changes as data and plans change.
+    takeaway: |
+      Any ORDER BY that feeds pagination, top-N or "first per group" needs a **unique tie-breaker** (usually the id).
 ---
 ## Why
 

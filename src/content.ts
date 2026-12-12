@@ -7,6 +7,25 @@ export type Predict = {
   kind: 'rowcount' | 'value' | 'error' // count rows / first cell / does it fail?
 }
 
+// Reasoning ("Think") exercises: judge queries instead of writing them. Every choice explains itself.
+export type Choice = {
+  text: string // markdown
+  sql?: string // a runnable query for this choice (shown, and runnable as evidence)
+  correct?: boolean
+  why: string
+  rows?: number // asserted by tests: the query returns this many rows
+  fails?: boolean // asserted by tests: the query raises an error
+}
+export type Reasoning = {
+  kind: 'better' | 'bug' | 'tool' | 'fast' | 'concept'
+  prompt: string
+  sql?: string // the query under discussion (runnable)
+  rows?: number
+  fails?: boolean
+  choices: Choice[]
+  takeaway: string
+}
+
 export type Lesson = {
   id: string // from filename, e.g. "1-03-where"
   level: number
@@ -17,6 +36,7 @@ export type Lesson = {
   exercises: Exercise[]
   capstone?: boolean
   keyidea: string[]
+  reasoning?: Reasoning[]
   body: string // markdown: ## Why / ## What / ## How
   gotcha: string // markdown after "## Gotcha"
 }

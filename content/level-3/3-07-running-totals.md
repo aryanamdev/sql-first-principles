@@ -71,6 +71,23 @@ keyidea:
   - "Add `PARTITION BY` to restart the total per entity (per account, per user)."
   - "Always make the window's ORDER BY **unique** (add id). With ties, the default frame adds all tied rows at once."
   - "`sum(sum(x)) OVER (ORDER BY month)` = cumulative total of grouped values."
+reasoning:
+  - kind: bug
+    prompt: |
+      A running balance uses `sum(amount) OVER (PARTITION BY account_id ORDER BY posted_at)`. Two transactions posted in the **same second** both show the balance after **both**. Why?
+    choices:
+      - text: "With ORDER BY, the default window frame includes all rows that **tie** on the order value, so tied rows are added together."
+        correct: true
+        why: |
+          The default frame is `RANGE … CURRENT ROW`, which treats peers (equal `posted_at`) as one step. Make the order unique (`ORDER BY posted_at, id`) or use `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`.
+      - text: "`sum` can't handle negative amounts."
+        why: "sum adds negatives just fine; debits are negative on purpose."
+      - text: "PARTITION BY resets the total on every row."
+        why: "It resets per **account**, not per row."
+      - text: "Timestamps are rounded to the minute."
+        why: "Precision isn't the issue; the two rows genuinely share a timestamp, and the frame treats them as one step."
+    takeaway: |
+      Running totals need a **unique** order: add the id as a tie-breaker.
 ---
 ## Why
 

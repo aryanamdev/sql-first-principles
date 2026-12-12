@@ -61,6 +61,36 @@ keyidea:
   - "Count a column from the right table (`count(b.id)`) to get 0 for unmatched rows."
   - "Conditions on the right table go in **ON**; in WHERE they silently turn the LEFT JOIN into an INNER JOIN."
   - "`RIGHT JOIN` is the same thing mirrored. Most people just swap the tables and use LEFT."
+reasoning:
+  - kind: bug
+    prompt: |
+      HR wants **every driver** with their number of completed trips, including drivers with none (who should show 0). This returns 55 drivers, but there are 60. Why?
+    sql: |
+      SELECT d.id, count(t.id)
+      FROM drivers d
+      LEFT JOIN trips t ON t.driver_id = d.id
+      WHERE t.status = 'completed'
+      GROUP BY d.id;
+    rows: 55
+    choices:
+      - text: "The WHERE runs after the join. Drivers with no trips have `t.status = NULL`, so the WHERE removes them, turning the LEFT JOIN into an INNER JOIN."
+        correct: true
+        sql: |
+          SELECT d.id, count(t.id)
+          FROM drivers d
+          LEFT JOIN trips t ON t.driver_id = d.id AND t.status = 'completed'
+          GROUP BY d.id;
+        rows: 60
+        why: |
+          Move the condition into **ON**: there it decides *which trips attach*, not *which drivers survive*. Every driver stays; drivers with none get 0.
+      - text: "`count(t.id)` should be `count(*)`."
+        why: "That would count the NULL-padded row as 1 for drivers with no trips, which is wrong in the other direction."
+      - text: "LEFT JOIN doesn't keep unmatched rows when there's a GROUP BY."
+        why: "It does. The problem is the WHERE, not the grouping."
+      - text: "Five drivers are inactive and Postgres skips inactive rows."
+        why: "Postgres has no idea what \"inactive\" means; nothing is skipped unless a condition removes it."
+    takeaway: |
+      With a LEFT JOIN, conditions on the **right-hand table** go in **ON**. In WHERE they silently delete the unmatched rows you wanted to keep.
 ---
 ## Why
 

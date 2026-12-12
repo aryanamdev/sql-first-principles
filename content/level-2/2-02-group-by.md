@@ -54,6 +54,25 @@ keyidea:
   - "One output row per distinct value of the GROUP BY columns. NULLs share one bucket."
   - "Every selected column must be **grouped** or **aggregated**, otherwise which row's value would Postgres show?"
   - "Order: FROM → WHERE → **GROUP BY** → SELECT → ORDER BY → LIMIT."
+reasoning:
+  - kind: bug
+    prompt: |
+      This query fails. Why does Postgres refuse it, rather than just picking a value?
+    sql: "SELECT status, customer_id, count(*) FROM orders GROUP BY status;"
+    fails: true
+    choices:
+      - text: "Each `status` bucket contains many orders from different customers, so there's no single `customer_id` to show for the bucket."
+        correct: true
+        why: |
+          After grouping, one output row stands for many input rows. A column must either define the bucket (be in GROUP BY) or be squashed (inside an aggregate), otherwise its value is ambiguous.
+      - text: "`count(*)` can't be combined with other columns."
+        why: "It can; `SELECT status, count(*) … GROUP BY status` is the standard pattern."
+      - text: "GROUP BY only works on numeric columns."
+        why: "Any type can be grouped: text, dates, booleans."
+      - text: "customer_id is a foreign key, and foreign keys can't be selected after GROUP BY."
+        why: "Foreign keys are ordinary columns; the rule is the same for every column."
+    takeaway: |
+      Every selected column is either **grouped** (it defines the bucket) or **aggregated** (it summarises the bucket).
 ---
 ## Why
 

@@ -14,6 +14,7 @@ import { minutes } from '../catalog'
 import { Icon } from '../ui/Icon'
 import { useDismiss } from '../ui/useDismiss'
 import { Watch } from '../viz/Viz'
+import { Think } from './Think'
 import { checkpointPrompt, introFrames, outroFrames } from '../narration'
 
 const md = (s: string) => ({ __html: marked.parse(s, { async: false }) })
@@ -45,6 +46,8 @@ export function LessonPage() {
   const cur = route.kind === 'lesson' ? route.index : -1
   const tab = route.kind === 'lesson' ? route.tab : -1
   const ex = lesson && tab >= 0 ? lesson.exercises[tab] : null
+  const think = route.kind === 'lesson' ? route.think : undefined
+  const rq = lesson && think !== undefined ? lesson.reasoning?.[think] ?? null : null
   const dsKey = lesson ? lesson.dataset : route.kind === 'sandbox' ? route.ds : 'ecommerce'
   const ds = DATASETS[dsKey]
   const docKey = `${lesson?.id ?? 'sandbox-' + dsKey}:${tab}`
@@ -159,6 +162,7 @@ export function LessonPage() {
                   <span className="chip"><Icon name="database" size={14} /> {ds.name} data</span>
                   <span className="chip"><Icon name="clock" size={14} /> {minutes(lesson.exercises.length)} min</span>
                   <span className="chip"><Icon name="target" size={14} /> {solvedHere}/{lesson.exercises.length} exercises</span>
+                  {lesson.reasoning?.length ? <span className="chip"><Icon name="bolt" size={14} /> {lesson.reasoning.length} reasoning</span> : null}
                   {lesson.capstone && <span className="chip accent">Capstone</span>}
                 </div>
                 <button className="watch-cta" onClick={() => setWatching(true)}>
@@ -198,15 +202,22 @@ export function LessonPage() {
       <section className="bench" aria-label="Workbench">
         {lesson && (
           <div className="tabs" role="tablist">
-            <button role="tab" aria-selected={tab === -1} className={tab === -1 ? 'on' : ''} onClick={() => go({ kind: 'lesson', index: cur, tab: -1 })}>Try it</button>
+            <button role="tab" aria-selected={tab === -1 && !rq} className={tab === -1 && !rq ? 'on' : ''} onClick={() => go({ kind: 'lesson', index: cur, tab: -1 })}>Try it</button>
             {lesson.exercises.map((_, i) => (
               <button role="tab" key={i} aria-selected={tab === i} className={tab === i ? 'on' : ''} onClick={() => go({ kind: 'lesson', index: cur, tab: i })}>
                 Exercise {i + 1} {done.includes(`${lesson.id}#${i}`) && <Icon name="check" size={13} className="ok" />}
               </button>
             ))}
+            {lesson.reasoning?.map((_, i) => (
+              <button role="tab" key={`t${i}`} aria-selected={think === i} className={`think-tab ${think === i ? 'on' : ''}`} onClick={() => go({ kind: 'lesson', index: cur, tab: -1, think: i })}>
+                <Icon name="bolt" size={13} /> Think {i + 1} {done.includes(`${lesson.id}#t${i}`) && <Icon name="check" size={13} className="ok" />}
+              </button>
+            ))}
           </div>
         )}
 
+        {rq && lesson && <Think r={rq} ds={dsKey} solved={done.includes(`${lesson.id}#t${think}`)} onSolved={() => markDone(`${lesson.id}#t${think}`)} />}
+        {!rq && <>
         <div className="prompt">
           {ex ? <div className="prose" dangerouslySetInnerHTML={md(ex.prompt)} /> : <p className="muted">{lesson ? 'Play with the example: change it, break it, run it again. The data resets every run.' : `Exploring ${ds.name}.`}</p>}
           {used.length > 0 && (
@@ -247,6 +258,7 @@ export function LessonPage() {
         {out.error && <div className="callout bad"><code>{out.error}</code>{out.explain && <p>{out.explain}</p>}</div>}
         {out.result && <ResultTable r={out.result} />}
         {status && !status.ok && status.want.cols.length > 0 && ex && <Compare g={status} ordered={!!ex.ordered} dml={!!ex.check} />}
+        </>}
       </section>
 
       <SchemaPanel open={schemaOpen} schema={schema} focus={focusTables} dataset={ds.name} onClose={() => setSchemaOpen(false)} />

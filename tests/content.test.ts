@@ -113,6 +113,7 @@ test('every diagram in every lesson compiles', () => {
     n++
   }
   expect(n).toBeGreaterThan(20)
+  expect(lessons.reduce((k, l) => k + (l.reasoning?.length ?? 0), 0)).toBeGreaterThanOrEqual(20)
 })
 
 test('live hints catch common mistakes and leave correct SQL alone', () => {
@@ -162,6 +163,19 @@ describe.each(lessons.map((l) => [l.id, l] as const))('%s', (_, l) => {
   test('example and predict run', async () => {
     await runSandboxed(db(), l.example)
     if (l.predict && l.predict.kind !== 'error') await runSandboxed(db(), l.predict!.sql)
+  })
+
+  // Reasoning exercises: one right answer, every query behaves as the explanations claim.
+  test.each((l.reasoning ?? []).map((r, i) => [i + 1, r] as const))('think %i: one right answer, queries behave as claimed', async (_, r) => {
+    expect(r.choices.filter((c) => c.correct)).toHaveLength(1)
+    expect(r.takeaway).toBeTruthy()
+    for (const c of r.choices) expect(c.why, c.text).toBeTruthy()
+    for (const q of [r, ...r.choices]) {
+      if (!q.sql) continue
+      if (q.fails) { await expect(runSandboxed(db(), q.sql)).rejects.toThrow(); continue }
+      const res = await runSandboxed(db(), q.sql)
+      if (q.rows !== undefined) expect(res.rows.length, q.sql).toBe(q.rows)
+    }
   })
 
   test.each(l.exercises.map((ex, i) => [i + 1, ex] as const))('exercise %i: solution passes, non-trivial', async (_, ex) => {

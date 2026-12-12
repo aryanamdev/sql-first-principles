@@ -46,6 +46,27 @@ keyidea:
   - "Any comparison with NULL gives **unknown**, and WHERE keeps only **true**."
   - "Test for it with `IS NULL` / `IS NOT NULL`, never `= NULL`."
   - "`x <> 'value'` silently drops rows where x is NULL."
+reasoning:
+  - kind: bug
+    prompt: |
+      Marketing wants everyone **outside Mumbai**. This returns 172 customers, but the team knows a few non-Mumbai customers are missing. Why?
+    sql: "SELECT id, name, city FROM customers WHERE city <> 'Mumbai';"
+    rows: 172
+    choices:
+      - text: "Customers with an **unknown city (NULL)** are dropped, because `NULL <> 'Mumbai'` is unknown, not true."
+        correct: true
+        sql: "SELECT id, name, city FROM customers WHERE city <> 'Mumbai' OR city IS NULL;"
+        rows: 180
+        why: |
+          Three-valued logic: comparing anything with NULL gives **unknown**, and WHERE keeps only true. The fix invites NULLs back explicitly.
+      - text: "`<>` only works on numbers; text needs `!=`."
+        why: "`<>` and `!=` are the same operator in Postgres and both work on text."
+      - text: "Postgres returns a default maximum number of rows."
+        why: "There's no default limit. A query returns every matching row unless you add LIMIT."
+      - text: "WHERE runs after SELECT, so the city column isn't available yet."
+        why: "The opposite: WHERE runs before SELECT, on full rows, so every column is available."
+    takeaway: |
+      Whenever a column can be NULL, ask *"what should happen to the unknown rows?"* `x <> value` silently drops them.
 ---
 ## Why
 

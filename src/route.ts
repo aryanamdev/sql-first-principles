@@ -5,7 +5,7 @@ import type { Lesson } from './content'
 export type Route =
   | { kind: 'home' }
   | { kind: 'course'; course: string }
-  | { kind: 'lesson'; index: number; tab: number } // tab -1 = "Try it", n = exercise n (0-based)
+  | { kind: 'lesson'; index: number; tab: number; think?: number } // tab -1 = "Try it", n = exercise n (0-based); think n = reasoning n
   | { kind: 'sandbox'; ds: string }
   | { kind: 'page'; slug: string }
   | { kind: 'signin' }
@@ -20,6 +20,10 @@ export function parse(path: string, lessons: Lesson[], datasets: string[]): Rout
   if (a === 'lesson') {
     const index = lessons.findIndex((l) => l.id === b)
     if (index < 0) return null
+    if (c === 'think') {
+      const t = Number(d)
+      if (t >= 1 && t <= (lessons[index].reasoning?.length ?? 0)) return { kind: 'lesson', index, tab: -1, think: t - 1 }
+    }
     const n = c === 'exercise' ? Number(d) : 0
     const tab = n >= 1 && n <= lessons[index].exercises.length ? n - 1 : -1
     return { kind: 'lesson', index, tab }
@@ -35,7 +39,7 @@ export function toPath(r: Route, lessons: Lesson[]): string {
   switch (r.kind) {
     case 'home': return '/'
     case 'course': return `/courses/${r.course}`
-    case 'lesson': return `/lesson/${lessons[r.index].id}` + (r.tab >= 0 ? `/exercise/${r.tab + 1}` : '')
+    case 'lesson': return `/lesson/${lessons[r.index].id}` + (r.think !== undefined && r.think >= 0 ? `/think/${r.think + 1}` : r.tab >= 0 ? `/exercise/${r.tab + 1}` : '')
     case 'sandbox': return `/sandbox/${r.ds}`
     case 'signin': return '/signin'
     case 'account': return '/account'

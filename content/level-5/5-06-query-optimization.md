@@ -61,6 +61,22 @@ keyidea:
   - "Keep conditions **sargable**: `col >= a AND col < b`, not `f(col) = x`. Or index the expression."
   - "Aggregate before joining, filter as early as possible, select only needed columns."
   - "`NOT EXISTS` over `NOT IN`; `UNION ALL` over `UNION` unless you need de-duplication."
+reasoning:
+  - kind: fast
+    prompt: |
+      Both queries list every customer with their number of orders. Which scales better, and why?
+    choices:
+      - text: "`SELECT c.id, (SELECT count(*) FROM orders o WHERE o.customer_id = c.id) FROM customers c`"
+        sql: "EXPLAIN SELECT c.id, (SELECT count(*) FROM orders o WHERE o.customer_id = c.id) FROM customers c;"
+        why: |
+          The subquery runs **once per customer** (a SubPlan in the plan). With a million customers, that's a million lookups.
+      - text: "`SELECT c.id, count(o.id) FROM customers c LEFT JOIN orders o ON o.customer_id = c.id GROUP BY c.id`"
+        sql: "EXPLAIN SELECT c.id, count(o.id) FROM customers c LEFT JOIN orders o ON o.customer_id = c.id GROUP BY c.id;"
+        correct: true
+        why: |
+          One pass over each table: a hash join, then one aggregate. Same answer, and the work grows linearly with the data. Run both EXPLAINs and compare the plans.
+    takeaway: |
+      A subquery in SELECT that refers to the outer row runs per row. Rewrite as **JOIN + GROUP BY** (or aggregate in a CTE first).
 ---
 ## Why
 

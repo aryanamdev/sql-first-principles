@@ -63,6 +63,21 @@ keyidea:
   - "`UNION` also removes duplicate rows (it's UNION ALL + DISTINCT). It's slower; use it only when you want de-duplication."
   - "Column names come from the first query. One `ORDER BY` at the very end sorts everything."
   - "JOIN adds **columns** (side by side); UNION adds **rows** (on top)."
+reasoning:
+  - kind: fast
+    prompt: |
+      You're stacking **this year's orders** and **last year's archived orders** (no order can be in both). Which operator?
+    choices:
+      - text: "`UNION`"
+        why: |
+          Correct rows, unnecessary work: UNION must sort or hash every row to find duplicates, and here there can't be any.
+      - text: "`UNION ALL`"
+        correct: true
+        why: "Just appends one result to the other. Same rows, no de-duplication cost. Use it whenever duplicates are impossible or wanted."
+      - text: "`FULL JOIN … ON true`"
+        why: "A join pairs rows side by side (and here would multiply them); stacking rows is UNION's job."
+    takeaway: |
+      Default to **UNION ALL**. Use UNION only when you actually need duplicates removed.
 ---
 ## Why
 

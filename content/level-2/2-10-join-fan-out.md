@@ -60,6 +60,31 @@ keyidea:
   - "Fix: **aggregate each child to one row per key first**, then join (derived tables)."
   - "`count(DISTINCT id)` fixes counts after a fan-out, but not sums."
   - "Sanity check: before trusting a total, compare the row count with and without the join."
+reasoning:
+  - kind: bug
+    prompt: |
+      Order 291 has items worth ₹8,895 in total, but this report says ₹17,790. What happened?
+    sql: |
+      SELECT o.id, sum(i.quantity * i.unit_price) AS items_total
+      FROM orders o
+      JOIN order_items i ON i.order_id = o.id
+      JOIN payments p ON p.order_id = o.id
+      WHERE o.id = 291
+      GROUP BY o.id;
+    choices:
+      - text: "The order has two payment rows, so joining payments **repeats every item row twice** before the sum."
+        correct: true
+        sql: "SELECT sum(quantity * unit_price) FROM order_items WHERE order_id = 291;"
+        why: |
+          Joining a parent to two child tables multiplies rows: items × payments. Every item is summed once per payment. Aggregate each child separately, then join.
+      - text: "`sum` counts NULL prices twice."
+        why: "sum ignores NULLs; it never counts anything twice by itself."
+      - text: "The GROUP BY should include the item id."
+        why: "That would split the result into one row per item, not fix the total."
+      - text: "Prices are stored in paise, not rupees."
+        why: "The units are rupees everywhere in ShopKart; the factor of exactly 2 points to duplicated rows."
+    takeaway: |
+      If a total is a clean multiple too big, suspect **fan-out**: a join to a second child table repeated the rows. Aggregate before you join.
 ---
 ## Why
 

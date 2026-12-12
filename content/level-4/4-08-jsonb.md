@@ -60,6 +60,21 @@ keyidea:
   - "`@>` = contains: `props @> '{\"private\": true}'`. A GIN index makes it fast."
   - "A missing key gives NULL."
   - "When NOT to use it: fields you filter, join or constrain on every day belong in real columns, with types and constraints."
+reasoning:
+  - kind: concept
+    prompt: |
+      Every dashboard filters events by `properties->>'device'`. Should `device` stay inside the JSON?
+    choices:
+      - text: "Yes. JSONB is flexible, so keep everything there."
+        why: "Flexibility costs you types, constraints and simple indexes on a field you use constantly."
+      - text: "No. Promote it to a real `device` column (typed, constrainable, simply indexable), and keep rare, varying details in JSON."
+        correct: true
+        why: |
+          JSONB is great for data whose shape varies or is rarely queried. A field you filter on in every report deserves a column.
+      - text: "Move all JSON fields into columns."
+        why: "Event properties differ per event type; a column for each would be mostly NULL and need a migration per release."
+    takeaway: |
+      Hot, stable fields → **columns**. Varying, occasional details → **JSONB**.
 ---
 ## Why
 

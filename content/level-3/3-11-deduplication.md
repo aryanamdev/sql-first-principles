@@ -62,6 +62,25 @@ keyidea:
   - "Postgres shortcut: `SELECT DISTINCT ON (key) … ORDER BY key, <which wins>`."
   - "`SELECT DISTINCT` only removes rows that are identical in **every** column: useless when duplicates differ by a timestamp or id."
   - "Fix the source too: a UNIQUE constraint (Level 4) stops duplicates from being written."
+reasoning:
+  - kind: better
+    prompt: |
+      A payment glitch charged some orders twice: same order and amount, but different `id` and a `paid_at` one second apart. How do you list **one payment per order**?
+    choices:
+      - text: "`SELECT DISTINCT * FROM payments`"
+        why: |
+          DISTINCT removes rows identical in **every** column. The duplicates have different ids and timestamps, so nothing is removed.
+      - text: "`row_number() OVER (PARTITION BY order_id ORDER BY paid_at, id)` and keep `n = 1`"
+        correct: true
+        sql: |
+          WITH r AS (SELECT *, row_number() OVER (PARTITION BY order_id ORDER BY paid_at, id) AS n FROM payments)
+          SELECT count(*) FROM r WHERE n = 1;
+        why: |
+          Define the key (order_id), decide which copy wins (earliest), keep #1. Works whatever the other columns look like.
+      - text: "`GROUP BY order_id` with `max(id)`"
+        why: "Gets one id per order but loses the other columns unless you join back. It also keeps the latest copy, when finance usually wants the original."
+    takeaway: |
+      Dedupe = **define the key, choose the survivor, keep #1**. DISTINCT only helps when rows are identical in every column.
 ---
 ## Why
 

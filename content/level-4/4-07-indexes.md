@@ -63,6 +63,39 @@ keyidea:
   - "Composite index `(a, b)`: use for `a = ? AND b …`; equality columns first, range column last. It also serves `a = ?` alone, not `b` alone."
   - "Every index slows INSERT/UPDATE and takes space. Index what you **query often and selectively**, not every column."
   - "Indexes don't help when most rows match, or when you wrap the column in a function (`lower(endpoint)`) unless the index is on that expression."
+reasoning:
+  - kind: fast
+    prompt: |
+      A dashboard filters `WHERE endpoint = '/api/checkout' AND ts >= :start AND ts < :end`. Which single index serves it best?
+    choices:
+      - text: "`(ts, endpoint)`"
+        why: |
+          Sorted by time first, so Postgres reads **every endpoint** in the time window and filters checkout out afterwards.
+      - text: "`(endpoint, ts)`"
+        correct: true
+        why: |
+          Equality column first, range column second: jump to `/api/checkout`, then to `:start`, read forward until `:end`. Only matching rows are touched.
+      - text: "Two separate indexes, on `endpoint` and on `ts`."
+        why: "Postgres can combine them (bitmap AND), but it reads more than a composite index that's already in the right order."
+      - text: "An index on `status`."
+        why: "The query doesn't filter on status, so the index is never used."
+    takeaway: |
+      For `a = ? AND b BETWEEN …`, index **(a, b)**: equality columns first, range or sort column last.
+  - kind: fast
+    prompt: |
+      This query is slow even though `endpoint` has an index. Why, and what's the fix?
+    sql: "SELECT count(*) FROM requests WHERE lower(endpoint) = '/api/search';"
+    choices:
+      - text: "The index is sorted by `endpoint`, not `lower(endpoint)`, so it can't be used. Index the expression, or clean the data so plain `=` works."
+        correct: true
+        why: |
+          Postgres can use an index only when the query compares the **same expression** the index is built on. `CREATE INDEX … ON requests (lower(endpoint))` fixes it.
+      - text: "count(*) always scans the whole table."
+        why: "Counting matching rows can use an index when the WHERE can."
+      - text: "Text columns can't be indexed."
+        why: "They can, and very commonly are."
+    takeaway: |
+      Wrapping an indexed column in a function hides it from the index. Compare the **bare column**, or index the expression.
 ---
 ## Why
 

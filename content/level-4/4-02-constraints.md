@@ -61,6 +61,22 @@ keyidea:
   - "`PRIMARY KEY` (unique + not null), `UNIQUE`, `NOT NULL`, `CHECK (condition)`, `REFERENCES other(id)` (foreign key)."
   - "Adding a constraint to existing data fails if any row already breaks it. **Clean first, then constrain.**"
   - "A unique index on an expression, like `lower(email)`, enforces rules plain UNIQUE can't."
+reasoning:
+  - kind: better
+    prompt: |
+      Stock must never go negative. Where should that rule live?
+    choices:
+      - text: "In the web app, before it sends the UPDATE."
+        why: |
+          Every other writer (an admin script, a second service, a manual SQL fix) skips it. And two app requests at once can both pass the check.
+      - text: "In the database: `CHECK (stock >= 0)`"
+        correct: true
+        why: |
+          Enforced on **every** write from every client, inside the transaction, with no race. The app can still check first for a friendly message, but the database is the guarantee.
+      - text: "In a nightly job that fixes negative values."
+        why: "For up to a day, wrong data is visible and acted on, and \"fixing\" it guesses what the value should have been."
+    takeaway: |
+      Rules that must always hold belong in **constraints**. App checks are for user experience; constraints are for truth.
 ---
 ## Why
 

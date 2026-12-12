@@ -62,6 +62,24 @@ keyidea:
   - "`OVER ()` = window of all rows. `OVER (PARTITION BY col)` = rows sharing col's value."
   - "Execution order: FROM → WHERE → GROUP BY → HAVING → **window functions** → SELECT list → ORDER BY → LIMIT."
   - "Because windows run after GROUP BY, `sum(count(*)) OVER ()` is how you get \"share of total\"."
+reasoning:
+  - kind: tool
+    prompt: |
+      Pricing wants **every completed trip** listed next to **its zone's average fare**, to spot overcharges. Which approach fits best?
+    choices:
+      - text: "`GROUP BY zone_id` with `avg(fare)`"
+        why: "GROUP BY collapses the trips into one row per zone. The individual trips, which are the point, disappear."
+      - text: "A correlated subquery in SELECT, `(SELECT avg(fare) FROM trips t2 WHERE t2.zone_id = t.zone_id)`"
+        why: |
+          Gives the right numbers, but recomputes the zone average once **per trip**: thousands of repeated scans for the same handful of values.
+      - text: "`avg(fare) OVER (PARTITION BY zone_id)`"
+        correct: true
+        why: |
+          A window function computes each zone's average once and attaches it to every row, without collapsing anything. Exactly "detail row plus group statistic".
+      - text: "A self-join of trips to trips on zone_id"
+        why: "Joining every trip to every trip in its zone multiplies rows (thousands × thousands) before averaging. Slow and easy to get wrong."
+    takeaway: |
+      Need the detail rows **and** a group number next to them? That's a **window function**. Need one row per group? GROUP BY.
 ---
 ## Why
 
