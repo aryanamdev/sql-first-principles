@@ -81,6 +81,19 @@ keyidea:
 
 Tomorrow is Tasklane's quarterly board meeting. Four people need one number each for the board pack, and they all need to be **right**: these numbers decide budgets and hiring. No hints: everything from Levels 0–5 is fair game.
 
+
+```viz
+type: pipeline
+title: "how to approach each request"
+cols: [stage, what you do]
+intro: "The Tasklane board pack: no hints, so use the same four moves on every request."
+steps:
+  - ["Define", "Write what live, paid, activated and churned mean"]
+  - ["Shape", "What is one output row? What is each intermediate step?"]
+  - ["Build", "One CTE per step, checking row counts"]
+  - ["Challenge", "Would an upgrade, a NULL or an incomplete month change it?"]
+```
+
 ## How to approach each request
 
 1. **Define** the metric in one sentence before writing SQL (what counts as live? paid? activated?).

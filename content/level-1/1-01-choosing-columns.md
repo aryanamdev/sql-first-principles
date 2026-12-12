@@ -58,6 +58,16 @@ The `SELECT` list says **which columns** to return and **in what order**.
 
 > **Mental model:** `SELECT` is a pair of scissors that cuts columns out of each row. It cuts **vertically** (columns), never horizontally (rows). Removing rows is `WHERE`'s job.
 
+
+```viz
+type: steps
+steps:
+  - caption: "SELECT * returns every column of every row."
+    tables: [{name: products, cols: [id, name, category, price, cost, stock], rows: [[1, Wireless Earbuds, Electronics, 2499, 1400, 120], [7, Cotton T-Shirt, Fashion, 499, 180, 500], [16, Yoga Mat, Sports, 799, 290, 200]]}]
+  - caption: "SELECT name, price cuts the table vertically: same rows, only the columns you asked for, in the order you listed them."
+    tables: [{name: "SELECT name, price", cols: [name, price], rows: [[Wireless Earbuds, 2499], [Cotton T-Shirt, 499], [Yoga Mat, 799]], highlight: [0, 1, 2]}]
+```
+
 ## How
 
 ```sql

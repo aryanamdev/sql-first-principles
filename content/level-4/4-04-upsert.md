@@ -100,6 +100,20 @@ A supplier sends 10,000 products every night. Some are new, some exist with a ne
 
 In `DO UPDATE`, `EXCLUDED.col` means the value from the incoming row.
 
+
+```viz
+type: steps
+steps:
+  - caption: "A supplier feed arrives. Id 1 already exists; id 25 is new."
+    tables:
+      - {name: feed, cols: [id, name, stock], rows: [[1, Wireless Earbuds, 150], [25, Smart Plug, 300]]}
+      - {name: products, cols: [id, name, stock], rows: [[1, Wireless Earbuds, 120], [4, Bluetooth Speaker, 0]]}
+  - caption: "ON CONFLICT (id) DO UPDATE: the existing row is updated from EXCLUDED, the new one is inserted. One statement, no race."
+    tables:
+      - {name: feed, cols: [id, name, stock], rows: [[1, Wireless Earbuds, 150], [25, Smart Plug, 300]], dim: [0, 1]}
+      - {name: products, cols: [id, name, stock], rows: [[1, Wireless Earbuds, 150], [4, Bluetooth Speaker, 0], [25, Smart Plug, 300]], highlight: [0, 2]}
+```
+
 ## How
 
 ```sql

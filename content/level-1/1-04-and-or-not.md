@@ -64,6 +64,17 @@ Real questions have more than one rule: *"Electronics **and** under ₹2,000"*, 
 
 > **Mental model:** `AND` **narrows** (every extra condition removes rows). `OR` **widens** (every extra condition adds rows).
 
+
+```viz
+type: filter
+condition: "(category = 'Sports' OR category = 'Home') AND price > 1000"
+table:
+  name: products
+  cols: [name, category, price]
+  rows: [[Yoga Mat, Sports, 799], [Cricket Bat, Sports, 3299], [Pressure Cooker, Home, 2299], [Table Lamp, Home, 999], [Smartwatch, Electronics, 5999]]
+results: [false, true, true, false, false]
+```
+
 ## How
 
 ```sql

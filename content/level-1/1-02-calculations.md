@@ -60,6 +60,16 @@ Anything you can write in a `SELECT` list is an **expression**: a column, a cons
 
 Operators: `+`, `-`, `*`, `/`, and `||` to glue text together (`name || ' (' || category || ')'`).
 
+
+```viz
+type: steps
+steps:
+  - caption: "Each product has a price and a cost."
+    tables: [{name: products, cols: [name, price, cost], rows: [[Wireless Earbuds, 2499, 1400], [Cotton T-Shirt, 499, 180], [Sunglasses, 1499, 420]]}]
+  - caption: "price - cost AS margin is worked out for each row, using that row's own values, like dragging a spreadsheet formula down."
+    tables: [{name: result, cols: [name, price, cost, margin], rows: [[Wireless Earbuds, 2499, 1400, 1099], [Cotton T-Shirt, 499, 180, 319], [Sunglasses, 1499, 420, 1079]], highlight: [0, 1, 2]}]
+```
+
 ## How
 
 ```sql

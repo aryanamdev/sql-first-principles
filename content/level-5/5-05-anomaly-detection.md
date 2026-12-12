@@ -94,6 +94,19 @@ For each hour, compare its value with the distribution of all hours:
 
 For latency, the average lies: one 8-second request among 99 fast ones barely moves it. **Percentiles** describe the slow tail directly: p95 = the latency 95% of requests beat.
 
+
+```viz
+type: window
+order: hour
+func: "avg:errors"
+frame: all
+as: "mean errors per hour"
+table:
+  name: hourly
+  cols: [hour, errors]
+  rows: [["12:00", 0], ["13:00", 1], ["14:00", 68], ["15:00", 36], ["16:00", 1]]
+```
+
 ## How
 
 ```sql

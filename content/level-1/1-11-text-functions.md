@@ -68,6 +68,18 @@ Functions **nest**: the inner one runs first: `initcap(trim(city))`.
 
 > **Mental model:** a function is a small machine on the assembly line: value in, new value out. The original row in the table never changes.
 
+
+```viz
+type: steps
+steps:
+  - caption: "Three spellings of one city. To =, they are three different values."
+    tables: [{name: customers, cols: [id, city], rows: [[1, Mumbai], [11, mumbai], [13, "MUMBAI "]]}]
+  - caption: "trim(city) removes the stray space at the end."
+    tables: [{name: customers, cols: [id, "trim(city)"], rows: [[1, Mumbai], [11, mumbai], [13, MUMBAI]], highlight: [2]}]
+  - caption: "lower(trim(city)): now all three are identical, so = 'mumbai' finds every one."
+    tables: [{name: customers, cols: [id, "lower(trim(city))"], rows: [[1, mumbai], [11, mumbai], [13, mumbai]], highlight: [0, 1, 2]}]
+```
+
 ## How
 
 ```sql

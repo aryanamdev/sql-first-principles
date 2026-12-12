@@ -103,6 +103,18 @@ SQL interviews reuse a small set of patterns dressed in different stories: "seco
 | "customers who never…" | anti-join | `NOT EXISTS` |
 | "first / latest per user" | first per group | `row_number() = 1` or `DISTINCT ON` |
 
+
+```viz
+type: window
+order: price desc
+func: dense_rank
+as: "dense_rank()"
+table:
+  name: products
+  cols: [name, price]
+  rows: [[Smartwatch, 5999], [Mechanical Keyboard, 4599], [Gaming Mouse, 4599], [Running Shoes, 3999]]
+```
+
 ## How
 
 Talk through it the way an interviewer wants:

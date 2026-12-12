@@ -60,6 +60,20 @@ A **database** is a collection of **tables**, managed by software (a *DBMS*; her
 
 SQL is **declarative**: you describe the result you want, not the steps to get it. You never say "loop over every row"; you say "give me the rows where…".
 
+
+```viz
+type: steps
+steps:
+  - caption: "A spreadsheet accepts anything. One typo, 'two' in a number column, and every total after it breaks."
+    tables: [{name: orders sheet, cols: [order, customer, city, quantity], rows: [[101, Asha, Pune, 2], [102, Dev, Delhi, two], [103, Asha, pune, 1]], highlight: [1, 2]}]
+  - caption: "A database splits facts into tables and enforces types: the bad row is rejected at the door."
+    tables:
+      - {name: customers, cols: [id, name, city], rows: [[7, Asha, Pune], [9, Dev, Delhi]]}
+      - {name: orders, cols: [id, customer_id, quantity], rows: [[101, 7, 2], [102, 9, two], [103, 7, 1]], drop: [1]}
+  - caption: "Then you ask a question in SQL and the database does the work: how many items did Asha order? 3."
+    tables: [{name: answer, cols: ["sum(quantity)"], rows: [[3]], highlight: [0]}]
+```
+
 ## How
 
 The simplest question you can ask is *"show me everything in this table"*:

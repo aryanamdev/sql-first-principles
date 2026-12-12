@@ -75,6 +75,16 @@ Tools:
 
 > **Mental model:** a `timestamptz` is a single point on a global timeline. "Which date is it?" isn't a property of the point: it depends on **which clock on the wall** you read it from.
 
+
+```viz
+type: steps
+steps:
+  - caption: "Postgres stores ordered_at as one exact moment, shown here in UTC."
+    tables: [{name: orders, cols: [id, ordered_at (UTC)], rows: [[1, "2024-08-14 08:15"], [2, "2024-08-14 20:00"], [3, "2024-08-15 03:40"]]}]
+  - caption: "Which date is it? Depends on the clock. At 20:00 UTC it is already 15 August in India (UTC+5:30)."
+    tables: [{name: orders, cols: [id, "date in UTC", "date in India"], rows: [[1, "2024-08-14", "2024-08-14"], [2, "2024-08-14", "2024-08-15"], [3, "2024-08-15", "2024-08-15"]], highlight: [1]}]
+```
+
 ## How
 
 Run the example: same order, different views of the same moment.

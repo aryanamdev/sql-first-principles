@@ -76,6 +76,19 @@ keyidea:
 
 On 8 March the payments provider timed out and checkout broke for about 90 minutes. Customers kept pressing "Pay" and made it worse. You're writing the data section of the postmortem. Four people need numbers. No hints: everything you need is in Level 3.
 
+
+```viz
+type: pipeline
+title: "how to approach each request"
+cols: [stage, what you do]
+intro: "The 8 March incident postmortem: no hints, so use the same four moves on every request."
+steps:
+  - ["Clean first", "Fix messy keys (lower, rtrim) once, in the first CTE"]
+  - ["Bucket", "date_trunc / date_bin, then aggregate per bucket"]
+  - ["Window or group?", "Detail plus context means a window; one row per bucket means GROUP BY"]
+  - ["Filter last", "Conditions on windows or rates go in the outer query"]
+```
+
 ## How to approach each request
 
 1. **Clean first**: endpoints are logged in several spellings. Fix that in a CTE and never touch the raw column again.

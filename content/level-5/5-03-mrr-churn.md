@@ -103,6 +103,16 @@ account 9: starter ├────────────────┤       
 - **Churn in month M**: intervals that end in M **with no new interval starting** the same day for that account.
 - **Expansion**: an interval replaced by a pricier one (starter → pro).
 
+
+```viz
+type: steps
+steps:
+  - caption: "Subscriptions are time intervals. Account 9 upgrades; account 12 churns."
+    tables: [{name: subscriptions, cols: [account, plan, mrr, started_on, ended_on], rows: [[9, starter, 49, "2024-01-10", "2024-04-02"], [9, pro, 149, "2024-04-02", null], [12, starter, 49, "2024-02-01", "2024-05-20"]]}]
+  - caption: "MRR on a date = the sum of every interval covering it. Account 9 ending on 2 April is an upgrade, not churn: a new interval starts the same day."
+    tables: [{name: mrr, cols: [month_start, mrr], rows: [["2024-02-01", 98], ["2024-03-01", 98], ["2024-05-01", 198], ["2024-06-01", 149]], highlight: [2, 3]}]
+```
+
 ## How
 
 ```sql

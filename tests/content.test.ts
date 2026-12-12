@@ -72,10 +72,12 @@ test('every lesson, exercise, sandbox and page has a round-tripping URL', () => 
   const routes: Route[] = [
     ...lessons.flatMap((l, index) => [-1, ...l.exercises.map((_, i) => i)].map((tab) => ({ kind: 'lesson' as const, index, tab }))),
     ...ds.map((d) => ({ kind: 'sandbox' as const, ds: d })),
-    ...['notes', 'cheat-sheet', 'gotchas', 'patterns'].map((slug) => ({ kind: 'page' as const, slug })),
+    ...['notes', 'cheat-sheet', 'gotchas', 'patterns', 'privacy'].map((slug) => ({ kind: 'page' as const, slug })),
+    { kind: 'home' }, { kind: 'course', course: 'sql' }, { kind: 'signin' }, { kind: 'account' },
   ]
   for (const r of routes) expect(parse(toPath(r, lessons), lessons, ds)).toEqual(r)
   expect(parse('/lesson/nope', lessons, ds)).toBeNull()
+  expect(parse('/', lessons, ds)).toEqual({ kind: 'home' })
   expect(parse('/lesson/1-03-where/exercise/99', lessons, ds)).toEqual({ kind: 'lesson', index: lessons.findIndex((l) => l.id === '1-03-where'), tab: -1 })
 })
 test('a dumped dataset restores with data and grader helpers intact', async () => {

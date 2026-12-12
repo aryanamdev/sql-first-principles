@@ -64,6 +64,17 @@ A shopper types *"pen"* into the search box. Ops wants every customer on *gmail*
 
 > **Mental model:** `%` is a stretchy blank; `_` is a single-letter blank in a crossword.
 
+
+```viz
+type: filter
+condition: "name ILIKE '%pen%'"
+table:
+  name: products
+  cols: [id, name]
+  rows: [[19, Fountain Pen], [30, Pencil Set], [18, Notebook Pack], [31, Open Shelf]]
+results: [true, true, false, true]
+```
+
 ## How
 
 ```sql

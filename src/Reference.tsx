@@ -6,15 +6,14 @@ import patterns from './reference/patterns.md?raw'
 import privacy from './reference/privacy.md?raw'
 
 export const PAGES = [
-  { slug: 'notes', icon: '📒', title: 'Notes', blurb: 'Every lesson\'s key ideas, by level. Made for revision.' },
-  { slug: 'cheat-sheet', icon: '🧾', title: 'Cheat sheet', blurb: 'Syntax on one printable page.' },
-  { slug: 'gotchas', icon: '⚠️', title: 'Gotchas', blurb: 'Every trap from the course, in one place.' },
-  { slug: 'patterns', icon: '🧩', title: 'Patterns', blurb: 'Reusable query templates, each with when to use it and when not to.' },
-  { slug: 'privacy', icon: '🔒', title: 'Privacy', blurb: 'What we store if you sign in, and how to delete it.', hidden: true },
+  { slug: 'notes', title: 'Notes', blurb: 'Every lesson\'s key ideas, by level. Made for revision.' },
+  { slug: 'cheat-sheet', title: 'Cheat sheet', blurb: 'Syntax on one printable page.' },
+  { slug: 'gotchas', title: 'Gotchas', blurb: 'Every trap from the course, in one place.' },
+  { slug: 'patterns', title: 'Patterns', blurb: 'Reusable query templates, each with when to use it and when not to.' },
+  { slug: 'privacy', title: 'Privacy', blurb: 'What we store if you sign in, and how to delete it.', hidden: true },
 ] as const
 
-// Let ctrl/cmd/middle-click open a new tab as usual.
-export const plainClick = (e: React.MouseEvent) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey
+import { plainClick } from './store'
 
 const md = (s: string) => ({ __html: marked.parse(s, { async: false }) })
 const mdInline = (s: string) => ({ __html: marked.parseInline(s, { async: false }) })
@@ -30,7 +29,7 @@ export function Reference({ page, lessons, open }: { page: string; lessons: Less
     ref.current?.querySelectorAll('pre').forEach((pre) => {
       if (pre.querySelector('.copy')) return
       const b = document.createElement('button')
-      b.className = 'copy ghost'
+      b.className = 'copy btn btn-ghost btn-sm'
       b.textContent = 'Copy'
       b.onclick = () => {
         navigator.clipboard.writeText(pre.querySelector('code')?.textContent ?? '')
@@ -46,8 +45,8 @@ export function Reference({ page, lessons, open }: { page: string; lessons: Less
   return (
     <div ref={ref} className="reference">
       <p className="eyebrow">Reference</p>
-      <h1>{meta.icon} {meta.title}</h1>
-      <p className="muted">{meta.blurb} <button className="ghost" onClick={() => print()}>Print</button></p>
+      <h1 className="display">{meta.title}</h1>
+      <p className="muted">{meta.blurb} <button className="btn btn-ghost btn-sm" onClick={() => print()}>Print</button></p>
 
       {page === 'notes' && byLevel.map((g) => (
         <section key={g.lv}>

@@ -66,6 +66,16 @@ Invoices need GST-inclusive prices rounded to the rupee. Dashboards show percent
 
 > **Mental model:** integer division answers *"how many whole boxes?"*: 7 items into boxes of 2 is 3 full boxes. If you want *"how many boxes, exactly?"*, give it a decimal.
 
+
+```viz
+type: steps
+steps:
+  - caption: "Number functions change how a value is shown or counted."
+    tables: [{name: expressions, cols: [expression, result], rows: [["round(2.345, 2)", 2.35], ["ceil(4.1)", 5], ["floor(4.9)", 4], ["abs(-7)", 7]]}]
+  - caption: "The classic trap: integer ÷ integer throws the remainder away. Make one side a decimal to keep it."
+    tables: [{name: expressions, cols: [expression, result], rows: [["7 / 2", 3], ["7 / 2.0", 3.5], ["7::numeric / 2", 3.5]], highlight: [0]}]
+```
+
 ## How
 
 ```sql

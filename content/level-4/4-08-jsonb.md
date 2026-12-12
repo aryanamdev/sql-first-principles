@@ -84,6 +84,16 @@ Operators:
 | `properties @> '{"private": true}'` | true / false |
 | `properties ? 'device'` | does the key exist? |
 
+
+```viz
+type: steps
+steps:
+  - caption: "Each event carries a JSON document whose shape depends on the event."
+    tables: [{name: events, cols: [id, event_name, properties], rows: [[1, login, '{"device":"ios","app_version":"3.2.1"}'], [2, login, '{"device":"web"}'], [3, create_project, '{"template":"kanban","private":true}']]}]
+  - caption: "properties->>'device' pulls one key out as text. A missing key gives NULL."
+    tables: [{name: result, cols: [id, "properties->>'device'"], rows: [[1, ios], [2, web], [3, null]], highlight: [0, 1]}]
+```
+
 ## How
 
 ```sql

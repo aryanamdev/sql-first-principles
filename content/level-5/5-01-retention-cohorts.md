@@ -115,6 +115,18 @@ Three building blocks, each a CTE:
 2. **Activity**: distinct (user, month) pairs with a login.
 3. **Offset**: months between cohort and activity, then pivot.
 
+
+```viz
+type: steps
+steps:
+  - caption: "Step 1: give every user a cohort, the month they signed up."
+    tables: [{name: users, cols: [user, cohort], rows: [[u1, Jan], [u2, Jan], [u3, Jan], [u4, Feb], [u5, Feb]]}]
+  - caption: "Step 2: the months each user was active (logged in at least once)."
+    tables: [{name: active months, cols: [user, month], rows: [[u1, Feb], [u1, Mar], [u2, Feb], [u4, Mar], [u4, Apr], [u5, Mar]]}]
+  - caption: "Step 3: count active users k months after their cohort. Read across a row to watch a cohort decay."
+    tables: [{name: retention, cols: [cohort, users, m1, m2], rows: [[Jan, 3, 2, 1], [Feb, 2, 2, 1]], highlight: [0, 1]}]
+```
+
 ## How
 
 ```sql

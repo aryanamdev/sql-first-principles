@@ -106,6 +106,16 @@ Decisions that change every number:
 
 Write these down before writing SQL.
 
+
+```viz
+type: steps
+steps:
+  - caption: "One row per user with the first time they reached each step."
+    tables: [{name: firsts, cols: [user, signed_up, project, invite], rows: [[u1, "Mon 09:00", "Mon 10:00", "Tue 12:00"], [u2, "Mon 11:00", "Fri 09:00", null], [u3, "Tue 08:00", null, null], [u4, "Wed 14:00", "Wed 15:00", null]]}]
+  - caption: "Count users whose step happened within 7 days: every step is a subset of the one before."
+    tables: [{name: funnel, cols: [step, users, conversion], rows: [[signup, 4, "100%"], [create_project, 3, "75%"], [invite_teammate, 1, "33%"]], highlight: [0, 1, 2]}]
+```
+
 ## How
 
 Collapse events into **one row per user with the first time of each step**, then flag and count:

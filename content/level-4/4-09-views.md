@@ -89,6 +89,19 @@ keyidea:
 
 > **Mental model:** a view is a **bookmark** to a query; a materialized view is a **photo** of its result.
 
+
+```viz
+type: timeline
+lanes: [Base table, View, Materialized view]
+value: what a SELECT sees
+steps:
+  - {lane: 2, text: "CREATE MATERIALIZED VIEW: result stored", value: "681 users"}
+  - {lane: 0, text: "INSERT a new user", value: "table now has 682"}
+  - {lane: 1, text: "SELECT from the view re-runs the query", value: "682 (always fresh)"}
+  - {lane: 2, text: "SELECT from the materialized view reads the stored copy", value: "681 (stale)", bad: true}
+  - {lane: 2, text: "REFRESH MATERIALIZED VIEW", value: "682"}
+```
+
 ## How
 
 ```sql

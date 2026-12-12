@@ -58,6 +58,17 @@ Ops asks for *"pending, shipped or returned orders"*. Three `OR`s is wordy and e
 
 > **Mental model:** `IN` is a guest list, `BETWEEN` is a height bar with two ends.
 
+
+```viz
+type: filter
+condition: "status IN ('pending', 'shipped')"
+table:
+  name: orders
+  cols: [id, status]
+  rows: [[1, delivered], [2, pending], [3, shipped], [4, cancelled], [5, pending]]
+results: [false, true, true, false, true]
+```
+
 ## How
 
 ```sql

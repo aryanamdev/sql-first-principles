@@ -80,6 +80,18 @@ A **constraint** is a rule attached to a table. Postgres checks it on every INSE
 
 > **Mental model:** a column type says what *kind* of value fits; a constraint says which values are *allowed*. Together they're the database's immune system.
 
+
+```viz
+type: steps
+steps:
+  - caption: "Three updates arrive. A CHECK (stock >= 0) rule sits on the table."
+    tables: [{name: incoming writes, cols: [product, "new stock"], rows: [[Yoga Mat, 12], [Cricket Bat, -1], [Sunglasses, 0]]}]
+  - caption: "Every write is checked against the rule. The one that breaks it is rejected; the others go through."
+    tables:
+      - {name: incoming writes, cols: [product, "new stock"], rows: [[Yoga Mat, 12], [Cricket Bat, -1], [Sunglasses, 0]], highlight: [0, 2], drop: [1]}
+      - {name: products, cols: [name, stock], rows: [[Yoga Mat, 12], [Cricket Bat, 30], [Sunglasses, 0]], highlight: [0, 2]}
+```
+
 ## How
 
 ```sql

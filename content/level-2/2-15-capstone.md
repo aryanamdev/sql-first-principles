@@ -72,6 +72,19 @@ keyidea:
 
 It's the end of Q2 at ZipRide. Four teams want numbers for the quarterly review deck. No hints this time: just you, the data and everything from Level 2.
 
+
+```viz
+type: pipeline
+title: "how to approach each request"
+cols: [stage, what you do]
+intro: "The ZipRide quarterly review: no hints, so use the same four moves on every request."
+steps:
+  - ["Locate facts", "City is on the zone, vehicle on the driver: join to reach them"]
+  - ["Keep zeros", "LEFT JOIN, filter in ON, coalesce(sum(x), 0)"]
+  - ["Watch fan-out", "Can this join repeat rows? count(DISTINCT id) or aggregate first"]
+  - ["Stack steps", "Aggregate of an aggregate means a derived table"]
+```
+
 ## How to approach each request
 
 1. **Translate**: which tables? what's one output row (a city? a zone? a rider)? which aggregate?

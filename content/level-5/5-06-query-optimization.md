@@ -80,6 +80,18 @@ The usual suspects, and their rewrites:
 
 Then **verify** with EXPLAIN ANALYZE: did actual time drop? Did Seq Scans on big tables become index scans?
 
+
+```viz
+type: steps
+steps:
+  - caption: "A subquery in SELECT runs once per outer row: 3 customers, 3 separate scans of orders."
+    tables:
+      - {name: customers, cols: [id, name], rows: [[1, Diya], [2, Vivaan], [3, Ananya]], highlight: [0, 1, 2]}
+      - {name: orders, cols: [id, customer_id], rows: [[10, 1], [11, 3], [12, 1], [13, 2]], highlight: [0, 1, 2, 3]}
+  - caption: "LEFT JOIN + GROUP BY reads orders once, matches everything in one pass, and counts per customer. Same answer, far less work."
+    tables: [{name: result, cols: [id, name, orders], rows: [[1, Diya, 2], [2, Vivaan, 1], [3, Ananya, 1]], highlight: [0, 1, 2]}]
+```
+
 ## How
 
 ```sql

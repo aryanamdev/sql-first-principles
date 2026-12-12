@@ -79,6 +79,18 @@ Reports full of `NULL` confuse people: is it zero, missing, or a bug? Finance wa
 | `nullif(0, 0)` | NULL |
 | `10 / nullif(0, 0)` | NULL (no error) |
 
+
+```viz
+type: steps
+steps:
+  - caption: "Some returns have no reason recorded: NULL."
+    tables: [{name: returns, cols: [id, reason], rows: [[1, damaged], [2, null], [3, wrong size], [4, null]], highlight: [1, 3]}]
+  - caption: "coalesce(reason, 'not given') swaps each NULL for a readable label; real values pass through untouched."
+    tables: [{name: result, cols: [id, "coalesce(reason, 'not given')"], rows: [[1, damaged], [2, not given], [3, wrong size], [4, not given]], highlight: [1, 3]}]
+  - caption: "nullif does the reverse: nullif(stock, 0) turns 0 into NULL, so dividing by it gives NULL instead of an error."
+    tables: [{name: products, cols: [name, sold, stock, "sold / nullif(stock, 0)"], rows: [[Yoga Mat, 400, 200, 2], [Sunglasses, 310, 0, null]], highlight: [1]}]
+```
+
 ## How
 
 ```sql

@@ -64,6 +64,18 @@ They run **last** on the assembly line: FROM → WHERE → SELECT → ORDER BY �
 
 > **Mental model:** a sorted deck of cards. `OFFSET` deals cards onto the discard pile; `LIMIT` deals the next few into your hand.
 
+
+```viz
+type: steps
+steps:
+  - caption: "ORDER BY price DESC sorts first: the most expensive product is on top."
+    tables: [{name: products, cols: [name, price], rows: [[Smartwatch, 5999], [Mechanical Keyboard, 4599], [Running Shoes, 3999], [Bluetooth Speaker, 3499], [Cricket Bat, 3299], [Denim Jacket, 2999]]}]
+  - caption: "LIMIT 3 keeps the first 3 rows of the sorted result."
+    tables: [{name: products, cols: [name, price], rows: [[Smartwatch, 5999], [Mechanical Keyboard, 4599], [Running Shoes, 3999], [Bluetooth Speaker, 3499], [Cricket Bat, 3299], [Denim Jacket, 2999]], highlight: [0, 1, 2], drop: [3, 4, 5]}]
+  - caption: "OFFSET 3 LIMIT 3 skips the first page and keeps the next 3: page 2."
+    tables: [{name: products, cols: [name, price], rows: [[Smartwatch, 5999], [Mechanical Keyboard, 4599], [Running Shoes, 3999], [Bluetooth Speaker, 3499], [Cricket Bat, 3299], [Denim Jacket, 2999]], highlight: [3, 4, 5], drop: [0, 1, 2]}]
+```
+
 ## How
 
 ```sql

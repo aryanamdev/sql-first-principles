@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { marked } from 'marked'
 import { Viz } from './viz/Viz'
+import { LESSONS } from './store'
 
 const html = (s: string) => ({ __html: marked.parse(s, { async: false }) })
 
@@ -29,7 +30,7 @@ export function Steps({ id, cards, end }: { id: string; cards: Card[]; end: Reac
   const [all, setAll] = useState(() => localStorage.getItem('allSections') === '1')
   useEffect(() => setStep(0), [id])
   useEffect(() => localStorage.setItem('allSections', all ? '1' : '0'), [all])
-  const go = (n: number) => { setStep(n); document.querySelector('article')?.scrollTo({ top: 0, behavior: 'smooth' }) }
+  const go = (n: number) => { setStep(n); document.querySelector('.lesson-scroll')?.scrollTo({ top: 0, behavior: 'smooth' }) }
 
   return (
     <>
@@ -39,13 +40,13 @@ export function Steps({ id, cards, end }: { id: string; cards: Card[]; end: Reac
             {cards.map((c, i) => (
               <li key={c.title}>
                 <button className={i === step ? 'on' : i < step ? 'past' : ''} aria-current={i === step ? 'step' : undefined} onClick={() => go(i)}>
-                  <b>{i + 1}</b> {c.title}
+                  <b>{i < step ? '✓' : i + 1}</b><span>{c.title}</span>
                 </button>
               </li>
             ))}
           </ol>
         )}
-        <label className="toggle"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> Show all</label>
+        <label className="switch"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /><span /> Show all</label>
       </div>
 
       {all
@@ -53,9 +54,18 @@ export function Steps({ id, cards, end }: { id: string; cards: Card[]; end: Reac
         : <section key={cards[step].title} className="card-section fade"><h2>{cards[step].title}</h2>{cards[step].body}</section>}
 
       <div className="pager">
-        {!all && step > 0 ? <button className="ghost" onClick={() => go(step - 1)}>← {cards[step - 1].title}</button> : <span />}
-        {!all && step < cards.length - 1 ? <button className="primary" onClick={() => go(step + 1)}>Next: {cards[step + 1].title} →</button> : end}
+        {!all && step > 0 ? <button className="btn btn-ghost" onClick={() => go(step - 1)}>← {cards[step - 1].title}</button> : <span />}
+        {!all && step < cards.length - 1 ? <button className="btn btn-primary" onClick={() => go(step + 1)}>Next: {cards[step + 1].title} →</button> : end}
       </div>
     </>
   )
+}
+
+/** All animated explainers in a lesson, in reading order. */
+export const vizSources = (l: { body: string; gotcha: string }) => [...(l.body + '\n' + l.gotcha).matchAll(/```viz\n([\s\S]*?)```/g)].map((m) => m[1])
+
+/** The course intro "video": one signature animation from each stage of the course. */
+export function trailerSources() {
+  const pick = ['0-04-a-query-is-a-question', '1-03-where', '2-02-group-by', '2-05-left-join', '3-03-window-functions', '4-06-concurrency']
+  return pick.map((id) => LESSONS.find((l) => l.id === id)).filter((l) => l !== undefined).map((l) => vizSources(l)[0]).filter(Boolean)
 }

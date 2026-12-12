@@ -58,6 +58,20 @@ Common Postgres types you'll see here:
 
 > **Mental model:** a column's type is a **promise**. The database refuses any value that would break it, so every query can trust it.
 
+
+```viz
+type: steps
+steps:
+  - caption: "A table holds one kind of thing. This one holds products."
+    tables: [{name: products, cols: ["id (integer)", "name (text)", "price (numeric)"], rows: [[1, Wireless Earbuds, 2499], [7, Cotton T-Shirt, 499], [16, Yoga Mat, 799]]}]
+  - caption: "A row is one thing: one product."
+    tables: [{name: products, cols: ["id (integer)", "name (text)", "price (numeric)"], rows: [[1, Wireless Earbuds, 2499], [7, Cotton T-Shirt, 499], [16, Yoga Mat, 799]], highlight: [1]}]
+  - caption: "Every value in a column has the column's type. Types decide behaviour: as numbers 9 < 10, but as text '10' sorts before '9'."
+    tables:
+      - {name: "sorted as numbers", cols: [value], rows: [[9], [10], [100]]}
+      - {name: "sorted as text", cols: [value], rows: [["'10'"], ["'100'"], ["'9'"]], highlight: [0, 1, 2]}
+```
+
 ## How
 
 Each row of `order_items` is *one product within one order*:

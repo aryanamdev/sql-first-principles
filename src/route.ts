@@ -1,16 +1,22 @@
-// Tiny router: every lesson, exercise, sandbox dataset and reference page has a shareable URL.
+// Tiny router: every page, lesson, exercise and sandbox dataset has a shareable URL.
 import { useEffect, useState } from 'react'
 import type { Lesson } from './content'
 
 export type Route =
+  | { kind: 'home' }
+  | { kind: 'course'; course: string }
   | { kind: 'lesson'; index: number; tab: number } // tab -1 = "Try it", n = exercise n (0-based)
   | { kind: 'sandbox'; ds: string }
   | { kind: 'page'; slug: string }
+  | { kind: 'signin' }
+  | { kind: 'account' }
 
 export const PAGE_SLUGS = ['notes', 'cheat-sheet', 'gotchas', 'patterns', 'privacy'] as const
 
 export function parse(path: string, lessons: Lesson[], datasets: string[]): Route | null {
   const [a, b, c, d] = path.split('/').filter(Boolean)
+  if (!a) return { kind: 'home' }
+  if (a === 'courses' && b && !c) return { kind: 'course', course: b }
   if (a === 'lesson') {
     const index = lessons.findIndex((l) => l.id === b)
     if (index < 0) return null
@@ -19,25 +25,38 @@ export function parse(path: string, lessons: Lesson[], datasets: string[]): Rout
     return { kind: 'lesson', index, tab }
   }
   if (a === 'sandbox') return { kind: 'sandbox', ds: datasets.includes(b) ? b : datasets[0] }
+  if (a === 'signin' && !b) return { kind: 'signin' }
+  if (a === 'account' && !b) return { kind: 'account' }
   if ((PAGE_SLUGS as readonly string[]).includes(a) && !b) return { kind: 'page', slug: a }
   return null
 }
 
 export function toPath(r: Route, lessons: Lesson[]): string {
-  if (r.kind === 'lesson') return `/lesson/${lessons[r.index].id}` + (r.tab >= 0 ? `/exercise/${r.tab + 1}` : '')
-  if (r.kind === 'sandbox') return `/sandbox/${r.ds}`
-  return `/${r.slug}`
+  switch (r.kind) {
+    case 'home': return '/'
+    case 'course': return `/courses/${r.course}`
+    case 'lesson': return `/lesson/${lessons[r.index].id}` + (r.tab >= 0 ? `/exercise/${r.tab + 1}` : '')
+    case 'sandbox': return `/sandbox/${r.ds}`
+    case 'signin': return '/signin'
+    case 'account': return '/account'
+    case 'page': return `/${r.slug}`
+  }
 }
 
-/** Current route from the address bar; `go` pushes a new history entry. Unknown paths resume the last visit. */
+/** The lesson to resume: the last one visited. */
+export const lastLesson = (lessons: Lesson[]) => {
+  const id = localStorage.getItem('lastLesson')
+  const i = lessons.findIndex((l) => l.id === id)
+  return i < 0 ? null : i
+}
+
+/** Current route from the address bar; `go` pushes a new history entry. Unknown paths go home. */
 export function useRoute(lessons: Lesson[], datasets: string[]) {
-  const resolve = () => {
-    const r = parse(location.pathname, lessons, datasets)
-      ?? parse(localStorage.getItem('last') ?? '', lessons, datasets)
-      ?? { kind: 'lesson', index: 0, tab: -1 }
+  const resolve = (): Route => {
+    const r = parse(location.pathname, lessons, datasets) ?? { kind: 'home' }
     const canonical = toPath(r, lessons)
-    if (canonical !== location.pathname) history.replaceState(null, '', canonical + location.search)
-    localStorage.setItem('last', canonical)
+    if (canonical !== location.pathname) history.replaceState(null, '', canonical + location.search + location.hash)
+    if (r.kind === 'lesson') localStorage.setItem('lastLesson', lessons[r.index].id)
     return r
   }
   const [route, setRoute] = useState<Route>(resolve)
@@ -50,9 +69,10 @@ export function useRoute(lessons: Lesson[], datasets: string[]) {
   const go = (r: Route) => {
     const p = toPath(r, lessons)
     if (p !== location.pathname) history.pushState(null, '', p)
-    localStorage.setItem('last', p)
+    if (r.kind === 'lesson') localStorage.setItem('lastLesson', lessons[r.index].id)
     setRoute(r)
-    document.querySelector('article')?.scrollTo(0, 0)
+    if (r.kind !== 'lesson') scrollTo(0, 0)
+    document.querySelector('.lesson-scroll')?.scrollTo(0, 0)
   }
   return [route, go] as const
 }

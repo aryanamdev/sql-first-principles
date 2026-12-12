@@ -77,6 +77,20 @@ Three statements change data:
 
 > **Mental model:** UPDATE and DELETE are a SELECT that acts on what it finds. Write the SELECT first, check the rows, then swap the first line.
 
+
+```viz
+type: steps
+steps:
+  - caption: "The starting table."
+    tables: [{name: products, cols: [id, name, price], rows: [[7, Cotton T-Shirt, 499], [8, Denim Jacket, 2999], [26, Old Poster, 99]]}]
+  - caption: "INSERT adds a row."
+    tables: [{name: products, cols: [id, name, price], rows: [[7, Cotton T-Shirt, 499], [8, Denim Jacket, 2999], [26, Old Poster, 99], [27, Smart Bulb, 899]], highlight: [3]}]
+  - caption: "UPDATE … SET price = round(price * 1.10, 2) WHERE category = 'Fashion' changes only the matching rows."
+    tables: [{name: products, cols: [id, name, price], rows: [[7, Cotton T-Shirt, 548.9], [8, Denim Jacket, 3298.9], [26, Old Poster, 99], [27, Smart Bulb, 899]], highlight: [0, 1]}]
+  - caption: "DELETE … WHERE id = 26 removes one row. Without the WHERE, it would remove them all."
+    tables: [{name: products, cols: [id, name, price], rows: [[7, Cotton T-Shirt, 548.9], [8, Denim Jacket, 3298.9], [26, Old Poster, 99], [27, Smart Bulb, 899]], drop: [2]}]
+```
+
 ## How
 
 ```sql

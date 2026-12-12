@@ -6,7 +6,8 @@ export type Val = string | number | boolean | null
 export type RowState = 'idle' | 'active' | 'match' | 'new' | 'kept' | 'dropped' | 'dim'
 export type VRow = { id: string; cells: Val[]; state?: RowState; tag?: string; group?: number }
 export type VTable = { title: string; cols: string[]; rows: VRow[] }
-export type Frame = { caption: string; tables: VTable[] }
+// A frame shows tables, or (for video title/summary cards) a text card.
+export type Frame = { caption: string; tables: VTable[]; text?: { kicker?: string; title: string; lines?: string[] } }
 
 type T = { name: string; cols: string[]; rows: Val[][] }
 
@@ -17,7 +18,7 @@ export type Spec =
   | { type: 'window'; table: T; partition?: string; order: string; func: string; frame?: 'all' | 'running' | number; as?: string }
   | { type: 'union'; all?: boolean; top: T; bottom: T }
   | { type: 'timeline'; lanes: string[]; value?: string; steps: { lane: number; text: string; value?: Val; bad?: boolean }[] }
-  | { type: 'pipeline'; steps: [string, string][] }
+  | { type: 'pipeline'; steps: [string, string][]; title?: string; intro?: string; cols?: [string, string] }
   | { type: 'steps'; steps: { caption: string; tables: (T & { highlight?: number[]; dim?: number[]; drop?: number[] })[] }[] }
 
 const fmt = (v: Val) => (v === null ? 'NULL' : String(v))
@@ -209,11 +210,11 @@ function timeline(s: Extract<Spec, { type: 'timeline' }>): Frame[] {
 
 function pipeline(s: Extract<Spec, { type: 'pipeline' }>): Frame[] {
   const t = (n: number): VTable => ({
-    title: 'execution order', cols: ['step', 'clause', 'what happens'],
+    title: s.title ?? 'execution order', cols: ['step', ...(s.cols ?? ['clause', 'what happens'])],
     rows: s.steps.map(([clause, what], i) => ({ id: `p${i}`, cells: [i + 1, clause, i <= n ? what : ''], state: i === n ? 'active' : i < n ? 'kept' : 'dim' })),
   })
   return [
-    { caption: 'You write SELECT first, but Postgres runs the clauses in a different order.', tables: [t(-1)] },
+    { caption: s.intro ?? 'You write SELECT first, but Postgres runs the clauses in a different order.', tables: [t(-1)] },
     ...s.steps.map(([clause, what], i) => ({ caption: `${i + 1}. ${clause}: ${what}`, tables: [t(i)] })),
   ]
 }

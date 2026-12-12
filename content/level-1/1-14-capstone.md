@@ -66,6 +66,19 @@ keyidea:
 
 It's Monday morning at ShopKart. Four teams each dropped a request in Slack before standup. No hints this time: just you, the data and everything from Levels 0 and 1.
 
+
+```viz
+type: pipeline
+title: "how to approach each request"
+cols: [stage, what you do]
+intro: "Monday morning at ShopKart: no hints, so use the same four moves on every request."
+steps:
+  - ["Translate", "Which table? Which rows? Which columns? What order? How many?"]
+  - ["Explore", "Look at the data you will filter on, in Try it"]
+  - ["Build up", "FROM and WHERE first, check the rows, then sort and limit"]
+  - ["Check traps", "Messy text, NULLs, dates vs timestamps, time zones"]
+```
+
 ## How to approach each request
 
 1. **Translate** the request: which table? which rows? which columns? what order? how many?

@@ -54,6 +54,20 @@ In ShopKart, `customers.id`, `products.id` and `orders.id` are primary keys. `or
 
 Other tables *reference* keys: `orders.customer_id` holds a `customers.id`. Open **Schema** (top right): 🔑 marks primary keys, → marks references.
 
+
+```viz
+type: steps
+steps:
+  - caption: "Two customers with the same name. Which Asha placed order 101?"
+    tables: [{name: customers, cols: [id, name, city], rows: [[5, Asha Patel, Pune], [7, Asha Patel, Delhi], [9, Dev Rao, Mumbai]], highlight: [0, 1]}]
+  - caption: "The primary key settles it: id is unique and never NULL, so each row has exactly one identity."
+    tables: [{name: customers, cols: [id, name, city], rows: [[5, Asha Patel, Pune], [7, Asha Patel, Delhi], [9, Dev Rao, Mumbai]], highlight: [1]}]
+  - caption: "Other tables point at that key. orders.customer_id = 7 means the Delhi Asha, without copying her details."
+    tables:
+      - {name: orders, cols: [id, customer_id], rows: [[101, 7], [102, 9]], highlight: [0]}
+      - {name: customers, cols: [id, name, city], rows: [[5, Asha Patel, Pune], [7, Asha Patel, Delhi], [9, Dev Rao, Mumbai]], highlight: [1]}
+```
+
 ## How
 
 To fetch exactly one row by its key:

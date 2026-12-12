@@ -74,6 +74,19 @@ keyidea:
 
 Ledgerly launches its mobile app next week. Four teams sent requirements to harden the database. No hints: everything you need is in Level 4. Every run is rolled back, so try, check, and try again.
 
+
+```viz
+type: pipeline
+title: "how to approach each request"
+cols: [stage, what you do]
+intro: "Hardening Ledgerly for launch: no hints, so use the same four moves on every request."
+steps:
+  - ["Constrain", "Write what must never be true as a CHECK"]
+  - ["Transact", "Tables that must agree change in one transaction"]
+  - ["Index", "Read the WHERE and ORDER BY: that is your index"]
+  - ["Share", "Wrap complex logic in a view"]
+```
+
 ## How to approach each request
 
 1. **Constraints**: what must never be true? Write it as a CHECK.

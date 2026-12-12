@@ -100,6 +100,18 @@ SELECT … FROM paid …      ← the final step reads "paid" like a table
 
 > **Mental model:** a recipe. Each CTE is a numbered step producing an intermediate dish; the final SELECT plates it.
 
+
+```viz
+type: steps
+steps:
+  - caption: "Step 1, named paid: total paid invoices per account."
+    tables: [{name: paid, cols: [account_id, total], rows: [[1, 1788], [2, 588], [3, 4470], [4, 98]]}]
+  - caption: "The final SELECT reads paid like a table, twice: once for the rows, once for avg(total) = 1736."
+    tables:
+      - {name: paid, cols: [account_id, total], rows: [[1, 1788], [2, 588], [3, 4470], [4, 98]], highlight: [0, 2]}
+      - {name: result, cols: [account_id, total], rows: [[1, 1788], [3, 4470]], highlight: [0, 1]}
+```
+
 ## How
 
 ```sql
