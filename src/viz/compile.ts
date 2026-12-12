@@ -7,7 +7,7 @@ export type RowState = 'idle' | 'active' | 'match' | 'new' | 'kept' | 'dropped' 
 export type VRow = { id: string; cells: Val[]; state?: RowState; tag?: string; group?: number }
 export type VTable = { title: string; cols: string[]; rows: VRow[] }
 // A frame shows tables, or (for video title/summary cards) a text card.
-export type Frame = { caption: string; tables: VTable[]; text?: { kicker?: string; title: string; lines?: string[] } }
+export type Frame = { caption: string; tables: VTable[]; text?: { kicker?: string; title: string; lines?: string[] }; checkpoint?: boolean }
 
 type T = { name: string; cols: string[]; rows: Val[][] }
 

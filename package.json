@@ -8,7 +8,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "prebuild": "node scripts/snapshots.ts",
-    "snapshots": "node scripts/snapshots.ts"
+    "snapshots": "node scripts/snapshots.ts",
+    "voice:lines": "node scripts/voice.ts lines",
+    "voice:record": "node scripts/voice.ts elevenlabs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

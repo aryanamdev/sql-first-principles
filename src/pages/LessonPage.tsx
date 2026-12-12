@@ -14,7 +14,7 @@ import { minutes } from '../catalog'
 import { Icon } from '../ui/Icon'
 import { useDismiss } from '../ui/useDismiss'
 import { Watch } from '../viz/Viz'
-import type { Frame } from '../viz/compile'
+import { checkpointPrompt, introFrames, outroFrames } from '../narration'
 
 const md = (s: string) => ({ __html: marked.parse(s, { async: false }) })
 const mdInline = (s: string) => ({ __html: marked.parseInline(s, { async: false }) })
@@ -32,18 +32,6 @@ WHERE n.nspname = 'public' AND c.relkind = 'r' AND a.attnum > 0 AND NOT a.attisd
 ORDER BY c.relname, a.attnum`
 const toSchema = (r: Result) => r.rows.map(([table, col, type, pk, fk]) => ({ table, col, type, pk, fk }) as SchemaCol)
 const TIMEOUT_S = 20
-
-// Video bookends: a title card with the lesson's "why", and the key ideas revealed one at a time.
-const plain = (s: string) => s.replace(/\*\*|`|\*|_/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-const firstSentence = (md: string) => plain(md.split(/\n\s*\n/).find((p) => p.trim() && !p.startsWith('#') && !p.startsWith('```')) ?? '').split(/(?<=[.?!])\s/)[0]
-function introFrames(l: Lesson): Frame[] {
-  const why = l.body.split(/^## /m).find((s) => s.startsWith('Why') || s.startsWith('The scenario'))?.replace(/^.*\n/, '') ?? ''
-  return [{ caption: firstSentence(why) || l.title, tables: [], text: { kicker: `Level ${l.level} · ${LEVELS[l.level]}`, title: l.title } }]
-}
-function outroFrames(l: Lesson): Frame[] {
-  const ideas = l.keyidea.map(plain)
-  return ideas.map((idea, i) => ({ caption: idea, tables: [], text: { kicker: 'Remember', title: 'Key ideas', lines: ideas.slice(0, i + 1) } }))
-}
 
 /** Which dataset tables a piece of SQL reads, in order of first mention. */
 export function tablesIn(sql: string, tables: string[]) {
@@ -262,7 +250,13 @@ export function LessonPage() {
       </section>
 
       <SchemaPanel open={schemaOpen} schema={schema} focus={focusTables} dataset={ds.name} onClose={() => setSchemaOpen(false)} />
-      {watching && lesson && <Watch title={lesson.title} sources={scenes} before={introFrames(lesson)} after={outroFrames(lesson)} onClose={() => setWatching(false)} />}
+      {watching && lesson && (
+        <Watch title={lesson.title} sources={scenes} before={introFrames(lesson, LEVELS[lesson.level])} after={outroFrames(lesson)} onClose={() => setWatching(false)}
+          checkpoint={lesson.predict && ready ? {
+            prompt: checkpointPrompt(lesson.predict.question),
+            render: () => <PredictBox key={`watch-${lesson.id}`} p={lesson.predict!} ds={dsKey} />,
+          } : undefined} />
+      )}
     </div>
   )
 }

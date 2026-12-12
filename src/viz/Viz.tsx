@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { parse } from 'yaml'
 import { compile, type Frame, type VTable, type Val } from './compile'
 import { Icon } from '../ui/Icon'
+import { canSpeak, narratorName, speak, stopSpeaking } from './voice'
+import { narrationLine } from '../narration'
 
 // How long a frame stays on screen: enough time to read its caption.
 const frameMs = (f: Frame, speed: number) => Math.min(5200, Math.max(1500, 900 + f.caption.length * 38)) / speed
@@ -43,64 +45,107 @@ export function Viz({ source }: { source: string }) {
   )
 }
 
-/** Video-style player: plays every scene of a lesson back to back with subtitle captions and a timeline. */
-export function Watch({ title, sources, before = [], after = [], onClose }: { title: string; sources: string[]; before?: Frame[]; after?: Frame[]; onClose: () => void }) {
-  const scenes = useMemo(() => [before, ...sources.map((s) => { try { return compile(parse(s)) } catch { return [] } }), after].filter((f) => f.length), [sources, before, after])
+/** Video-style player: narrated scenes with subtitles, a timeline and pause-and-answer checkpoints. */
+export function Watch({ title, sources, before = [], after = [], checkpoint, onClose }: {
+  title: string; sources: string[]; before?: Frame[]; after?: Frame[]
+  checkpoint?: { prompt: string; render: () => React.ReactNode } // shown (and narrated) before `after`, waits for the learner
+  onClose: () => void
+}) {
+  const scenes = useMemo(() => {
+    const cp: Frame[] = checkpoint ? [{ caption: checkpoint.prompt, tables: [], checkpoint: true }] : []
+    return [before, ...sources.map((s) => { try { return compile(parse(s)) } catch { return [] } }), cp, after].filter((f) => f.length)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sources])
   const flat = useMemo(() => scenes.flatMap((frames, s) => frames.map((f, k) => ({ f, s, k }))), [scenes])
   const [i, setI] = useState(0)
   const [playing, setPlaying] = useState(true)
   const [speed, setSpeed] = useState(1)
+  const [voiceOn, setVoiceOn] = useState(() => canSpeak() && localStorage.getItem('voice') !== '0')
   const dialog = useRef<HTMLDivElement>(null)
+  const last = flat.length - 1
+  const [narrator, setNarrator] = useState<string | null | undefined>(undefined)
+  useEffect(() => { narratorName().then(setNarrator) }, [])
 
+  useEffect(() => localStorage.setItem('voice', voiceOn ? '1' : '0'), [voiceOn])
+
+  // Advance: after the narration finishes (voice on) or after reading time (voice off). Checkpoints wait for the learner.
   useEffect(() => {
-    if (!playing || !flat.length) return
-    if (i >= flat.length - 1) { setPlaying(false); return }
-    const t = setTimeout(() => setI(i + 1), frameMs(flat[i].f, speed))
-    return () => clearTimeout(t)
-  }, [playing, i, flat, speed])
+    if (!flat.length) return
+    const f = flat[i].f
+    let alive = true
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const next = () => { if (alive && playing && !f.checkpoint) { if (i < last) setI(i + 1); else setPlaying(false) } }
+    if (voiceOn && playing) {
+      const line = narrationLine(f)
+      speak(line, speed).then(() => { if (alive) timer = setTimeout(next, 450 / speed) })
+    } else if (playing) timer = setTimeout(next, frameMs(f, speed))
+    else stopSpeaking()
+    return () => { alive = false; clearTimeout(timer) }
+  }, [i, playing, voiceOn, speed, flat, last])
+  useEffect(() => () => stopSpeaking(), [])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement).closest('input, textarea')) return
       if (e.key === 'Escape') onClose()
       if (e.key === ' ') { e.preventDefault(); setPlaying((p) => !p) }
-      if (e.key === 'ArrowRight') setI((x) => Math.min(flat.length - 1, x + 1))
+      if (e.key === 'ArrowRight') setI((x) => Math.min(last, x + 1))
       if (e.key === 'ArrowLeft') setI((x) => Math.max(0, x - 1))
     }
     addEventListener('keydown', onKey)
     dialog.current?.focus()
     return () => removeEventListener('keydown', onKey)
-  }, [onClose, flat.length])
+  }, [onClose, last])
 
   if (!flat.length) return null
   const cur = flat[i]
   const sceneStart = (s: number) => flat.findIndex((x) => x.s === s)
-  const pct = (i / Math.max(1, flat.length - 1)) * 100
+  const pct = (i / Math.max(1, last)) * 100
+  const close = () => { stopSpeaking(); onClose() }
 
   return (
-    <div className="watch-backdrop" onPointerDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
+    <div className="watch-backdrop" onPointerDown={(e) => { if (e.target === e.currentTarget) close() }}>
       <div className="watch" role="dialog" aria-modal="true" aria-label={`Watch: ${title}`} tabIndex={-1} ref={dialog}>
         <div className="watch-head">
-          <div><span className="eyebrow">Watch · scene {cur.s + 1} of {scenes.length}</span><h3>{title}</h3></div>
-          <button className="icon-btn" onClick={onClose} aria-label="Close player"><Icon name="x" /></button>
+          <div>
+            <span className="eyebrow">Watch · scene {cur.s + 1} of {scenes.length}</span><h3>{title}</h3>
+            {voiceOn && narrator !== undefined && <small className="narrator">{narrator ? `Narrated by ${narrator}` : 'No voice available in this browser, showing captions only'}</small>}
+          </div>
+          <button className="icon-btn" onClick={close} aria-label="Close player"><Icon name="x" /></button>
         </div>
         <div className="watch-screen">
-          <Stage frame={cur.f} />
-          <p className="subtitle" aria-live="polite">{cur.f.caption}</p>
+          {cur.f.checkpoint && checkpoint ? (
+            <div className="checkpoint">
+              <span className="eyebrow">Your turn</span>
+              {checkpoint.render()}
+              <button className="btn btn-primary" onClick={() => { setPlaying(true); setI(Math.min(last, i + 1)) }}>Continue the video <Icon name="arrowRight" size={16} /></button>
+            </div>
+          ) : (
+            <>
+              <Stage frame={cur.f} />
+              <p className="subtitle" aria-live="polite">{cur.f.caption}</p>
+            </>
+          )}
         </div>
         <div className="watch-bar">
           <button className="icon-btn" onClick={() => setI(sceneStart(Math.max(0, cur.s - (cur.k === 0 ? 1 : 0))))} aria-label="Previous scene"><Icon name="skipBack" /></button>
-          <button className="icon-btn play" onClick={() => { if (i >= flat.length - 1) setI(0); setPlaying(!playing) }} aria-label={playing ? 'Pause' : 'Play'}>
-            <Icon name={playing ? 'pause' : i >= flat.length - 1 ? 'restart' : 'play'} size={20} />
+          <button className="icon-btn play" onClick={() => { if (i >= last) setI(0); setPlaying(!playing) }} aria-label={playing ? 'Pause' : 'Play'}>
+            <Icon name={playing ? 'pause' : i >= last ? 'restart' : 'play'} size={20} />
           </button>
-          <button className="icon-btn" onClick={() => setI(cur.s < scenes.length - 1 ? sceneStart(cur.s + 1) : flat.length - 1)} aria-label="Next scene"><Icon name="skipForward" /></button>
+          <button className="icon-btn" onClick={() => setI(cur.s < scenes.length - 1 ? sceneStart(cur.s + 1) : last)} aria-label="Next scene"><Icon name="skipForward" /></button>
           <div className="timeline" onPointerDown={(e) => {
             const r = e.currentTarget.getBoundingClientRect()
-            setI(Math.round(((e.clientX - r.left) / r.width) * (flat.length - 1)))
+            setI(Math.round(((e.clientX - r.left) / r.width) * last))
           }}>
             <div className="timeline-fill" style={{ width: `${pct}%` }} />
-            {scenes.slice(1).map((_, s) => <span key={s} className="timeline-mark" style={{ left: `${(sceneStart(s + 1) / Math.max(1, flat.length - 1)) * 100}%` }} />)}
+            {scenes.slice(1).map((_, s) => <span key={s} className="timeline-mark" style={{ left: `${(sceneStart(s + 1) / Math.max(1, last)) * 100}%` }} />)}
           </div>
-          <button className="btn btn-ghost btn-sm tnum" onClick={() => setSpeed(speed === 1 ? 1.5 : speed === 1.5 ? 0.75 : 1)} aria-label="Playback speed">{speed}×</button>
+          {canSpeak() && (
+            <button className={`icon-btn ${voiceOn ? 'on' : ''}`} onClick={() => setVoiceOn(!voiceOn)} aria-pressed={voiceOn} aria-label={voiceOn ? 'Mute narration' : 'Turn narration on'} title={voiceOn ? 'Narration on' : 'Narration off'}>
+              <Icon name={voiceOn ? 'volume' : 'mute'} />
+            </button>
+          )}
+          <button className="btn btn-ghost btn-sm tnum" onClick={() => setSpeed(speed === 1 ? 1.25 : speed === 1.25 ? 0.85 : 1)} aria-label="Playback speed">{speed}×</button>
         </div>
       </div>
     </div>

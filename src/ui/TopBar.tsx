@@ -58,7 +58,7 @@ export function TopBar() {
       <div className="topbar-right">
         <button className="icon-btn" onClick={() => setDark(!dark)} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}><Icon name={dark ? 'sun' : 'moon'} /></button>
         {supabase && (user ? (
-          <Menu align="right" label={<span className="who"><Avatar size={28} />{syncing && <span className="sync-dot" title="Syncing progress" />}</span>}>
+          <Menu align="right" label={<span className="who"><Avatar size={28} />{syncing && <span className="sync-dot" title="Syncing progress" />}<span className="who-name">{displayName(user).split(' ')[0]}</span><Icon name="chevronDown" size={14} /></span>}>
             {(close) => (
               <>
                 <div className="menu-head"><Avatar size={36} /><div><b>{displayName(user)}</b><small>{user.email}</small></div></div>
@@ -68,7 +68,10 @@ export function TopBar() {
             )}
           </Menu>
         ) : (
-          <a className="btn btn-primary btn-sm" {...link({ kind: 'signin' })} onClickCapture={() => sessionStorage.setItem('afterSignIn', location.pathname)}>Sign in</a>
+          <>
+            <a className="btn btn-ghost btn-sm" {...link({ kind: 'signin' })} onClickCapture={() => sessionStorage.setItem('afterSignIn', location.pathname)}>Log in</a>
+            <a className="btn btn-primary btn-sm" {...link({ kind: 'signin' })} onClickCapture={() => { sessionStorage.setItem('afterSignIn', location.pathname); sessionStorage.setItem('signup', '1') }}>Sign up free</a>
+          </>
         ))}
       </div>
     </header>

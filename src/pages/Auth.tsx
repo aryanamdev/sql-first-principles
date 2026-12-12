@@ -11,6 +11,8 @@ const LABEL: Record<Provider, string> = { github: 'GitHub', google: 'Google' }
 export function SignIn() {
   const { user, go, link } = useStore()
   const [busy, setBusy] = useState<Provider | null>(null)
+  const [signup] = useState(() => sessionStorage.getItem('signup') === '1')
+  useEffect(() => { sessionStorage.removeItem('signup') }, [])
 
   // Back where the learner came from once the provider redirects here signed in.
   useEffect(() => {
@@ -25,8 +27,10 @@ export function SignIn() {
     <main className="auth-page">
       <div className="auth-card card">
         <span className="brand-mark big" aria-hidden><Icon name="layers" size={26} /></span>
-        <h1>Sign in to First Principles</h1>
-        <p className="muted">Save your progress and pick up on any device. Everything else works without an account.</p>
+        <h1>{signup ? 'Create your free account' : 'Welcome back'}</h1>
+        <p className="muted">{signup
+          ? 'One click with GitHub or Google. Your progress is saved and follows you to every device.'
+          : 'Log in to pick up where you left off, on any device.'}</p>
         {supabase ? (
           <div className="auth-buttons">
             {PROVIDERS.map((p) => (
@@ -36,7 +40,7 @@ export function SignIn() {
             ))}
           </div>
         ) : <p className="callout">Sign-in isn't configured for this copy of the app.</p>}
-        <p className="fine">We store your name, email and completed exercises. Nothing else. <a {...link({ kind: 'page', slug: 'privacy' })}>Privacy policy</a></p>
+        <p className="fine">New here? The same buttons create your account. We store your name, email and completed exercises, nothing else. <a {...link({ kind: 'page', slug: 'privacy' })}>Privacy policy</a></p>
       </div>
     </main>
   )

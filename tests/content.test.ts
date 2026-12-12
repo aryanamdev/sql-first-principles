@@ -9,6 +9,7 @@ import { DATASETS } from '../src/datasets'
 import { parse, toPath, type Route } from '../src/route'
 import { compile, type Spec } from '../src/viz/compile'
 import { lint, statements } from '../src/editor/analyze'
+import { clipKey, speakable } from '../src/viz/voice'
 import { parse as parseYaml } from 'yaml'
 import patterns from '../src/reference/patterns.md?raw'
 import cheatsheet from '../src/reference/cheatsheet.md?raw'
@@ -128,6 +129,12 @@ test('live hints catch common mistakes and leave correct SQL alone', () => {
   // Every model solution in the course is free of errors (warnings like NOT IN advice are allowed).
   for (const l of lessons) for (const ex of l.exercises) expect(lint(ex.solution).filter((h) => h.severity === 'error'), `${l.id}: ${ex.solution}`).toEqual([])
   expect(statements('SELECT 1 UNION SELECT 2; SELECT 3').length).toBe(3)
+})
+
+test('narration reads SQL symbols as words and keys lines stably', () => {
+  expect(speakable("count(*) of rows where city <> 'Mumbai' → 3")).toBe('count star of rows where city not equal to Mumbai , then 3')
+  expect(clipKey('Hello')).toBe(clipKey('Hello'))
+  expect(clipKey('Hello')).not.toBe(clipKey('Hello there'))
 })
 
 test('cheat sheet has content', () => expect(blocks(cheatsheet).length).toBeGreaterThan(5))

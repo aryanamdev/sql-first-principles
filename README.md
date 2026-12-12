@@ -74,3 +74,14 @@ Without configuration the app has no accounts and keeps progress in the browser.
 ## Snapshots
 
 `npm run build` first runs `scripts/snapshots.ts`, which seeds every dataset once and saves Postgres's data directory to `public/snapshots/` (with a fingerprint in `manifest.json`). The app loads a snapshot in about a second instead of seeding in the browser; a missing or outdated snapshot falls back to seeding. Run `npm run snapshots` after editing a seed if you want fast loads in `npm run dev`.
+
+## Narration (your own voice)
+
+Lesson videos are narrated. By default the browser's speech engine reads each caption, preferring an Indian-English voice; without any voice the player falls back to captions only.
+
+To narrate with a recorded or cloned voice:
+
+1. `npm run voice:lines` lists every line the videos speak (about 640 lines, 57k characters) in `voice-lines.json`.
+2. Create a cloned voice from your own recordings (e.g. ElevenLabs Instant/Professional Voice Clone), then
+   `ELEVENLABS_API_KEY=… ELEVENLABS_VOICE_ID=… npm run voice:record` writes `public/voice/<key>.mp3` and `manifest.json` (resumable).
+3. Commit `public/voice/` and deploy. The player uses a clip whenever one exists for a line. Any other engine works too: save `<key>.mp3` per line from `voice-lines.json` and list it in `manifest.json`.

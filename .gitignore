@@ -5,3 +5,4 @@ dist
 public/snapshots
 .env
 .env.local
+voice-lines.json

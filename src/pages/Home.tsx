@@ -7,6 +7,7 @@ import { Icon } from '../ui/Icon'
 import { displayName } from '../ui/TopBar'
 import { Watch } from '../viz/Viz'
 import { trailerSources } from '../Lesson'
+import { supabase } from '../auth'
 
 export const TOTAL_EXERCISES = LESSONS.reduce((n, l) => n + l.exercises.length, 0)
 
@@ -56,6 +57,17 @@ export function Home() {
             <p className="muted">{done.length} of {TOTAL_EXERCISES} exercises solved · {lessonsDone} of {LESSONS.length} lessons complete</p>
           </div>
           <a className="btn btn-primary" {...link({ kind: 'lesson', index: next, tab: -1 })}>Resume <Icon name="arrowRight" size={16} /></a>
+        </section>
+      )}
+
+      {!user && supabase && (
+        <section className="card signup-card">
+          <div className="grow">
+            <h2>Keep your progress everywhere</h2>
+            <p className="muted">Create a free account with GitHub or Google. {done.length > 0 ? `Your ${done.length} solved exercise${done.length === 1 ? '' : 's'} will be saved to it.` : 'It takes one click.'}</p>
+          </div>
+          <a className="btn btn-primary" {...link({ kind: 'signin' })} onClickCapture={() => sessionStorage.setItem('signup', '1')}>Sign up free</a>
+          <a className="btn btn-ghost" {...link({ kind: 'signin' })}>Log in</a>
         </section>
       )}
 

@@ -33,6 +33,8 @@ const PATHS: Record<string, string> = {
   skipForward: 'M6 5v14l10-7zM18 5v14',
   bookmark: 'M6 3h12v18l-6-4-6 4z',
   chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  volume: 'M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',
+  mute: 'M4 9h4l5-4v14l-5-4H4zM17 9.5l5 5M22 9.5l-5 5',
 }
 
 export type IconName = keyof typeof PATHS
