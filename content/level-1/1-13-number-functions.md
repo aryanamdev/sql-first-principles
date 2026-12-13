@@ -47,6 +47,21 @@ keyidea:
   - "**integer / integer = integer** (truncated): `7 / 2 = 3`, `1 / 3 = 0`."
   - "Make one side decimal to get decimals: `7 / 2.0` or `7::numeric / 2`."
   - Round **once**, at the end. Use `numeric` (not float) for money.
+reasoning:
+  - kind: concept
+    prompt: |
+      Which type should store **money**?
+    sql: "SELECT 0.1::float8 + 0.2::float8 = 0.3 AS float_ok, 0.1::numeric + 0.2::numeric = 0.3 AS numeric_ok;"
+    choices:
+      - text: "`float` / `double precision`"
+        why: Binary floating point can't represent 0.1 exactly, so sums drift by tiny amounts and equality checks fail. Run it.
+      - text: "`numeric(12,2)`"
+        correct: true
+        why: Exact decimal arithmetic. Rupees and paise add up exactly, which is what accounts need.
+      - text: "`text`"
+        why: You can't add text, and it sorts wrongly.
+    takeaway: |
+      Money is **numeric**, never float.
 ---
 ## Why
 

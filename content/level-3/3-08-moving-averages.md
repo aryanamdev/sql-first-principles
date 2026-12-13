@@ -85,6 +85,21 @@ keyidea:
   - "Bounds: `UNBOUNDED PRECEDING`, `n PRECEDING`, `CURRENT ROW`, `n FOLLOWING`, `UNBOUNDED FOLLOWING`."
   - "Trailing N-period average: `avg(x) OVER (ORDER BY t ROWS BETWEEN N-1 PRECEDING AND CURRENT ROW)`."
   - "`ROWS` counts **rows**, not days. If a day is missing, \"6 preceding\" reaches further back in time. Fill gaps first."
+reasoning:
+  - kind: concept
+    prompt: |
+      A 7-day moving average uses `ROWS BETWEEN 6 PRECEDING AND CURRENT ROW` over one row per day. A few days have **no row** (no traffic). What does each average now cover?
+    choices:
+      - text: "The last 7 **rows**, which can stretch over more than 7 calendar days. Use `RANGE BETWEEN interval '6 days' PRECEDING AND CURRENT ROW`, or fill the missing days first."
+        correct: true
+        why: |
+          ROWS counts rows; RANGE measures distance in the ORDER BY value. For calendar windows over gappy data, RANGE (or a filled calendar) matches the meaning.
+      - text: Exactly 7 days; that's what 6 PRECEDING means.
+        why: 6 preceding **rows**. With gaps, those rows reach further back.
+      - text: Postgres averages missing days as zero.
+        why: Missing rows don't exist to be averaged.
+    takeaway: |
+      **ROWS** = count of rows. **RANGE** = distance in value (time). Pick the one that matches the question.
 ---
 ## Why
 

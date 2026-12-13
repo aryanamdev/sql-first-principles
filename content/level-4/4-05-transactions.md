@@ -97,6 +97,21 @@ keyidea:
   - "Any error inside a transaction aborts it; nothing partial is saved."
   - "Every statement outside BEGIN is its own tiny transaction (autocommit)."
   - "Keep transactions short: they hold locks until COMMIT."
+reasoning:
+  - kind: concept
+    prompt: |
+      A transfer debits account A and credits account B. Which steps **must** be in one transaction?
+    choices:
+      - text: Only the debit; the credit can happen later.
+        why: If the app crashes in between, money vanishes.
+      - text: "The debit, the credit and the transfer record, together. Either all happen or none do."
+        correct: true
+        why: |
+          A transaction is an all-or-nothing unit. The rule: anything that must never be seen half-done belongs inside it.
+      - text: Everything the app does that day, in one big transaction.
+        why: Huge transactions hold locks for ages and block others. Keep them as small as the invariant allows.
+    takeaway: |
+      A transaction should cover **exactly one invariant**: everything that must never be half-done, and nothing more.
 ---
 ## Why
 

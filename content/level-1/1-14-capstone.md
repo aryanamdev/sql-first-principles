@@ -61,6 +61,21 @@ keyidea:
   - "Translate first: **which table, which rows, which columns, what order, how many.**"
   - Clean messy text before comparing; decide what NULLs should do; use half-open time ranges.
   - "Execution order explains most surprises: FROM → WHERE → SELECT → ORDER BY → LIMIT."
+reasoning:
+  - kind: concept
+    prompt: |
+      A stakeholder request lands in Slack. What's the most useful first move?
+    choices:
+      - text: Start typing SELECT and iterate until the output looks plausible.
+        why: '"Looks plausible" is how trap-ridden answers ship (wrong dates, lost NULLs, duplicates).'
+      - text: "Translate the request first (which table, which rows, which columns, what order, how many), then look at the data you'll filter on."
+        correct: true
+        why: |
+          Most wrong answers come from misreading the question or the data (messy text, NULLs, time zones), not from syntax. Two minutes of translation and exploration prevents them.
+      - text: Ask for the request to be rewritten in SQL.
+        why: Stakeholders speak business; translating is the analyst's job.
+    takeaway: |
+      **Translate, explore, then build.** The query is the last step, not the first.
 ---
 ## The scenario
 

@@ -50,6 +50,24 @@ keyidea:
   - "**Scalar** subquery: returns one value → use with `=`, `<`, `>`."
   - "**List** subquery: returns one column of many rows → use with `IN`."
   - "Great for comparing rows to an aggregate (`price > (SELECT avg(price) …)`), which WHERE can't do directly."
+reasoning:
+  - kind: bug
+    prompt: |
+      This worked last month and fails today with *more than one row returned by a subquery*. What changed, and what's the fix?
+    sql: "SELECT id FROM orders WHERE customer_id = (SELECT id FROM customers WHERE lower(trim(city)) = 'pune');"
+    fails: true
+    choices:
+      - text: "More than one Pune customer now exists. `=` expects one value; use `IN (…)` for a list."
+        correct: true
+        sql: "SELECT id FROM orders WHERE customer_id IN (SELECT id FROM customers WHERE lower(trim(city)) = 'pune');"
+        why: |
+          The query only "worked" while the subquery happened to return one row. IN handles any number of rows, including one.
+      - text: Subqueries can't be used in WHERE.
+        why: They can, as a single value or as a list.
+      - text: lower() can't be used inside subqueries.
+        why: Any function works inside a subquery.
+    takeaway: |
+      Use `=` with a subquery only when it can **never** return more than one row. Otherwise use **IN**.
 ---
 ## Why
 

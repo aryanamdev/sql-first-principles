@@ -64,6 +64,21 @@ keyidea:
   - "It's the tool for **reconciliation**: comparing two lists that should agree."
   - "Breaks = `WHERE left.key IS NULL OR right.key IS NULL`."
   - "Filter each side **before** the join (derived table or ON), not after. A WHERE on one side's column drops the other side's orphans."
+reasoning:
+  - kind: bug
+    prompt: |
+      Reconciling transfers against transactions with a FULL JOIN, someone added `WHERE t.status = 'completed'` at the end. The transaction-only orphans disappeared. Why?
+    choices:
+      - text: "Orphans from the transactions side have **NULL** in every transfers column, so `t.status = 'completed'` is unknown and WHERE removes them."
+        correct: true
+        why: |
+          Filtering one side in WHERE deletes the other side's unmatched rows, turning the FULL JOIN into a LEFT (or INNER) join. Filter each side **before** joining, in a derived table or CTE.
+      - text: FULL JOIN doesn't support WHERE.
+        why: It does; WHERE simply runs after the join, on its padded rows.
+      - text: Status should be compared with LIKE.
+        why: The comparison isn't the problem; the NULLs are.
+    takeaway: |
+      With outer joins, put **side-specific filters before the join**, never in the final WHERE.
 ---
 ## Why
 

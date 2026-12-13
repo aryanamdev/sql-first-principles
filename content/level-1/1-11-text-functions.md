@@ -46,6 +46,22 @@ keyidea:
   - "`lower`, `upper`, `initcap`, `trim`, `length`, `replace`, `split_part`, `||`."
   - "Clean **both sides** before comparing: `lower(trim(col)) = 'mumbai'`."
   - "Most functions return NULL for NULL input, and `'a' || NULL` is NULL. `concat()` skips NULLs."
+reasoning:
+  - kind: tool
+    prompt: |
+      Cities are stored as 'Mumbai', 'mumbai' and 'MUMBAI ' (with a trailing space). Which condition finds **exactly** the Mumbai customers?
+    choices:
+      - text: "`city = 'Mumbai'`"
+        sql: SELECT count(*) FROM customers WHERE city = 'Mumbai';
+        why: Misses every other spelling (21 instead of 24).
+      - text: "`city ILIKE 'mumbai%'`"
+        why: Catches the variants, but would also match any city that merely **starts** with mumbai, like 'Mumbai Suburban'. Too loose.
+      - text: "`lower(trim(city)) = 'mumbai'`"
+        correct: true
+        sql: SELECT count(*) FROM customers WHERE lower(trim(city)) = 'mumbai';
+        why: Cleans both problems (case and spaces) and still demands an exact match. 24 customers.
+    takeaway: |
+      For messy text, **normalise then compare exactly** (`lower(trim(x)) = …`), and better still, clean the data at the source.
 ---
 ## Why
 

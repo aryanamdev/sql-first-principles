@@ -78,6 +78,21 @@ keyidea:
   - "Compute mean and SD with window aggregates (`avg(x) OVER ()`, `stddev_samp(x) OVER ()`), filter in an outer query."
   - "For latency, use **percentiles** (`percentile_cont(0.95) WITHIN GROUP (ORDER BY …)`), not averages."
   - "Seasonality matters: compare an hour with the same hour on other days (`PARTITION BY extract(hour FROM …)`) when traffic has a daily rhythm."
+reasoning:
+  - kind: bug
+    prompt: |
+      A z-score alert flags hours more than 3 standard deviations from the mean. During a big outage, it **fails to flag** the outage hours. Why?
+    choices:
+      - text: "The outage hours are **in the baseline**: they drag the mean and blow up the standard deviation, so nothing looks extreme. And hours with zero requests have no row at all."
+        correct: true
+        why: |
+          Compute the baseline from normal history (e.g. the previous days, or a median-based measure) and fill zero hours with generate_series.
+      - text: 3 is too strict; use 1.
+        why: That floods you with false alarms and doesn't fix the polluted baseline.
+      - text: stddev doesn't work on counts.
+        why: It works on any numbers.
+    takeaway: |
+      Keep anomalies **out of their own baseline**, and remember missing rows are zeros you have to create.
 ---
 ## Why
 

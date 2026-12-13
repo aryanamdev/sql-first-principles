@@ -93,6 +93,21 @@ keyidea:
   - "LEFT JOIN from users so the people who left stay in the denominator."
   - "Months between dates: `(y2 - y1) * 12 + (m2 - m1)`. Pivot the k columns with `FILTER`."
   - "Exclude incomplete periods (the latest cohort has no 'next month' yet)."
+reasoning:
+  - kind: bug
+    prompt: |
+      A retention chart shows the **newest cohort** with terrible month-3 retention. Product panics. What's the first thing to check?
+    choices:
+      - text: "Whether the newest cohort has even **had** three months yet. If not, its month-3 number is incomplete, not bad. Show only periods each cohort has fully lived through."
+        correct: true
+        why: |
+          Incomplete periods look like drops. Mask cells whose period end is after today.
+      - text: Whether the signup page is broken.
+        why: Maybe later, but first rule out the arithmetic artefact.
+      - text: Whether count(DISTINCT) is too slow.
+        why: Speed doesn't change the number.
+    takeaway: |
+      Before reading a cohort cell, ask: **has this cohort lived that long?**
 ---
 ## Why
 

@@ -58,6 +58,21 @@ keyidea:
   - "`UPDATE t SET col = expr WHERE …` and `DELETE FROM t WHERE …`. **No WHERE = every row.**"
   - "`RETURNING …` shows exactly what changed. Run the WHERE as a SELECT first to preview."
   - "Foreign keys make you delete children before parents (or declare ON DELETE CASCADE)."
+reasoning:
+  - kind: concept
+    prompt: |
+      You need to fix prices for one category in production. What's the safest workflow?
+    choices:
+      - text: Write the UPDATE and run it; you can fix mistakes later.
+        why: Without a WHERE check, one typo updates every row, and "later" might mean restoring a backup.
+      - text: "Write the **SELECT** with the same WHERE first, check the rows and count, then turn it into the UPDATE inside a transaction and confirm the affected count before COMMIT."
+        correct: true
+        why: |
+          The SELECT proves the WHERE picks exactly the right rows. The transaction lets you ROLLBACK if "UPDATE 412" appears when you expected 6.
+      - text: Delete the rows and re-insert them with new prices.
+        why: More steps, more risk, and it breaks anything referencing those rows.
+    takeaway: |
+      **SELECT first, then write**, inside a transaction, and check the row count before COMMIT.
 ---
 ## Why
 

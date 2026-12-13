@@ -77,6 +77,21 @@ keyidea:
   - "The first row's lag (and last row's lead) is NULL. `lag(x, 1, 0)` supplies a default."
   - "Change = `x - lag(x) OVER (ORDER BY t)`; time between events = `t - lag(t) OVER (…)`."
   - "PARTITION BY keeps the lookback inside each entity (account, user), so you never compare across them."
+reasoning:
+  - kind: bug
+    prompt: |
+      Monthly signups: `signups - lag(signups) OVER (ORDER BY month)` shows "growth" from **January to March** on one row. What's going on?
+    choices:
+      - text: "February had **no signups**, so it has no row. lag takes the previous **row**, not the previous **month**. Fill the calendar first (generate_series), then lag."
+        correct: true
+        why: |
+          Window functions only see rows that exist. A missing month silently stretches the comparison. Join to a complete list of months with zeros.
+      - text: lag needs a PARTITION BY.
+        why: There's one series here; partitioning isn't the issue.
+      - text: lag skips months with low values.
+        why: lag never looks at values; it just steps back one row.
+    takeaway: |
+      "Previous row" isn't "previous period". **Fill gaps** before using lag/lead on time series.
 ---
 ## Why
 

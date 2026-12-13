@@ -47,6 +47,24 @@ keyidea:
   - "**AND is evaluated before OR**, like × before +."
   - "`a OR b AND c` means `a OR (b AND c)`. Write the parentheses you mean."
   - "Read your WHERE aloud with the parentheses: if it sounds wrong, it is."
+reasoning:
+  - kind: bug
+    prompt: |
+      Request: *"Sports or Home products over ₹1000."* This returns a cheap Sports product too. Why?
+    sql: SELECT name, category, price FROM products WHERE category = 'Sports' OR category = 'Home' AND price > 1000;
+    rows: 7
+    choices:
+      - text: "**AND binds tighter than OR**, so this reads as `Sports OR (Home AND price > 1000)`: every Sports product passes, at any price."
+        correct: true
+        sql: SELECT name, category, price FROM products WHERE (category = 'Sports' OR category = 'Home') AND price > 1000;
+        rows: 6
+        why: Parentheses make the price rule apply to both categories.
+      - text: OR is evaluated before AND.
+        why: The opposite; that's exactly the trap.
+      - text: The price column contains text.
+        why: price is numeric; the comparison works, it just applies to the wrong rows.
+    takeaway: |
+      Mixing AND and OR? **Always add parentheses**, and read the condition aloud.
 ---
 ## Why
 

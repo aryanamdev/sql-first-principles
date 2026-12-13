@@ -80,6 +80,21 @@ keyidea:
   - "Pattern: `lag()` → flag new-session rows → running `sum()` of flags = session id → GROUP BY it."
   - "Write the flag so the first row (lag is NULL) counts as a new session."
   - "Total sessions = sum of the flags; no need to number them just to count."
+reasoning:
+  - kind: concept
+    prompt: |
+      You split each user's requests into sessions where a gap exceeds a threshold. What happens if you pick **1 minute** instead of 30?
+    choices:
+      - text: "Sessions get chopped: someone reading a page for 2 minutes starts a 'new session'. Session counts inflate and session length shrinks."
+        correct: true
+        why: |
+          The threshold is a business definition, not a technical detail. Choose it from how people actually use the product (look at the gap distribution) and state it in the report.
+      - text: Nothing important; it's only a display setting.
+        why: It changes every session metric.
+      - text: Queries get slower.
+        why: Speed is the same; the meaning changes.
+    takeaway: |
+      A session threshold **defines** the metric. Pick it deliberately and document it.
 ---
 ## Why
 

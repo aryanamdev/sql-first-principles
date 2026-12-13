@@ -56,6 +56,26 @@ keyidea:
   - "`coalesce(sum(x), 0)` turns the NULL from \"no matching rows\" into 0 after a LEFT JOIN."
   - "`nullif(a, b)` returns NULL when a = b. Classic use: `x / nullif(y, 0)` avoids division-by-zero errors."
   - "Integer ÷ integer truncates in Postgres: cast one side with `::numeric`."
+reasoning:
+  - kind: tool
+    prompt: |
+      Conversion rate = orders ÷ visits, per day. Some days had **0 visits** and the report crashes with *division by zero*. Best fix?
+    choices:
+      - text: "`orders / nullif(visits, 0)`"
+        correct: true
+        sql: SELECT 5 / nullif(0, 0) AS rate;
+        why: |
+          nullif turns 0 into NULL, and anything divided by NULL is NULL: the day stays in the report with an honest "no rate", and nothing crashes.
+      - text: "`WHERE visits > 0`"
+        why: Avoids the crash by **removing those days** from the report, hiding the fact that they happened.
+      - text: "`coalesce(orders / visits, 0)`"
+        sql: SELECT coalesce(5 / 0, 0);
+        fails: true
+        why: The division still runs and still crashes; coalesce never gets a chance.
+      - text: Replace 0 visits with 1.
+        why: Invents traffic and reports a fake rate.
+    takeaway: |
+      Guard divisions with **nullif(divisor, 0)**: no crash, no invented numbers, no lost rows.
 ---
 ## Why
 

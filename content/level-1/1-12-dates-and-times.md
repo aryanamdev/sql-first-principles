@@ -51,6 +51,22 @@ keyidea:
   - "`::date` drops the time; `date_trunc('month', ts)` rounds down to the start of a unit."
   - "`extract(part FROM ts)` pulls out year/month/day/hour/dow; `ts + interval '7 days'` does date maths."
   - "\"Which day?\" depends on **whose clock**: use `AT TIME ZONE 'Asia/Kolkata'` before cutting to a date."
+reasoning:
+  - kind: bug
+    prompt: |
+      An Independence Day sale ran on **15 August, India time**. Counting `WHERE ordered_at::date = '2024-08-15'` gives 4 orders, but the India team counts 3. Who's right?
+    choices:
+      - text: "The India team. `::date` uses the session's time zone (UTC), and India is 5½ hours ahead, so some orders fall on a different calendar day in India than in UTC."
+        correct: true
+        sql: SELECT count(*) FROM orders WHERE (ordered_at AT TIME ZONE 'Asia/Kolkata')::date = '2024-08-15';
+        why: |
+          A timestamp is one moment; which **date** it falls on depends on the clock you read it with. Convert to the business's time zone first.
+      - text: The 4, because databases always store dates correctly.
+        why: The moment is stored correctly; the question is which calendar day you assign it to.
+      - text: Neither; dates can't be compared.
+        why: They can; the issue is the time zone of the comparison.
+    takeaway: |
+      "Which day?" depends on **whose clock**. Convert timestamps with `AT TIME ZONE` before taking the date.
 ---
 ## Why
 

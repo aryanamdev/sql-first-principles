@@ -64,6 +64,32 @@ keyidea:
   - "`date_bin(interval '15 minutes', ts, origin)` for any bucket width."
   - "`extract(isodow | hour | month FROM ts)` pulls out one part, folding the timeline (all Mondays together)."
   - "GROUP BY can't show empty buckets: `generate_series(start, end, step)` + LEFT JOIN + `count(right.col)`."
+reasoning:
+  - kind: bug
+    prompt: |
+      Requests per hour on 10 March, for a chart. This returns **21** rows. A day has 24 hours. What's the problem for the chart?
+    sql: |
+      SELECT date_trunc('hour', ts) AS hour, count(*)
+      FROM requests
+      WHERE ts >= '2024-03-10' AND ts < '2024-03-11'
+      GROUP BY 1;
+    rows: 21
+    choices:
+      - text: "Three hours had **zero requests**, so they produce no group. The chart draws a line straight across the outage. Generate all 24 hours and LEFT JOIN the counts."
+        correct: true
+        sql: |
+          SELECT h.hour, count(r.id)
+          FROM generate_series(timestamptz '2024-03-10', timestamptz '2024-03-10 23:00', interval '1 hour') AS h(hour)
+          LEFT JOIN requests r ON date_trunc('hour', r.ts) = h.hour
+          GROUP BY h.hour;
+        rows: 24
+        why: The silence is the most important part of an outage chart. GROUP BY can only report buckets that have rows.
+      - text: date_trunc drops hours with errors.
+        why: It doesn't look at status at all.
+      - text: The WHERE range is off by three hours.
+        why: The range covers the whole day; those hours simply had no rows.
+    takeaway: |
+      GROUP BY **can't show empty buckets**. Build the full timeline with generate_series and LEFT JOIN.
 ---
 ## Why
 

@@ -83,6 +83,22 @@ keyidea:
   - "Define a **time window** (\"within 7 days of signup\") or old cohorts look better just because they've had longer."
   - "Strict funnels require earlier steps: `activated AND invited`. Otherwise later steps can exceed earlier ones."
   - "Use the **median** (`percentile_cont(0.5) WITHIN GROUP (ORDER BY x)`) for time-to-convert; averages are wrecked by stragglers."
+reasoning:
+  - kind: bug
+    prompt: |
+      The funnel says **16,818** people logged in, more than ever signed up. What's wrong with the count?
+    sql: SELECT count(*) FROM events WHERE event_name = 'login';
+    choices:
+      - text: "It counts **events**, not **people**. One user logs in many times. Funnels count distinct users per step."
+        correct: true
+        sql: SELECT count(DISTINCT user_id) FROM events WHERE event_name = 'login';
+        why: 605 users actually logged in. Each funnel step answers "how many people got here?"
+      - text: Logins include bots.
+        why: Possibly, but the 28× gap is explained by repeat logins.
+      - text: The events table has duplicates that need deleting.
+        why: Repeat logins are real events, not duplicates.
+    takeaway: |
+      Funnels count **people** (`count(DISTINCT user_id)`), not events.
 ---
 ## Why
 

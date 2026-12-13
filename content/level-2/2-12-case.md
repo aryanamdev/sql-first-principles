@@ -66,6 +66,32 @@ keyidea:
   - "Branches are tested **top to bottom**; the first true one wins."
   - "No ELSE means NULL when nothing matches."
   - "**Conditional aggregation:** `count(CASE WHEN … THEN 1 END)` or `sum(CASE WHEN … THEN x ELSE 0 END)` counts a subset inside each group."
+reasoning:
+  - kind: bug
+    prompt: |
+      Distance bands come out as only 'medium' and 'long'; no trip is ever 'short'. Why?
+    sql: |
+      SELECT DISTINCT CASE WHEN distance_km < 15 THEN 'medium'
+                           WHEN distance_km < 5 THEN 'short'
+                           ELSE 'long' END
+      FROM trips;
+    rows: 2
+    choices:
+      - text: "CASE stops at the **first** true branch. A 3 km trip is also `< 15`, so it's labelled medium before the short branch is ever checked."
+        correct: true
+        sql: |
+          SELECT DISTINCT CASE WHEN distance_km < 5 THEN 'short'
+                               WHEN distance_km < 15 THEN 'medium'
+                               ELSE 'long' END
+          FROM trips;
+        rows: 3
+        why: Order branches from the **narrowest** condition to the widest.
+      - text: There are no trips under 5 km.
+        why: There are plenty; run the corrected version.
+      - text: DISTINCT removes the short label.
+        why: DISTINCT only removes duplicates of labels that were produced; 'short' was never produced.
+    takeaway: |
+      In CASE, **order matters**: narrowest condition first.
 ---
 ## Why
 

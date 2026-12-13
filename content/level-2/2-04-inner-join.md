@@ -56,6 +56,24 @@ keyidea:
   - "`A JOIN B ON condition` = for each row of A, attach every row of B where the condition is true."
   - "INNER JOIN keeps **only matched** rows. A row with no partner disappears."
   - "JOIN happens in FROM, first in the execution order, so WHERE, GROUP BY and SELECT all see the combined row."
+reasoning:
+  - kind: bug
+    prompt: |
+      This runs without error and returns 201 rows with real customer names. Why is it still wrong?
+    sql: SELECT o.id, c.name FROM orders o JOIN customers c ON c.id = o.id;
+    rows: 201
+    choices:
+      - text: "It matches **order id** to **customer id**: order 5 gets customer 5, which is meaningless. It should be `c.id = o.customer_id`."
+        correct: true
+        sql: SELECT o.id, c.name FROM orders o JOIN customers c ON c.id = o.customer_id;
+        why: |
+          Postgres can't know which columns are related; any comparison of two integers is valid. Read the ON clause aloud: *the order's customer_id equals the customer's id*.
+      - text: INNER JOIN should be LEFT JOIN.
+        why: The join type isn't the problem; the matching columns are.
+      - text: Only 201 rows came back, so some customers have no orders.
+        why: The count is a symptom of joining on the wrong column, not of missing orders.
+    takeaway: |
+      A JOIN on the wrong columns **doesn't error**, it returns confident nonsense. Join the foreign key to the primary key it points to.
 ---
 ## Why
 

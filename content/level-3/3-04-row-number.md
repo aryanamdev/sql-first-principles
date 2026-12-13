@@ -74,6 +74,25 @@ keyidea:
   - "**Top-N per group:** number in a CTE, then `WHERE n <= N` outside (WHERE can't see window results)."
   - "Always add a **tie-breaker** (usually the id) to the window's ORDER BY, or results can change between runs."
   - "`n = 1` gives the first/latest row per group: first purchase, latest status, most recent login."
+reasoning:
+  - kind: bug
+    prompt: |
+      "Latest trip per rider" with `row_number() OVER (PARTITION BY rider_id ORDER BY requested_at DESC)` could give **different answers on different runs** if a rider has two trips at the same moment. Why?
+    choices:
+      - text: "Two trips at the **same timestamp** are a tie. With a tie, row_number picks one arbitrarily. Add a tie-breaker: `ORDER BY requested_at DESC, id DESC`."
+        correct: true
+        sql: |
+          SELECT rider_id, id FROM (
+            SELECT rider_id, id, row_number() OVER (PARTITION BY rider_id ORDER BY requested_at DESC, id DESC) AS rn
+            FROM trips) t
+          WHERE rn = 1;
+        why: A unique column at the end of ORDER BY makes the ranking deterministic.
+      - text: row_number is random by design.
+        why: It's deterministic whenever the ORDER BY has no ties.
+      - text: PARTITION BY should be GROUP BY.
+        why: GROUP BY would collapse the rows; you need the window to keep them and number them.
+    takeaway: |
+      Ranking? End the ORDER BY with a **unique column** so ties can't make results flicker.
 ---
 ## Why
 

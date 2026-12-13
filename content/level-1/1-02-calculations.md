@@ -45,6 +45,23 @@ keyidea:
   - Operators are `+ - * /`, plus `||` to join text.
   - "Normal maths precedence: `* /` before `+ -`. Use parentheses to be explicit."
   - "Computed columns aren't stored: derive values when you ask, so they can never go stale."
+reasoning:
+  - kind: bug
+    prompt: |
+      4 of 24 products are out of stock. This "percentage out of stock" says **0**. Why?
+    sql: SELECT 4 / 24 * 100 AS pct;
+    choices:
+      - text: "Integer ÷ integer throws away the remainder: `4 / 24` is 0, and 0 × 100 is 0."
+        correct: true
+        sql: SELECT round(100.0 * 4 / 24, 1) AS pct;
+        why: |
+          Make one side a decimal **before** dividing (`100.0 * 4 / 24`, or `::numeric`). The order matters: `4 / 24 * 100.0` is still 0.
+      - text: Postgres rounds percentages down by default.
+        why: There's no percentage type; it's plain integer division.
+      - text: "You must use `round()` to see decimals."
+        why: round can't recover a remainder that integer division already threw away.
+    takeaway: |
+      Dividing integers? Multiply by **100.0** (or cast) first, or the remainder is gone.
 ---
 ## Why
 

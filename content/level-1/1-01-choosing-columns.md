@@ -45,6 +45,21 @@ keyidea:
   - Output column order = the order you list them.
   - "`AS` renames an output column (an *alias*). It changes the label, not the data."
   - "Select only what you need: faster, clearer, and safer for private data like emails."
+reasoning:
+  - kind: concept
+    prompt: |
+      Code reviews keep flagging `SELECT *` in production queries. What's the strongest reason?
+    choices:
+      - text: It's slower to type.
+        why: Typing isn't the cost.
+      - text: "It reads and ships columns nobody uses, can leak private data (emails), and silently changes shape when someone adds a column."
+        correct: true
+        why: |
+          Extra columns cost I/O and network, private columns end up in logs and screens, and code that depends on column positions breaks when the table changes. Name the columns you need.
+      - text: "`*` is deprecated in Postgres."
+        why: It's fully supported and great for exploring. The concern is production code.
+    takeaway: |
+      `SELECT *` for **exploring**; named columns for **anything that ships**.
 ---
 ## Why
 

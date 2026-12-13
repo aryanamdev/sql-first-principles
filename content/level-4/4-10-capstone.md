@@ -69,6 +69,21 @@ keyidea:
   - "Every write that touches two places (ledger + cache) goes in one transaction."
   - "Index for the query you actually run: equality columns, then the sort column."
   - "Views give complex logic a simple, shared name."
+reasoning:
+  - kind: tool
+    prompt: |
+      The risk team says a cached balance must **never** go negative. Where should that rule live?
+    choices:
+      - text: In the app code, before each update.
+        why: |
+          Every app, script and admin console must remember the check, and two concurrent withdrawals can both pass it. One path forgets, and the rule is broken.
+      - text: "In the database: `CHECK (balance >= 0)` on the table."
+        correct: true
+        why: The database enforces it on every write from every client, atomically. A violating update fails and rolls back.
+      - text: In a nightly report that flags negative balances.
+        why: That detects the damage after it's done; it doesn't prevent it.
+    takeaway: |
+      Rules that must **always** hold belong in **constraints**, where no client can skip them.
 ---
 ## The scenario
 

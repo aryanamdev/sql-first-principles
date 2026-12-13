@@ -76,6 +76,21 @@ keyidea:
   - "Board metrics are definitions first: write down \"live\", \"paid\", \"activated\", \"churned\" before any SQL."
   - "Aggregate each source before joining; LEFT JOIN to keep the zeros in denominators."
   - "Series over time: generate_series + range join, then window functions for change."
+reasoning:
+  - kind: concept
+    prompt: |
+      The CEO asks for **one number**: "How healthy is the business?" What's the best response?
+    choices:
+      - text: Pick total revenue and send it.
+        why: One number hides churn, expansion and concentration risk.
+      - text: "Ask what decision it will drive, then send a small set: MRR and its change split into new, expansion and churn, with how each was defined."
+        correct: true
+        why: |
+          Good analysis starts from the decision. Definitions travel with the numbers so nobody misreads them.
+      - text: Send every table in a spreadsheet.
+        why: That hands the analysis back to the CEO.
+    takeaway: |
+      Start from the **decision**, choose a few well-defined metrics, and state the definitions.
 ---
 ## The scenario
 

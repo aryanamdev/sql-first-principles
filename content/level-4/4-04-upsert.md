@@ -84,6 +84,23 @@ keyidea:
   - "`ON CONFLICT … DO NOTHING` = insert only what's missing (idempotent loads)."
   - "It needs a PRIMARY KEY or unique constraint on exactly the conflict columns."
   - "One statement can't update the same row twice: aggregate duplicates in the batch first."
+reasoning:
+  - kind: bug
+    prompt: |
+      A nightly sync upserts categories in one batch. It fails with *ON CONFLICT DO UPDATE command cannot affect row a second time*. Why?
+    sql: "INSERT INTO categories (id, name, parent_id) VALUES (30, 'A', 1), (30, 'B', 1) ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name;"
+    fails: true
+    choices:
+      - text: "The batch itself contains **the same key twice**. Postgres won't guess which version should win. Deduplicate the batch first (keep the latest per key)."
+        correct: true
+        why: |
+          Upsert resolves conflicts with existing rows, not between rows of the same statement. Clean the input, then upsert.
+      - text: ON CONFLICT only works with a single row.
+        why: It works with any number of rows, as long as each key appears once.
+      - text: The id 30 already exists.
+        why: That's exactly what ON CONFLICT is for; it would update it.
+    takeaway: |
+      Upsert input must have **one row per key**. Deduplicate before you upsert.
 ---
 ## Why
 

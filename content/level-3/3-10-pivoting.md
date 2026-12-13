@@ -73,6 +73,21 @@ keyidea:
   - "`agg(…) FILTER (WHERE cond)` aggregates only matching rows. Postgres-native and clearer than `count(CASE WHEN … THEN 1 END)`."
   - "The column list is fixed in the query: a new status needs a new line of SQL."
   - "Pivot for humans (reports); keep data long (one row per fact) for storage and further querying."
+reasoning:
+  - kind: bug
+    prompt: |
+      A pivot shows revenue per plan as columns using `sum(mrr) FILTER (WHERE plan = 'enterprise')`. For some months the cell is **blank** instead of 0. Why, and does it matter?
+    choices:
+      - text: "sum over **no rows** is NULL, not 0. It matters: a spreadsheet adding the columns may skip or break on blanks. Wrap it: `coalesce(sum(…) FILTER (…), 0)`."
+        correct: true
+        sql: "SELECT sum(mrr) FILTER (WHERE plan = 'nope') AS raw, coalesce(sum(mrr) FILTER (WHERE plan = 'nope'), 0) AS fixed FROM subscriptions;"
+        why: count() of nothing is 0, but sum/avg/min/max of nothing are NULL.
+      - text: FILTER doesn't work with sum.
+        why: It works with any aggregate.
+      - text: The plan name is misspelled.
+        why: That would make **every** cell blank, not some months.
+    takeaway: |
+      **count** of nothing is 0; **sum** of nothing is NULL. Coalesce pivot cells.
 ---
 ## Why
 

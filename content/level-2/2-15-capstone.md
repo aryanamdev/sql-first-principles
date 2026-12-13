@@ -67,6 +67,21 @@ keyidea:
   - "Keep-the-zeros pattern: LEFT JOIN + condition in ON + `coalesce(sum(…), 0)`."
   - "Before trusting a count after a join, ask: can this join repeat rows?"
   - "Aggregate of an aggregate means a derived table."
+reasoning:
+  - kind: concept
+    prompt: |
+      Ops wants **trip completion rate per city**. Both `riders.city` and `surge_zones.city` exist. Which city should the report use?
+    choices:
+      - text: "`riders.city`"
+        why: |
+          That's where the rider lives, and it's free-typed by riders. A Mumbai resident can ride in Delhi.
+      - text: "`surge_zones.city`, via the trip's zone"
+        correct: true
+        why: The question is about where trips **happen**, and the zone is the trip's location. Clean values, correct meaning.
+      - text: Either; they're the same.
+        why: They describe different things and give different answers.
+    takeaway: |
+      Before joining, ask which column **means** what the question asks. Similar names can be different facts.
 ---
 ## The scenario
 

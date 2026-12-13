@@ -71,6 +71,25 @@ keyidea:
   - "Time series recipe: bucket (date_trunc / date_bin) → aggregate → window (lag, frames) → filter outside."
   - "Top-N per group = row_number in a CTE + `WHERE n <= N`."
   - "Name every step. A postmortem query is read by many people later."
+reasoning:
+  - kind: bug
+    prompt: |
+      The SRE lead wants stats **per endpoint**. Grouping by the raw column gives 23 endpoints, but the API has 7. What should you do before grouping?
+    sql: SELECT endpoint, count(*) FROM requests GROUP BY 1;
+    rows: 23
+    choices:
+      - text: "**Normalise the key** (`rtrim(lower(endpoint), '/')`) and group by the cleaned value."
+        correct: true
+        sql: SELECT rtrim(lower(endpoint), '/') AS endpoint, count(*) FROM requests GROUP BY 1;
+        rows: 7
+        why: |
+          '/Orders', '/orders' and '/orders/' are the same endpoint. Grouping by raw text splits one endpoint's stats into slivers, making each look healthier or worse than it is.
+      - text: Use DISTINCT endpoint.
+        why: DISTINCT still treats the spellings as different.
+      - text: Nothing; 23 is the true number.
+        why: Look at the list; the duplicates differ only in case and trailing slashes.
+    takeaway: |
+      **Explore the grouping key first.** Dirty keys silently split groups.
 ---
 ## The scenario
 

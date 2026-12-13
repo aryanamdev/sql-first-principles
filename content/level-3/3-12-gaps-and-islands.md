@@ -94,6 +94,21 @@ keyidea:
   - "Deduplicate first (one row per day), or repeats break the arithmetic."
   - "Add `PARTITION BY entity` to the row_number and group by (entity, island id) for per-user streaks."
   - "Alternative: `lag()` to flag where a new run starts, then a running `sum` of the flags as the island id."
+reasoning:
+  - kind: bug
+    prompt: |
+      Login streaks use `day - row_number() OVER (PARTITION BY user_id ORDER BY day)` as the island key. Users who log in **twice on one day** get broken streaks. Why?
+    choices:
+      - text: "The duplicate day takes **two** row numbers, so the key shifts by one after it and the streak splits. Reduce to one row per user per day first (DISTINCT), then number."
+        correct: true
+        why: |
+          The trick works because consecutive days and consecutive row numbers rise together. Duplicates break the lockstep.
+      - text: row_number should be rank.
+        why: rank also leaves gaps after ties, which breaks the key the same way. dense_rank would work, but deduplicating states the intent.
+      - text: Dates can't be subtracted from integers.
+        why: "`date - integer` is valid in Postgres and gives a date."
+    takeaway: |
+      Gaps-and-islands needs **one row per step**. Deduplicate before numbering.
 ---
 ## Why
 

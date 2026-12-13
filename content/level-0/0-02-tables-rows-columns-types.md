@@ -34,6 +34,22 @@ keyidea:
   - Every column has a **type** (integer, numeric, text, date, timestamptz, boolean). The type is a promise about every value in that column.
   - "Types decide behaviour: `'10' < '9'` is true as text, `10 < 9` is false as numbers."
   - "`SELECT` works without a table: `SELECT 2 + 2;` is a calculator."
+reasoning:
+  - kind: bug
+    prompt: |
+      A sheet stores prices as **text**. Sorting puts ₹1000 before ₹999, and `'1000' < '999'` is true. Why?
+    sql: "SELECT '1000' < '999' AS as_text, 1000 < 999 AS as_numbers;"
+    choices:
+      - text: "Text compares **character by character** like a dictionary: '1' comes before '9', so '1000' sorts first."
+        correct: true
+        why: |
+          Types decide behaviour. As text, the first character decides; as numbers, the value does. Store prices in a numeric column and the problem disappears.
+      - text: Postgres has a bug with large numbers.
+        why: It's documented, intended behaviour for text.
+      - text: The comparison ignores the last digit.
+        why: "Every character is compared; the first difference ('1' vs '9') decides."
+    takeaway: |
+      Pick the column type for what the value **is**: numbers as numeric, dates as date. Wrong types fail silently.
 ---
 ## Why
 

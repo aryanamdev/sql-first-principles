@@ -36,6 +36,23 @@ keyidea:
   - '**SQL** is how you ask: you describe *what* you want, the database figures out *how* to get it.'
   - '`SELECT * FROM t;` means "every column, every row of table t".'
   - "Names must match exactly: `product` is not `products`."
+reasoning:
+  - kind: concept
+    prompt: |
+      A founder says: *"Our order spreadsheet works fine. Why move to a database?"* Which reason matters most once the business grows?
+    choices:
+      - text: Databases look more professional.
+        why: Appearance isn't the problem a database solves.
+      - text: "The database **enforces rules** on every write (types, required fields, valid references), lets many people write safely at once, and answers questions with queries instead of manual filtering."
+        correct: true
+        why: |
+          A spreadsheet accepts "two" in a quantity column and lets two people overwrite each other. A database rejects bad data at the door and keeps concurrent edits safe; SQL turns hour-long filtering into a one-line question.
+      - text: Spreadsheets can't hold more than a few hundred rows.
+        why: They hold millions. The limit is trust and safety, not size.
+      - text: Databases are always faster for every task.
+        why: For a quick one-off look at 50 rows a spreadsheet is fine. The win is correctness and scale over time.
+    takeaway: |
+      A database is valuable because it **protects** data (rules, concurrency) and **answers questions** about it, not because it stores rows.
 ---
 ## Why
 

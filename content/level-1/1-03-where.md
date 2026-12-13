@@ -46,6 +46,25 @@ keyidea:
   - "It runs right after `FROM`, **before** `SELECT`, so it filters rows, then `SELECT` picks columns."
   - "Comparisons: `=  <>  <  >  <=  >=`."
   - Text goes in single quotes and is matched **exactly**, case included.
+reasoning:
+  - kind: bug
+    prompt: |
+      Merchandising asks for Electronics products. This returns **0 rows**, though there are 6. Why?
+    sql: SELECT name FROM products WHERE category = 'electronics';
+    rows: 0
+    choices:
+      - text: "Text comparison is **case-sensitive**: 'electronics' is not equal to 'Electronics'."
+        correct: true
+        sql: SELECT name FROM products WHERE category = 'Electronics';
+        rows: 6
+        why: |
+          `=` compares exactly. Match the stored spelling, or normalise both sides (`lower(category) = 'electronics'`) when the data is messy.
+      - text: WHERE can't compare text columns.
+        why: It can; the comparison ran and found no exact match.
+      - text: Single quotes should be double quotes.
+        why: Double quotes mean a column name. Single quotes are right for text.
+    takeaway: |
+      0 rows with no error usually means the condition is **too exact**: check case, spaces and spelling in the data.
 ---
 ## Why
 

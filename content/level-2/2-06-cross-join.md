@@ -63,6 +63,22 @@ keyidea:
   - "Use it to build a **complete grid** (every day × every store), then LEFT JOIN real data onto it so empty cells show 0."
   - "`(VALUES (…), (…)) AS t(col)` makes a small inline table."
   - "A **self-join** is a table joined to itself under two aliases. `a.x < b.x` gives each pair once."
+reasoning:
+  - kind: fast
+    prompt: |
+      A ZipRide report takes ages and shows absurd totals. The FROM clause is `FROM trips, ratings` with no join condition. What happened?
+    sql: SELECT count(*) FROM trips, ratings;
+    choices:
+      - text: "A comma join with no condition is a **CROSS JOIN**: every trip paired with every rating, about 7.75 million rows."
+        correct: true
+        why: |
+          Rows = trips × ratings. Add the relationship: `JOIN ratings r ON r.trip_id = t.id`.
+      - text: The ratings table needs an index.
+        why: No index helps when the query asks for every combination.
+      - text: Commas in FROM are not allowed.
+        why: They are allowed, which is why the mistake is silent.
+    takeaway: |
+      Suddenly huge, slow results? Look for a **missing join condition**.
 ---
 ## Why
 

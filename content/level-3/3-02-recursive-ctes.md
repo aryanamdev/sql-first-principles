@@ -76,6 +76,21 @@ keyidea:
   - "Walk **down** a tree: `JOIN x ON child.parent_id = x.id`. Walk **up**: `JOIN x ON parent.id = x.parent_id`."
   - "Carry extra columns (depth, path, step) by computing them in both parts."
   - "Always make sure the step eventually returns no rows, or it loops forever (cycles in data, a missing WHERE)."
+reasoning:
+  - kind: concept
+    prompt: |
+      A recursive CTE walks the org chart down from the CEO. Someone accidentally sets the CEO's `manager_id` to an employee below them. What happens, and what's the guard?
+    choices:
+      - text: "The data now has a **cycle**: the walk loops forever (or until memory runs out). Carry a depth column and stop at a sensible limit, or track the visited path."
+        correct: true
+        why: |
+          Recursion stops only when a step adds no new rows. A cycle always adds rows. `WHERE depth < 20` (or `NOT id = ANY(path)`) guarantees an end.
+      - text: Postgres detects the cycle and stops automatically.
+        why: Only if you ask for it (`CYCLE` clause or your own path check). By default it keeps going.
+      - text: Nothing; recursion only visits each row once.
+        why: It visits whatever the recursive step returns, as many times as it returns it.
+    takeaway: |
+      Every recursive query needs a **guaranteed stop**: a depth limit or a visited-path check.
 ---
 ## Why
 

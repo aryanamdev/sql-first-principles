@@ -43,6 +43,25 @@ keyidea:
   - "You **write** `SELECT … FROM … WHERE … ORDER BY … LIMIT`."
   - "Postgres **runs** it as FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT."
   - "Translate the English question into those parts *before* typing."
+reasoning:
+  - kind: bug
+    prompt: |
+      This fails with *column "p" does not exist*. The alias is right there in SELECT. Why can't WHERE see it?
+    sql: SELECT name, price AS p FROM products WHERE p > 1000;
+    fails: true
+    choices:
+      - text: "Postgres runs **WHERE before SELECT**. When WHERE runs, the alias `p` hasn't been created yet."
+        correct: true
+        sql: SELECT name, price AS p FROM products WHERE price > 1000;
+        rows: 15
+        why: |
+          Logical order: FROM → WHERE → SELECT → ORDER BY. Repeat the expression in WHERE (or use a subquery/CTE). ORDER BY runs after SELECT, so it **can** use aliases.
+      - text: Aliases only work with double quotes.
+        why: Unquoted lower-case aliases work fine; the issue is timing, not quoting.
+      - text: "`p` is a reserved word."
+        why: It isn't; the same error appears with any alias name.
+    takeaway: |
+      Most "why doesn't this work?" moments are explained by the **run order**: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT.
 ---
 ## Why
 

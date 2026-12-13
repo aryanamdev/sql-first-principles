@@ -35,6 +35,24 @@ keyidea:
   - Names change and repeat; ids don't. That's why other tables point to `customers.id`, not to names.
   - "A key can be several columns: `order_items` is keyed by `(order_id, product_id)`."
   - A primary key guarantees unique **rows**, not unique **real-world things**. Duplicate people can still sneak in.
+reasoning:
+  - kind: tool
+    prompt: |
+      Which is the best **primary key** for a `customers` table?
+    choices:
+      - text: The customer's email
+        why: |
+          Emails change, some customers have none (NULL), and one person can sign up twice with different cases ('Asha@x.com' vs 'asha@x.com'). A key must never change and never be missing.
+      - text: The customer's name
+        why: Names repeat (two Asha Patels) and change. Not unique, not stable.
+      - text: "A generated id (`serial` / identity) with no business meaning"
+        correct: true
+        why: |
+          Unique, never NULL, never changes, and cheap to index and reference. Keep email as a separate column with its own UNIQUE rule if you need one.
+      - text: The phone number
+        why: People change numbers and share them. Same problems as email.
+    takeaway: |
+      A primary key must be **unique, never NULL and never change**. A meaningless generated id is usually the safest choice.
 ---
 ## Why
 

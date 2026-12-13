@@ -62,6 +62,25 @@ keyidea:
   - "Use it to **aggregate an aggregate**: per-group numbers inside, summary outside."
   - "The outer query can only see the inner query's output columns: name computed ones with AS."
   - "Read inside-out: what table does the inner query produce? Then what does the outer do with it?"
+reasoning:
+  - kind: bug
+    prompt: |
+      "Average trips per rider": which of these **does not work**?
+    choices:
+      - text: "`SELECT avg(count(*)) FROM trips GROUP BY rider_id`"
+        sql: SELECT avg(count(*)) FROM trips GROUP BY rider_id;
+        fails: true
+        correct: true
+        why: |
+          Aggregates can't be nested in one step: the counts don't exist yet when avg would run. Count per rider first (a derived table or CTE), then average.
+      - text: "`SELECT avg(n) FROM (SELECT rider_id, count(*) AS n FROM trips GROUP BY rider_id) AS per_rider`"
+        sql: SELECT avg(n) FROM (SELECT rider_id, count(*) AS n FROM trips GROUP BY rider_id) AS per_rider;
+        why: Works. Stage 1 counts per rider; stage 2 averages those counts.
+      - text: "`SELECT count(*)::numeric / count(DISTINCT rider_id) FROM trips`"
+        sql: SELECT count(*)::numeric / count(DISTINCT rider_id) FROM trips;
+        why: Works too, as long as you only need the mean. For a median or histogram you still need the per-rider stage.
+    takeaway: |
+      An aggregate of an aggregate needs **two stages**: per-group numbers, then a summary of them.
 ---
 ## Why
 

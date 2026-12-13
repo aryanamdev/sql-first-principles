@@ -84,6 +84,21 @@ keyidea:
   - "Monthly series: `generate_series` of dates, **range-joined** to subscriptions."
   - "An **upgrade** (end + same-day start) is not churn. Always exclude replacements."
   - "Churn rate = churned ÷ active at period start. Build numerator and denominator separately, then join."
+reasoning:
+  - kind: concept
+    prompt: |
+      An account ends its **starter** subscription and starts **pro** the same day. A churn report counts it as churned. Right or wrong?
+    choices:
+      - text: "Wrong. The **account** didn't leave; it upgraded. Churn is measured per account: churned only if no active subscription follows."
+        correct: true
+        why: |
+          Counting ended subscriptions inflates churn and hides expansion revenue. Ask "did the customer leave?", not "did a row end?".
+      - text: Right; any ended subscription is churn.
+        why: That's measuring rows, not customers.
+      - text: It depends on the MRR difference.
+        why: The MRR difference is expansion; the account still didn't churn.
+    takeaway: |
+      Define metrics by the **business entity** (the customer), not by whatever rows change.
 ---
 ## Why
 

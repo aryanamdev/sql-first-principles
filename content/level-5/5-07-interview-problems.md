@@ -87,6 +87,25 @@ keyidea:
   - "Median: `percentile_cont(0.5) WITHIN GROUP (ORDER BY x)`; aggregate first if x is per-entity."
   - "Top-N per group: aggregate → `rank()`/`row_number()` with PARTITION BY → filter in outer query."
   - "Say your assumptions out loud: ties? NULLs? time zone? Interviewers grade the questions you ask."
+reasoning:
+  - kind: better
+    prompt: |
+      "Find the second-highest price." Which answer does an interviewer want?
+    choices:
+      - text: "`ORDER BY price DESC OFFSET 1 LIMIT 1`"
+        sql: SELECT price FROM products ORDER BY price DESC OFFSET 1 LIMIT 1;
+        why: If two products share the top price, this returns the top price again. Ties break it.
+      - text: "`dense_rank() OVER (ORDER BY price DESC)` and keep rank 2"
+        correct: true
+        sql: |
+          SELECT DISTINCT price FROM (
+            SELECT price, dense_rank() OVER (ORDER BY price DESC) AS r FROM products WHERE price IS NOT NULL) t
+          WHERE r = 2;
+        why: Ties share a rank, NULLs are excluded, and it generalises to the Nth. Say why out loud; that's what's being tested.
+      - text: "`SELECT max(price) - 1 FROM products`"
+        why: That's arithmetic on the top price, not a price anyone has.
+    takeaway: |
+      Interviewers test **edge cases** (ties, NULLs, N > count). Name them before writing the query.
 ---
 ## Why
 
