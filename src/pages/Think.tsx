@@ -10,6 +10,7 @@ const mdInline = (s: string) => ({ __html: marked.parseInline(s, { async: false 
 
 export const KIND_LABEL: Record<Reasoning['kind'], string> = {
   better: 'Which is better?', bug: 'Spot the bug', tool: 'Pick the tool', fast: 'Make it fast', concept: 'Think it through',
+  frame: 'Frame the question', ai: 'Review the AI',
 }
 
 type Run = { result?: Result; error?: string; ms: number }

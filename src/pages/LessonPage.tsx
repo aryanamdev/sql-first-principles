@@ -20,10 +20,10 @@ import { checkpointPrompt, introFrames, outroFrames } from '../narration'
 const md = (s: string) => ({ __html: marked.parse(s, { async: false }) })
 const mdInline = (s: string) => ({ __html: marked.parseInline(s, { async: false }) })
 
-type SchemaCol = { table: string; col: string; type: string; pk: boolean; fk: string | null }
+export type SchemaCol = { table: string; col: string; type: string; pk: boolean; fk: string | null }
 type Out = { result?: Result; error?: string; explain?: string | null }
 
-const SCHEMA_SQL = `
+export const SCHEMA_SQL = `
 SELECT c.relname, a.attname, format_type(a.atttypid, a.atttypmod),
   EXISTS (SELECT 1 FROM pg_constraint p WHERE p.conrelid = c.oid AND p.contype = 'p' AND a.attnum = ANY(p.conkey)),
   (SELECT f.relname FROM pg_constraint p JOIN pg_class f ON f.oid = p.confrelid
@@ -31,8 +31,8 @@ SELECT c.relname, a.attname, format_type(a.atttypid, a.atttypmod),
 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace JOIN pg_attribute a ON a.attrelid = c.oid
 WHERE n.nspname = 'public' AND c.relkind = 'r' AND a.attnum > 0 AND NOT a.attisdropped
 ORDER BY c.relname, a.attnum`
-const toSchema = (r: Result) => r.rows.map(([table, col, type, pk, fk]) => ({ table, col, type, pk, fk }) as SchemaCol)
-const TIMEOUT_S = 20
+export const toSchema = (r: Result) => r.rows.map(([table, col, type, pk, fk]) => ({ table, col, type, pk, fk }) as SchemaCol)
+export const TIMEOUT_S = 20
 
 /** Which dataset tables a piece of SQL reads, in order of first mention. */
 export function tablesIn(sql: string, tables: string[]) {
@@ -311,7 +311,7 @@ function Outline({ cur, onClose }: { cur: number; onClose: () => void }) {
   )
 }
 
-function ResultTable({ r, max = 200, marks, mark }: { r: Result; max?: number; marks?: Set<number>; mark?: string }) {
+export function ResultTable({ r, max = 200, marks, mark }: { r: Result; max?: number; marks?: Set<number>; mark?: string }) {
   if (!r.cols.length) return <p className="muted">{r.message}</p>
   return (
     <div className="result">
@@ -328,7 +328,7 @@ function ResultTable({ r, max = 200, marks, mark }: { r: Result; max?: number; m
   )
 }
 
-function Compare({ g, ordered, dml }: { g: Grade; ordered: boolean; dml: boolean }) {
+export function Compare({ g, ordered, dml }: { g: Grade; ordered: boolean; dml: boolean }) {
   const { extra, missing } = diffRows(g.compared, g.want, ordered)
   return (
     <details className="compare">

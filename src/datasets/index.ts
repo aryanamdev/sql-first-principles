@@ -3,6 +3,7 @@ import rides from './rides.sql?raw'
 import saas from './saas.sql?raw'
 import bank from './bank.sql?raw'
 import logs from './logs.sql?raw'
+import qcommerce from './qcommerce.sql?raw'
 
 export type Dataset = { name: string; about: string; starter: string; sql: string }
 
@@ -27,5 +28,9 @@ export const DATASETS: Record<string, Dataset> = {
   logs: {
     name: 'API logs', sql: logs, starter: 'SELECT * FROM requests LIMIT 10;',
     about: 'Two weeks of web API traffic, 1–14 March 2024: requests (one row per HTTP call) and errors (one row per server error).',
+  },
+  qcommerce: {
+    name: 'Fetchly', sql: qcommerce, starter: 'SELECT * FROM orders LIMIT 10;',
+    about: 'A 10-minute grocery delivery startup, Jan–Mar 2024: dark_stores, riders, customers, products, orders, order_items, deliveries, refunds. Timestamps in UTC; the business runs on India time.',
   },
 }

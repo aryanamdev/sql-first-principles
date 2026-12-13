@@ -8,7 +8,7 @@ import { Icon } from '../ui/Icon'
 import { Watch } from '../viz/Viz'
 import { trailerSources, vizSources } from '../Lesson'
 import { PAGES } from '../Reference'
-import { ProgressRing, TOTAL_EXERCISES } from './Home'
+import { ProgressRing, TOTAL_EXERCISES, exercisesDone } from './Home'
 
 const LEVEL_BLURB = [
   'What a database is, tables and keys, and how a query is a question.',
@@ -39,7 +39,7 @@ export function Course({ slug }: { slug: string }) {
   )
 
   const hours = Math.round(LESSONS.reduce((n, l) => n + minutes(l.exercises.length), 0) / 60)
-  const pct = done.length / TOTAL_EXERCISES
+  const pct = exercisesDone(done) / TOTAL_EXERCISES
   const toggle = (lv: number) => setOpen(open.includes(lv) ? open.filter((x) => x !== lv) : [...open, lv])
 
   return (
@@ -64,7 +64,7 @@ export function Course({ slug }: { slug: string }) {
         </div>
         <aside className="card progress-card">
           <ProgressRing value={pct} size={96} stroke={8} />
-          <div><b className="tnum">{done.length}</b> / {TOTAL_EXERCISES} exercises</div>
+          <div><b className="tnum">{exercisesDone(done)}</b> / {TOTAL_EXERCISES} exercises</div>
           <div className="muted small">{LESSONS.filter((l) => isLessonDone(l, done)).length} lessons complete</div>
         </aside>
       </section>

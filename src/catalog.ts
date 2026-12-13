@@ -33,3 +33,31 @@ export const COURSES: Course[] = [
 ]
 
 export const minutes = (exercises: number) => 6 + exercises * 4 // rough reading + practice time per lesson
+
+// Role tracks: what learners actually want to become. Each pulls modules (courses and job simulations).
+export type Module = { title: string; course?: string; sim?: string } // a link target when live
+export type Track = { slug: string; title: string; status: 'live' | 'soon'; pitch: string; modules: Module[] }
+
+export const TRACKS: Track[] = [
+  {
+    slug: 'data-analyst', title: 'Data Analyst', status: 'live',
+    pitch: 'Turn vague business questions into metrics, queries and decisions a manager acts on.',
+    modules: [
+      { title: 'SQL from first principles', course: 'sql' },
+      { title: 'Job simulation: Fetchly (quick commerce)', sim: 'fetchly' },
+      { title: 'Metrics and business sense' },
+      { title: 'Statistics you actually use' },
+      { title: 'Dashboards and writing for decisions' },
+    ],
+  },
+  {
+    slug: 'backend', title: 'Backend Engineer', status: 'soon',
+    pitch: 'Data structures as engineering decisions, APIs, and systems that stay up. Interview-ready at the end.',
+    modules: [{ title: 'Data structures & algorithms' }, { title: 'SQL from first principles', course: 'sql' }, { title: 'Networking & HTTP' }, { title: 'System design' }, { title: 'Web security' }, { title: 'Distributed systems' }],
+  },
+  {
+    slug: 'ai-product', title: 'AI-era Product & Ops Analyst', status: 'soon',
+    pitch: 'Metrics, experiments and AI tools: judge what AI produces and turn it into decisions.',
+    modules: [{ title: 'SQL from first principles', course: 'sql' }, { title: 'How LLMs work' }, { title: 'AI engineering: RAG & agents' }, { title: 'A/B tests and experiments' }, { title: 'Writing memos' }],
+  },
+]

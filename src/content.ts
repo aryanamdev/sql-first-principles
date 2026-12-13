@@ -17,7 +17,7 @@ export type Choice = {
   fails?: boolean // asserted by tests: the query raises an error
 }
 export type Reasoning = {
-  kind: 'better' | 'bug' | 'tool' | 'fast' | 'concept'
+  kind: 'better' | 'bug' | 'tool' | 'fast' | 'concept' | 'frame' | 'ai'
   prompt: string
   sql?: string // the query under discussion (runnable)
   rows?: number

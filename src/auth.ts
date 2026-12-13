@@ -58,3 +58,44 @@ export async function saveProgress(exercises: string[]) {
     .upsert(exercises.map((exercise) => ({ exercise })), { onConflict: 'user_id,exercise', ignoreDuplicates: true })
   if (error) throw error
 }
+
+// ── Proof of work ─────────────────────────────────────────────
+// Each closed ticket is saved locally (localStorage "work:<company>/<ticket>") and, when signed in, to `proofs`.
+// A public page exists only if the learner publishes a profile; anyone can read it via the public_proof(slug) function.
+export type Work = { query: string; memo: string; at: string }
+export type Profile = { slug: string; display_name: string; headline: string | null; published: boolean }
+export type PublicProof = { name: string; headline: string | null; entries: { sim: string; ticket: string; query: string; memo: string; updated_at: string }[] }
+
+const workKey = (sim: string, ticket: string) => `work:${sim}/${ticket}`
+export const loadWork = (sim: string, ticket: string): Work | null => JSON.parse(localStorage.getItem(workKey(sim, ticket)) ?? 'null')
+export function saveWork(sim: string, ticket: string, patch: Partial<Work>) {
+  const w = { query: '', memo: '', ...loadWork(sim, ticket), ...patch, at: new Date().toISOString() }
+  localStorage.setItem(workKey(sim, ticket), JSON.stringify(w))
+  return w
+}
+
+/** Upload every closed ticket in this browser to the account. */
+export async function uploadProofs(entries: { sim: string; ticket: string; work: Work }[]) {
+  if (!entries.length) return
+  const { error } = await supabase!.from('proofs').upsert(
+    entries.map((e) => ({ sim: e.sim, ticket: e.ticket, query: e.work.query.slice(0, 8000), memo: e.work.memo.slice(0, 8000), updated_at: e.work.at })),
+    { onConflict: 'user_id,sim,ticket' })
+  if (error) throw error
+}
+
+export async function getProfile(): Promise<Profile | null> {
+  const { data, error } = await supabase!.from('profiles').select('slug, display_name, headline, published').maybeSingle()
+  if (error) throw error
+  return data
+}
+
+export async function saveProfile(p: Profile) {
+  const { error } = await supabase!.from('profiles').upsert(p, { onConflict: 'user_id' })
+  if (error) throw new Error(error.code === '23505' ? 'That link is taken. Try another.' : error.message)
+}
+
+export async function fetchPublicProof(slug: string): Promise<PublicProof | null> {
+  const { data, error } = await supabase!.rpc('public_proof', { p_slug: slug })
+  if (error) throw error
+  return data
+}

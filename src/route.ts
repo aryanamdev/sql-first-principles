@@ -1,6 +1,7 @@
 // Tiny router: every page, lesson, exercise and sandbox dataset has a shareable URL.
 import { useEffect, useState } from 'react'
 import type { Lesson } from './content'
+import { SIMS } from './sims'
 
 export type Route =
   | { kind: 'home' }
@@ -10,6 +11,10 @@ export type Route =
   | { kind: 'page'; slug: string }
   | { kind: 'signin' }
   | { kind: 'account' }
+  | { kind: 'jobs' } // job simulations
+  | { kind: 'sim'; company: string }
+  | { kind: 'ticket'; company: string; ticket: string }
+  | { kind: 'proof'; slug?: string } // your proof of work (no slug) or someone's public one
 
 export const PAGE_SLUGS = ['notes', 'cheat-sheet', 'gotchas', 'patterns', 'privacy'] as const
 
@@ -29,6 +34,15 @@ export function parse(path: string, lessons: Lesson[], datasets: string[]): Rout
     return { kind: 'lesson', index, tab }
   }
   if (a === 'sandbox') return { kind: 'sandbox', ds: datasets.includes(b) ? b : datasets[0] }
+  if (a === 'jobs') {
+    if (!b) return { kind: 'jobs' }
+    const co = SIMS.find((x) => x.slug === b)
+    if (!co || d) return null
+    if (!c) return { kind: 'sim', company: co.slug }
+    return co.tickets.some((t) => t.id === c) ? { kind: 'ticket', company: co.slug, ticket: c } : { kind: 'sim', company: co.slug }
+  }
+  if (a === 'proof' && !b) return { kind: 'proof' }
+  if (a === 'p' && b && /^[a-z0-9-]{3,40}$/.test(b) && !c) return { kind: 'proof', slug: b }
   if (a === 'signin' && !b) return { kind: 'signin' }
   if (a === 'account' && !b) return { kind: 'account' }
   if ((PAGE_SLUGS as readonly string[]).includes(a) && !b) return { kind: 'page', slug: a }
@@ -44,6 +58,10 @@ export function toPath(r: Route, lessons: Lesson[]): string {
     case 'signin': return '/signin'
     case 'account': return '/account'
     case 'page': return `/${r.slug}`
+    case 'jobs': return '/jobs'
+    case 'sim': return `/jobs/${r.company}`
+    case 'ticket': return `/jobs/${r.company}/${r.ticket}`
+    case 'proof': return r.slug ? `/p/${r.slug}` : '/proof'
   }
 }
 

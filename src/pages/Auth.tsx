@@ -4,7 +4,7 @@ import { deleteAccount, PROVIDERS, signIn, signOut, supabase, type Provider } fr
 import { LEVELS } from '../content'
 import { GithubMark, GoogleMark, Icon } from '../ui/Icon'
 import { Avatar, displayName } from '../ui/TopBar'
-import { ProgressRing, TOTAL_EXERCISES } from './Home'
+import { ProgressRing, TOTAL_EXERCISES, exercisesDone } from './Home'
 
 const LABEL: Record<Provider, string> = { github: 'GitHub', google: 'Google' }
 
@@ -58,7 +58,7 @@ export function AccountPage() {
   )
 
   const providers = (user.app_metadata?.providers as string[] | undefined) ?? [user.app_metadata?.provider as string]
-  const pct = done.length / TOTAL_EXERCISES
+  const pct = exercisesDone(done) / TOTAL_EXERCISES
 
   return (
     <main className="page">
@@ -77,7 +77,7 @@ export function AccountPage() {
         <div className="card progress-overview">
           <ProgressRing value={pct} size={110} stroke={9} />
           <dl className="kpis">
-            <div><dt>Exercises solved</dt><dd className="tnum">{done.length}<small> / {TOTAL_EXERCISES}</small></dd></div>
+            <div><dt>Exercises solved</dt><dd className="tnum">{exercisesDone(done)}<small> / {TOTAL_EXERCISES}</small></dd></div>
             <div><dt>Lessons complete</dt><dd className="tnum">{LESSONS.filter((l) => isLessonDone(l, done)).length}<small> / {LESSONS.length}</small></dd></div>
             <div><dt>Capstones</dt><dd className="tnum">{LESSONS.filter((l) => l.capstone && isLessonDone(l, done)).length}<small> / {LESSONS.filter((l) => l.capstone).length}</small></dd></div>
           </dl>
