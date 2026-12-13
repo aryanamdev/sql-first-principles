@@ -116,7 +116,7 @@ export function Watch({ title, sources, before = [], after = [], checkpoint, onC
         <div className="watch-head">
           <div>
             <span className="eyebrow">Watch · scene {cur.s + 1} of {scenes.length}</span><h3>{title}</h3>
-            {voiceOn && narrator !== undefined && <small className="narrator">{narrator ? `Narrated by ${narrator}` : 'No voice available in this browser, showing captions only'}</small>}
+            {voiceOn && narrator !== undefined && <small className="narrator">{narrator === 'recorded' ? 'Narrated with background music · toggle either below' : narrator ? `Narrated by ${narrator}` : 'No voice available in this browser, showing captions only'}</small>}
           </div>
           <button className="icon-btn" onClick={close} aria-label="Close player"><Icon name="x" /></button>
         </div>

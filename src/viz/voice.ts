@@ -86,7 +86,7 @@ function voicesReady(): Promise<boolean> {
 
 /** The voice narration will use, for display ("Narrated by …"). */
 export async function narratorName() {
-  if (Object.keys(await loadClips()).length) return 'recorded narration'
+  if (Object.keys(await loadClips()).length) return 'recorded'
   return (await voicesReady()) ? pickVoice()?.name ?? null : null
 }
 
