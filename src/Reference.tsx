@@ -4,12 +4,16 @@ import { LEVELS, type Lesson } from './content'
 import cheatsheet from './reference/cheatsheet.md?raw'
 import patterns from './reference/patterns.md?raw'
 import privacy from './reference/privacy.md?raw'
+import guide from '../docs/learner-guide.md?raw'
+import colleges from '../docs/colleges.md?raw'
 
 export const PAGES = [
   { slug: 'notes', title: 'Notes', blurb: 'Every lesson\'s key ideas, by level. Made for revision.' },
   { slug: 'cheat-sheet', title: 'Cheat sheet', blurb: 'Syntax on one printable page.' },
   { slug: 'gotchas', title: 'Gotchas', blurb: 'Every trap from the course, in one place.' },
   { slug: 'patterns', title: 'Patterns', blurb: 'Reusable query templates, each with when to use it and when not to.' },
+  { slug: 'guide', title: 'How it works', blurb: 'The method, job simulations, proof of work, and FAQ.' },
+  { slug: 'colleges', title: 'For colleges', blurb: 'Placement cells: a free 2-week pilot for one batch.' },
   { slug: 'privacy', title: 'Privacy', blurb: 'What we store if you sign in, and how to delete it.', hidden: true },
 ] as const
 
@@ -74,6 +78,8 @@ export function Reference({ page, lessons, open }: { page: string; lessons: Less
 
       {page === 'cheat-sheet' && <div className="prose cheatsheet" dangerouslySetInnerHTML={md(stripDatasetTags(cheatsheet))} />}
       {page === 'privacy' && <div className="prose" dangerouslySetInnerHTML={md(privacy)} />}
+      {page === 'guide' && <div className="prose" dangerouslySetInnerHTML={md(guide.replace(/^# .*\n/, ''))} />}
+      {page === 'colleges' && <div className="prose" dangerouslySetInnerHTML={md(colleges.replace(/^# .*\n/, ''))} />}
       {page === 'patterns' && <div className="prose" dangerouslySetInnerHTML={md(stripDatasetTags(patterns))} />}
     </div>
   )

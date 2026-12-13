@@ -1,0 +1,180 @@
+# Authoring guide
+
+Everything learners see is plain files: Markdown with YAML frontmatter. The app and the tests read them directly. No CMS, no database.
+
+House rules for all content:
+
+- **Logic over syntax.** Every piece answers why, what and how. Prefer "which is better, and why" over "type this".
+- **Real numbers only.** Any number you quote must come from the dataset; the tests check every query and row count you claim.
+- **No em dashes.** Use commas, colons or full stops.
+- In YAML, a one-line value containing `": "` must be in double quotes. Use `|` block strings for anything long.
+
+## 1. A lesson (`content/level-N/N-NN-slug.md`)
+
+```yaml
+---
+level: 2
+title: "LEFT JOIN: keep everyone, even without a match"
+dataset: rides            # optional, default ecommerce
+example: |                # shown in the editor's "Try it" tab
+  SELECT …;
+predict:                  # optional checkpoint before practice
+  question: "How many rows will this return?"
+  sql: |
+    SELECT …;
+  kind: rowcount          # rowcount | value | error
+exercises:
+  - prompt: |             # a stakeholder-style request
+      …
+    solution: |           # graded by comparing result sets
+      SELECT …;
+    ordered: true         # only when row order matters
+    hints: ["…", "…", "…"]
+    explain: |
+      Why the solution works.
+keyidea: ["…", "…"]
+reasoning: [ … ]          # Think exercises, see section 3
+video: { … }              # the video script, see section 2
+---
+## Why
+## What   (include a ```viz block for the animation)
+## How
+## Gotcha
+```
+
+The animation is a ` ```viz ` block in the body (types: join, filter, groupby, window, union, timeline, pipeline, steps). See existing lessons for each type.
+
+## 2. A video script (`video:` in the lesson)
+
+The video has its own script, written to be heard, separate from the lesson text. Short text on screen, a conversational line spoken over it.
+
+```yaml
+video:
+  why:
+    - show: "Revenue doubled. Nobody sold more."      # on screen, a few words
+      say: "Finance runs the revenue report, and …"   # spoken, 1 to 3 sentences
+  how:
+    - show: "Aggregate first, then join"
+      say: "The fix is simple. …"
+      code: |                                          # optional code card
+        SELECT …;
+  recap:
+    - show: "Aggregate before you join"
+      say: "If a total looks a clean multiple too big, …"
+```
+
+The animated scenes (the "what") play between `why` and `how`, narrated by their captions. Write `say` lines the way you'd explain it to a friend: short sentences, no symbols, numbers in words where it reads better.
+
+Record narration after changing any line:
+
+```bash
+npm run voice:record
+```
+
+It records only new or changed lines with Kokoro (local) into `public/voice/`. Commit that folder.
+
+## 3. A reasoning exercise ("Think")
+
+```yaml
+reasoning:
+  - kind: bug               # better | bug | tool | fast | concept | frame | ai
+    prompt: |
+      Why does this return 55 rows instead of 60?
+    sql: |                  # optional evidence the learner can run
+      SELECT …;
+    rows: 55                # optional: tests assert the row count
+    fails: true             # optional: tests assert it errors
+    choices:
+      - text: "…"
+        correct: true       # exactly one
+        why: |
+          Explains the principle, not just the fix.
+        sql: |              # optional: the fixed query, runnable
+          SELECT …;
+        rows: 60
+      - text: "A plausible wrong idea"
+        why: "Why it's wrong."
+    takeaway: |
+      The one sentence to remember.
+```
+
+Good wrong choices are mistakes real people make. Each `why` should teach something even when the learner picks it.
+
+## 4. A dataset (`src/datasets/<name>.sql`)
+
+A deterministic seed script (use `setseed`) that creates tables and fills them with realistic, messy data, then register it in `src/datasets/index.ts`. Plant stories on purpose: a new store that's slow, an outage, a sync bug, values typed many ways, time zones. Those stories become tickets.
+
+Snapshots are built automatically on deploy (`npm run snapshots` locally).
+
+Tip: in a `LATERAL` subquery, reference the outer row (`AND g > 0`) or Postgres runs `random()` once for every row.
+
+## 5. A job simulation (`sims/<company>/`)
+
+```
+sims/fetchly/
+  company.md                  # who the company is + onboarding note
+  01-slower-deliveries.md     # tickets, in order
+  02-refund-cost.md
+```
+
+`company.md`:
+
+```yaml
+---
+name: Fetchly
+tagline: Groceries in 10 minutes …
+industry: Quick commerce
+dataset: qcommerce
+role: Junior Data Analyst
+manager: { name: Priya Raman, role: Head of Analytics }
+---
+Welcome note in Markdown: how work arrives, and where the data is messy.
+```
+
+A ticket:
+
+```yaml
+---
+title: Are deliveries getting slower?
+from: { name: Vikram Sethi, role: VP Operations }
+free: true                    # the first tickets are free
+brief: |                      # deliberately vague, like a real message
+  …
+frame: { kind: frame, … }     # a reasoning exercise: pick the right metric/definition
+task:                         # the precise version, graded by result comparison
+  prompt: |
+  solution: |
+  ordered: true
+  hints: [ … ]
+review: { kind: ai, … }       # an AI-written query or conclusion with a costly flaw
+memo:
+  prompt: |
+  rubric: [ "First line answers the question", … ]   # 3 to 5 checks
+  sample: |                   # how a senior analyst would answer, with real numbers
+---
+Data notes for this ticket (Markdown).
+```
+
+Design each ticket around one judgement call. The concept is needed but never named in the brief.
+
+### Checklist for a new company
+
+1. Pick a business and 5 to 8 decisions people in it make every week.
+2. Write the dataset with those stories planted; explore it until the numbers tell the stories clearly.
+3. Write the tickets; compute every number you quote from the data.
+4. `npx vitest run` until green (tests check every query, row count and the one-correct-answer rule).
+5. Play it end to end in the browser.
+6. Record how long each step took here, so the next company is faster.
+
+| Step | Fetchly (first company) |
+|---|---|
+| Dataset | about 1 hour, including two tuning passes |
+| 6 tickets | about 2 hours |
+| Engine (one-time) | about 3 hours |
+
+## Checks before you ship
+
+```bash
+npx tsc --noEmit
+npx vitest run
+```

@@ -1,6 +1,8 @@
-# SQL from First Principles
+# First Principles
 
-Interactive SQL course that runs entirely in the browser (real Postgres via PGlite). No backend.
+**Docs:** product, learner guide, colleges, authoring, architecture and security are in [docs/](docs/README.md).
+
+Learn from first principles, work on real problems, leave with proof. An SQL course and analyst job simulations that run entirely in the browser (real Postgres via PGlite), with optional Supabase accounts.
 
 **Live:** https://learn-first-principles.vercel.app (every push to `main` redeploys on Vercel).
 
