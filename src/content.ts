@@ -26,6 +26,10 @@ export type Reasoning = {
   takeaway: string
 }
 
+/** One beat of a lesson video: short text on screen, a conversational line spoken over it. */
+export type Beat = { show: string; say: string; code?: string }
+export type VideoScript = { why: Beat[]; how?: Beat[]; recap?: Beat[] }
+
 export type Lesson = {
   id: string // from filename, e.g. "1-03-where"
   level: number
@@ -37,6 +41,7 @@ export type Lesson = {
   capstone?: boolean
   keyidea: string[]
   reasoning?: Reasoning[]
+  video?: VideoScript // the narrated video's own script (why, how, recap)
   body: string // markdown: ## Why / ## What / ## How
   gotcha: string // markdown after "## Gotcha"
 }

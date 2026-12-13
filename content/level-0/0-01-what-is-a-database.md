@@ -53,6 +53,25 @@ reasoning:
         why: For a quick one-off look at 50 rows a spreadsheet is fine. The win is correctness and scale over time.
     takeaway: |
       A database is valuable because it **protects** data (rules, concurrency) and **answers questions** about it, not because it stores rows.
+video:
+  why:
+    - show: "Every business starts with a spreadsheet"
+      say: "Almost every business starts the same way. One spreadsheet, one row per order. And honestly? For a while, it works."
+    - show: "Then it breaks, quietly"
+      say: "Then two people edit it at the same time, and one overwrites the other. Someone types the word two into a number column, and every total after it is wrong. Nobody gets an error. The numbers are just quietly broken."
+    - show: "Holding data is not the hard part"
+      say: "So here's the first principle. Storing data is easy. Any file can do that. The hard part is protecting it, and asking it questions. That's exactly what a database is for."
+  how:
+    - show: "Your first question"
+      say: "In a database, you don't scroll and filter. You ask. This line says: give me every column, from the products table. That's it. The database does the work."
+      code: SELECT * FROM products;
+    - show: "Describe the result, not the steps"
+      say: "Notice what you didn't say. No loops, no step by step instructions. You describe the result you want, and the database figures out how to get it. That idea runs through all of SQL."
+  recap:
+    - show: "A database protects data"
+      say: "So, remember. A database enforces rules on every write, so bad data never gets in."
+    - show: "And answers questions"
+      say: "And it answers questions in SQL, where you describe what you want, not how to find it."
 ---
 ## Why
 

@@ -50,6 +50,24 @@ reasoning:
         why: "Every character is compared; the first difference ('1' vs '9') decides."
     takeaway: |
       Pick the column type for what the value **is**: numbers as numeric, dates as date. Wrong types fail silently.
+video:
+  why:
+    - show: "2499, ₹2,499, 2499.00, TBD"
+      say: "Look at this price column from an old spreadsheet. Twenty four ninety nine, written four different ways, and one that just says TBD. Now try to add them up. You can't."
+    - show: "Rules belong to the column"
+      say: "The fix is not to be more careful. The fix is to make the column itself refuse bad values. That's what a type does."
+  how:
+    - show: "A table has a shape"
+      say: "A table is a fixed shape. Columns say what kind of value is allowed. Rows are the actual facts, one per line."
+      code: SELECT * FROM order_items;
+    - show: "Types change behaviour"
+      say: "And types aren't just labels. As text, one thousand sorts before nine ninety nine, because it starts with a one. As a number, it doesn't. Same characters, different meaning."
+      code: "SELECT '1000' < '999', 1000 < 999;"
+  recap:
+    - show: "Every column has one type"
+      say: "Remember. Every column has a type, and the database checks it on every single write."
+    - show: "Pick the type for what the value is"
+      say: "Numbers as numbers, dates as dates, money as numeric. Get this right, and a whole class of bugs never happens."
 ---
 ## Why
 

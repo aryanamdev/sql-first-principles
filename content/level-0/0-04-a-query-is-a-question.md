@@ -62,6 +62,28 @@ reasoning:
         why: It isn't; the same error appears with any alias name.
     takeaway: |
       Most "why doesn't this work?" moments are explained by the **run order**: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT.
+video:
+  why:
+    - show: "Nobody asks for SQL"
+      say: "Nobody at work ever asks you for a SQL query. They ask a question. What are our three most expensive sports products?"
+    - show: "Your real job is translation"
+      say: "So your real job isn't typing SQL. It's translation. Turning a fuzzy question into a precise one. Which table? Which rows? Which columns? In what order? How many?"
+  how:
+    - show: "Five questions, five clauses"
+      say: "Each of those questions maps to one clause. From picks the table. Where picks the rows. Select picks the columns. Order by sorts. Limit cuts it down."
+      code: |
+        SELECT name, price
+        FROM products
+        WHERE category = 'Sports'
+        ORDER BY price DESC
+        LIMIT 3;
+    - show: "Written order is not run order"
+      say: "Now, the twist. You write select first, but the database runs from first. It finds the table, filters the rows, and only then picks columns. Keep that run order in your head, and most confusing errors start making sense."
+  recap:
+    - show: "Translate before you type"
+      say: "Remember. Translate the question first: table, rows, columns, order, how many."
+    - show: "FROM, WHERE, SELECT, ORDER BY, LIMIT"
+      say: "And the database runs from, then where, then select, then order by, then limit."
 ---
 ## Why
 

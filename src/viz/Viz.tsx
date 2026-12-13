@@ -4,6 +4,7 @@ import { compile, type Frame, type VTable, type Val } from './compile'
 import { Icon } from '../ui/Icon'
 import { canSpeak, narratorName, speak, stopSpeaking } from './voice'
 import { narrationLine } from '../narration'
+import { startMusic, stopMusic } from './music'
 
 // How long a frame stays on screen: enough time to read its caption.
 const frameMs = (f: Frame, speed: number) => Math.min(5200, Math.max(1500, 900 + f.caption.length * 38)) / speed
@@ -67,6 +68,12 @@ export function Watch({ title, sources, before = [], after = [], checkpoint, onC
   useEffect(() => { narratorName().then(setNarrator) }, [])
 
   useEffect(() => localStorage.setItem('voice', voiceOn ? '1' : '0'), [voiceOn])
+  const [musicOn, setMusicOn] = useState(() => localStorage.getItem('music') !== '0')
+  useEffect(() => {
+    localStorage.setItem('music', musicOn ? '1' : '0')
+    if (musicOn && playing) startMusic(); else stopMusic()
+  }, [musicOn, playing])
+  useEffect(() => () => stopMusic(), [])
 
   // Advance: after the narration finishes (voice on) or after reading time (voice off). Checkpoints wait for the learner.
   useEffect(() => {
@@ -101,7 +108,7 @@ export function Watch({ title, sources, before = [], after = [], checkpoint, onC
   const cur = flat[i]
   const sceneStart = (s: number) => flat.findIndex((x) => x.s === s)
   const pct = (i / Math.max(1, last)) * 100
-  const close = () => { stopSpeaking(); onClose() }
+  const close = () => { stopSpeaking(); stopMusic(); onClose() }
 
   return (
     <div className="watch-backdrop" onPointerDown={(e) => { if (e.target === e.currentTarget) close() }}>
@@ -145,6 +152,9 @@ export function Watch({ title, sources, before = [], after = [], checkpoint, onC
               <Icon name={voiceOn ? 'volume' : 'mute'} />
             </button>
           )}
+          <button className={`icon-btn ${musicOn ? 'on' : ''}`} onClick={() => setMusicOn(!musicOn)} aria-pressed={musicOn} aria-label={musicOn ? 'Turn background music off' : 'Turn background music on'} title={musicOn ? 'Music on' : 'Music off'}>
+            <Icon name="music" />
+          </button>
           <button className="btn btn-ghost btn-sm tnum" onClick={() => setSpeed(speed === 1 ? 1.25 : speed === 1.25 ? 0.85 : 1)} aria-label="Playback speed">{speed}×</button>
         </div>
       </div>
@@ -159,6 +169,7 @@ export function Stage({ frame }: { frame: Frame }) {
     <div className="title-card" key={frame.text.title}>
       {frame.text.kicker && <span className="eyebrow">{frame.text.kicker}</span>}
       <h2>{frame.text.title}</h2>
+      {frame.text.code && <pre className="card-code"><code>{frame.text.code.trim()}</code></pre>}
       {frame.text.lines && <ul>{frame.text.lines.map((l, i) => <li key={i} style={{ animationDelay: `${i === frame.text!.lines!.length - 1 ? 0.15 : 0}s` }}>{l}</li>)}</ul>}
     </div>
   )

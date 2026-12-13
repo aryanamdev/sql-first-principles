@@ -34,6 +34,7 @@ const PATHS: Record<string, string> = {
   bookmark: 'M6 3h12v18l-6-4-6 4z',
   chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
   volume: 'M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',
+  music: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
   mute: 'M4 9h4l5-4v14l-5-4H4zM17 9.5l5 5M22 9.5l-5 5',
 }
 

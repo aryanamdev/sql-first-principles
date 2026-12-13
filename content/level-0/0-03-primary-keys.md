@@ -53,6 +53,25 @@ reasoning:
         why: People change numbers and share them. Same problems as email.
     takeaway: |
       A primary key must be **unique, never NULL and never change**. A meaningless generated id is usually the safest choice.
+video:
+  why:
+    - show: "Which Aarav Sharma?"
+      say: "A customer calls support. Look up Aarav Sharma, they say. Easy. Except there are three of them."
+    - show: "Names repeat. Emails change."
+      say: "Names repeat. People change their email. Products get renamed. If you identify a row by something that can change, or repeat, you'll eventually grab the wrong one."
+    - show: "One row, exactly, forever"
+      say: "So we need something that points at exactly one row, and never changes. That's a primary key."
+  how:
+    - show: "Look up by key"
+      say: "With a key, the question becomes exact. Give me the customer whose id is five. There can only ever be one."
+      code: SELECT * FROM customers WHERE id = 5;
+    - show: "Meaningless is a feature"
+      say: "Here's the counterintuitive part. The best key usually means nothing. A plain number the database hands out. Because it means nothing, there's never a reason to change it."
+  recap:
+    - show: "Unique, never empty, never changes"
+      say: "Remember. A primary key is unique, never empty, and never changes."
+    - show: "Other tables point to it"
+      say: "And because it's stable, other tables can safely point to it. That's how tables connect, which is coming up next."
 ---
 ## Why
 

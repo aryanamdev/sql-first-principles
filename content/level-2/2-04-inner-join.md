@@ -74,6 +74,28 @@ reasoning:
         why: The count is a symptom of joining on the wrong column, not of missing orders.
     takeaway: |
       A JOIN on the wrong columns **doesn't error**, it returns confident nonsense. Join the foreign key to the primary key it points to.
+video:
+  why:
+    - show: "An order knows a customer id. Not a name."
+      say: "Support wants the name and email for order forty two. But the order row only has a number. Customer id, seven. The name lives in a different table."
+    - show: "Why split it at all?"
+      say: "Why split it? Because if we copied the name into every order, then one name change means editing hundreds of rows, and missing some. So each fact is stored once, and tables point at each other with ids."
+    - show: "Splitting needs re-joining"
+      say: "But splitting creates a new job. To answer real questions, we need to put the pieces back together. That's a join."
+  how:
+    - show: "Say how the rows match"
+      say: "A join pairs rows from two tables wherever a condition is true. Here: the order's customer id equals the customer's id."
+      code: |
+        SELECT o.id, c.name, c.email
+        FROM orders o
+        JOIN customers c ON c.id = o.customer_id;
+    - show: "Wrong columns, no error"
+      say: "Careful though. If you join on the wrong columns, say order id equals customer id, Postgres won't complain. You'll get confident nonsense. Always read the on clause out loud, and check it makes sense."
+  recap:
+    - show: "Facts are stored once"
+      say: "Remember. Facts are stored once, and linked with ids."
+    - show: "JOIN puts them back together"
+      say: "A join pairs matching rows, and an inner join keeps only the rows that found a partner."
 ---
 ## Why
 

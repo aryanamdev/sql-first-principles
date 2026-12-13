@@ -2,7 +2,7 @@
 
 Interactive SQL course that runs entirely in the browser (real Postgres via PGlite). No backend.
 
-**Live:** https://sql-first-principles.vercel.app (every push to `main` redeploys on Vercel).
+**Live:** https://learn-first-principles.vercel.app (every push to `main` redeploys on Vercel).
 
 ```bash
 nvm use        # Node 24 (.nvmrc)
@@ -68,20 +68,30 @@ Without configuration the app has no accounts and keeps progress in the browser.
 2. **SQL Editor** → run [`supabase/migrations/20261201000000_progress.sql`](supabase/migrations/20261201000000_progress.sql) (progress table, row-level security, "delete my account").
 3. **Authentication → Providers**: enable **GitHub** (and optionally **Google**; then also set `VITE_SUPABASE_PROVIDERS=github,google`). Each needs an OAuth app whose callback URL is `https://<project>.supabase.co/auth/v1/callback`
    (GitHub: Settings → Developer settings → OAuth Apps; Google: Cloud Console → Credentials → OAuth client ID).
-4. **Authentication → URL Configuration**: Site URL `https://sql-first-principles.vercel.app`; add `http://localhost:5173/**` and `https://sql-first-principles.vercel.app/**` to Redirect URLs.
+4. **Authentication → URL Configuration**: Site URL `https://learn-first-principles.vercel.app`; add `http://localhost:5173/**` and `https://learn-first-principles.vercel.app/**` to Redirect URLs.
 5. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (Project Settings → API Keys) to Vercel → Settings → Environment Variables, then redeploy. Locally, put them in `.env.local` (see `.env.example`).
 
 ## Snapshots
 
 `npm run build` first runs `scripts/snapshots.ts`, which seeds every dataset once and saves Postgres's data directory to `public/snapshots/` (with a fingerprint in `manifest.json`). The app loads a snapshot in about a second instead of seeding in the browser; a missing or outdated snapshot falls back to seeding. Run `npm run snapshots` after editing a seed if you want fast loads in `npm run dev`.
 
-## Narration (your own voice)
+## Lesson videos
 
-Lesson videos are narrated. By default the browser's speech engine reads each caption, preferring an Indian-English voice; without any voice the player falls back to captions only.
+Each lesson video is a narrated explainer: a title card, the **why**, the animated scenes (the **what**), a prediction checkpoint, the **how**, and a recap, over a quiet generated music bed (toggle in the player).
 
-To narrate with a recorded or cloned voice:
+The video has its own script, separate from the lesson text, in the lesson's frontmatter:
 
-1. `npm run voice:lines` lists every line the videos speak (about 640 lines, 57k characters) in `voice-lines.json`.
-2. Create a cloned voice from your own recordings (e.g. ElevenLabs Instant/Professional Voice Clone), then
-   `ELEVENLABS_API_KEY=… ELEVENLABS_VOICE_ID=… npm run voice:record` writes `public/voice/<key>.mp3` and `manifest.json` (resumable).
-3. Commit `public/voice/` and deploy. The player uses a clip whenever one exists for a line. Any other engine works too: save `<key>.mp3` per line from `voice-lines.json` and list it in `manifest.json`.
+```yaml
+video:
+  why:   [{ show: "Short text on screen", say: "What the narrator says, conversationally." }]
+  how:   [{ show: "…", say: "…", code: "SELECT …" }]
+  recap: [{ show: "…", say: "…" }]
+```
+
+Lessons without a `video:` block fall back to their first Why sentence and key ideas.
+
+Narration is pre-recorded with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (local, free):
+
+1. Once: `python3 -m venv ~/.cache/kokoro/venv && ~/.cache/kokoro/venv/bin/pip install kokoro-onnx soundfile`, and put `kokoro-v1.0.int8.onnx` and `voices-v1.0.bin` from the kokoro-onnx releases in `~/.cache/kokoro`.
+2. `npm run voice:record` lists every spoken line and records only the missing ones into `public/voice/` (needs `ffmpeg`).
+3. Commit `public/voice/` and deploy. Lines without a clip use the browser's speech engine. `npm run voice:elevenlabs` records with an ElevenLabs voice instead.

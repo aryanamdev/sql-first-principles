@@ -10,7 +10,8 @@
     "prebuild": "node scripts/snapshots.ts",
     "snapshots": "node scripts/snapshots.ts",
     "voice:lines": "node scripts/voice.ts lines",
-    "voice:record": "node scripts/voice.ts elevenlabs"
+    "voice:record": "node scripts/voice.ts lines && ~/.cache/kokoro/venv/bin/python scripts/kokoro.py",
+    "voice:elevenlabs": "node scripts/voice.ts elevenlabs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

@@ -85,6 +85,29 @@ reasoning:
         why: "The units are rupees everywhere in ShopKart; the factor of exactly 2 points to duplicated rows."
     takeaway: |
       If a total is a clean multiple too big, suspect **fan-out**: a join to a second child table repeated the rows. Aggregate before you join.
+video:
+  why:
+    - show: "Revenue doubled. Nobody sold more."
+      say: "Finance runs the revenue report, and some orders show double the money. No error, no warning. The numbers are just bigger than reality."
+    - show: "The most common silent bug in SQL"
+      say: "This is called fan out, and it's the most common silent bug in analytics. To avoid it, you have to understand one thing about joins."
+  how:
+    - show: "Rows multiply across two children"
+      say: "A join returns one row per matching pair. Order two ninety one has four items and two payments. Join both, and you get four times two, eight rows. Every item is now counted twice."
+    - show: "Aggregate first, then join"
+      say: "The fix is simple. Shrink each child table to one row per order first. Then join. One row times one row can't multiply anything."
+      code: |
+        SELECT o.id, i.items_total, p.paid
+        FROM orders o
+        JOIN (SELECT order_id, sum(quantity * unit_price) AS items_total
+              FROM order_items GROUP BY order_id) i ON i.order_id = o.id
+        JOIN (SELECT order_id, sum(amount) AS paid
+              FROM payments GROUP BY order_id) p ON p.order_id = o.id;
+  recap:
+    - show: "Two children multiply"
+      say: "Remember. Joining a parent to two child tables multiplies the rows."
+    - show: "Aggregate before you join"
+      say: "If a total looks a clean multiple too big, suspect fan out, and aggregate before you join."
 ---
 ## Why
 
