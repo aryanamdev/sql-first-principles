@@ -166,11 +166,18 @@ Design each ticket around one judgement call. The concept is needed but never na
 5. Play it end to end in the browser.
 6. Record how long each step took here, so the next company is faster.
 
-| Step | Fetchly (first company) |
+| Step | Fetchly (first company) | Paywise (second) |
+|---|---|---|
+| Dataset | about 1 hour, two tuning passes | about 40 minutes, one tuning pass |
+| 6 tickets | about 2 hours | about 1.5 hours |
+| Engine (one-time) | about 3 hours | none (reused) |
+
+What each company teaches, so new ones add something different:
+
+| Company | Judgement calls |
 |---|---|
-| Dataset | about 1 hour, including two tuning passes |
-| 6 tickets | about 2 hours |
-| Engine (one-time) | about 3 hours |
+| Fetchly | metric matching the promise, drill-down to the store, which date is "the month", rates vs counts, fair cohort windows, two-child fan-out, fixed metric definitions |
+| Paywise | after is not because (split by dependency), attempts vs checkouts, small-sample rates, price in force at the time, customers vs money, median vs mean |
 
 ## Checks before you ship
 

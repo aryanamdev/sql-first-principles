@@ -12,7 +12,7 @@ AI can write a query in two seconds. What it can't do is decide which question t
 - **Practise** on real, messy data. Your answer is graded by comparing results, so any correct query passes.
 - **Think**: a reasoning challenge. Which query is better, why is this one wrong, which tool fits.
 
-**2. Do the job** (job simulations). You join a company as a Junior Data Analyst. Requests arrive from people in ops, finance, support and growth. They're vague, like real ones. Each ticket has four stages:
+**2. Do the job** (job simulations). You join a company: **Fetchly** (10-minute grocery delivery) as a Junior Data Analyst, or **Paywise** (UPI payments) as a Risk & Data Analyst. Requests arrive from people in ops, finance, support and growth. They're vague, like real ones. Each ticket has four stages:
 
 1. **Frame it.** Decide what the question really means and which metric answers it.
 2. **Query it.** Work with the company's data in the browser and submit your answer.
@@ -28,7 +28,7 @@ You can make the page private again at any time.
 ## Start here
 
 - New to SQL: start with the SQL course, Level 0. It assumes nothing.
-- Know some SQL already: jump into the Fetchly simulation. If a ticket feels hard, the hints point you to the right lesson's idea.
+- Know some SQL already: jump into the Fetchly simulation, then Paywise. If a ticket feels hard, the hints point you to the right lesson's idea.
 
 ## Tips
 
@@ -47,7 +47,7 @@ You can make the page private again at any time.
 
 **Can I use ChatGPT?** Yes, like at work. But you'll notice the simulation is built around the mistakes AI makes. Your job is to know when it's wrong.
 
-**Is the company real?** No. Fetchly and its people are fictional. The data is generated, but modelled on the problems real quick-commerce analysts face.
+**Are the companies real?** No. Fetchly, Paywise, their banks and their people are fictional. The data is generated, but modelled on the problems real analysts in quick commerce and payments face.
 
 **Is this a certificate?** No. It's better: evidence of your work that anyone can open and read.
 

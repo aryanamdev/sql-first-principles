@@ -4,6 +4,7 @@ import saas from './saas.sql?raw'
 import bank from './bank.sql?raw'
 import logs from './logs.sql?raw'
 import qcommerce from './qcommerce.sql?raw'
+import payments from './payments.sql?raw'
 
 export type Dataset = { name: string; about: string; starter: string; sql: string }
 
@@ -32,5 +33,9 @@ export const DATASETS: Record<string, Dataset> = {
   qcommerce: {
     name: 'Fetchly', sql: qcommerce, starter: 'SELECT * FROM orders LIMIT 10;',
     about: 'A 10-minute grocery delivery startup, Jan–Mar 2024: dark_stores, riders, customers, products, orders, order_items, deliveries, refunds. Timestamps in UTC; the business runs on India time.',
+  },
+  payments: {
+    name: 'Paywise', sql: payments, starter: 'SELECT * FROM payments LIMIT 10;',
+    about: 'A UPI payment gateway, Jan–Mar 2024: merchants, payers, banks, payments (one row per attempt), chargebacks, pricing. Timestamps in UTC; the business runs on India time.',
   },
 }

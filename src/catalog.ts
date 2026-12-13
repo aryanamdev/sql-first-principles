@@ -45,6 +45,7 @@ export const TRACKS: Track[] = [
     modules: [
       { title: 'SQL from first principles', course: 'sql' },
       { title: 'Job simulation: Fetchly (quick commerce)', sim: 'fetchly' },
+      { title: 'Job simulation: Paywise (UPI payments)', sim: 'paywise' },
       { title: 'Metrics and business sense' },
       { title: 'Statistics you actually use' },
       { title: 'Dashboards and writing for decisions' },

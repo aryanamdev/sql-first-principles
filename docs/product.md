@@ -37,17 +37,18 @@ The method is the brand. Subjects are just what we point it at.
 |---|---|
 | SQL from first principles: 64 lessons, 194 graded exercises, 64 reasoning challenges, narrated animated videos, notes, cheat sheet, patterns | Live |
 | Job simulation 1: **Fetchly** (10-minute grocery delivery), Junior Data Analyst, 6 tickets | Live |
+| Job simulation 2: **Paywise** (UPI payments), Risk & Data Analyst, 6 tickets | Live |
 | Proof-of-work page (private, or public at `/p/<name>`) | Live |
 | Accounts (GitHub, Google), progress sync | Live |
 | Role tracks page: Data Analyst (open), Backend Engineer and AI-era Product & Ops Analyst (coming soon) | Live |
-| More companies (fintech, travel, edtech) | Announced |
+| More companies (travel, edtech) | Announced |
 | Payments, college dashboard, human/AI memo review | Not built |
 
 ### Role tracks
 
 | Track | Modules |
 |---|---|
-| **Data Analyst** (open) | SQL, Fetchly simulation, metrics and business sense, statistics, dashboards and writing |
+| **Data Analyst** (open) | SQL, Fetchly and Paywise simulations, metrics and business sense, statistics, dashboards and writing |
 | Backend Engineer | DSA as engineering decisions, SQL, networking and HTTP, system design, web security, distributed systems |
 | AI-era Product & Ops Analyst | SQL, how LLMs work, AI engineering (RAG, agents), A/B tests, writing memos |
 

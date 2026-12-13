@@ -536,3 +536,4 @@ a.sim-card:hover { border-color: var(--line-2); }
 .mini-stages li { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
 .mini-stages li.on { border-color: var(--ink); color: var(--ink); font-weight: 600; }
 .nudge { padding: 14px 18px; margin-bottom: 18px; }
+.sim-card > .badge { align-self: flex-start; }
