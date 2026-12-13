@@ -21,7 +21,7 @@ function Shell() {
 
   useEffect(() => {
     if (workspace) return // the lesson player sets its own title
-    const t = route.kind === 'home' ? 'Learn SQL interactively'
+    const t = route.kind === 'home' ? 'Engineering from first principles'
       : route.kind === 'course' ? COURSES.find((c) => c.slug === route.course)?.title ?? 'Course'
       : route.kind === 'signin' ? 'Sign in' : route.kind === 'account' ? 'Your profile'
       : route.kind === 'page' ? PAGES.find((p) => p.slug === route.slug)?.title ?? '' : ''

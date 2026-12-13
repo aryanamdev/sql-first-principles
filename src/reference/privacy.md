@@ -1,4 +1,4 @@
-SQL from First Principles works without an account. Everything below applies only if you choose to sign in.
+First Principles works without an account. Everything below applies only if you choose to sign in.
 
 ## What we store
 

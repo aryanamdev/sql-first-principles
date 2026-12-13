@@ -37,9 +37,9 @@ export function Home() {
     <main className="page">
       <section className="hero">
         <div className="hero-copy">
-          <p className="eyebrow">{user ? `${greeting()}, ${displayName(user).split(' ')[0]}` : 'Interactive data courses'}</p>
-          <h1 className="display">Learn data the way it actually works.</h1>
-          <p className="lede">Every concept is built from first principles, animated step by step, and practised on a real Postgres database running in your browser. No setup, no slides, no copy-paste answers.</p>
+          <p className="eyebrow">{user ? `${greeting()}, ${displayName(user).split(' ')[0]}` : 'Engineering from first principles'}</p>
+          <h1 className="display">Learn why it works, not just how to type it.</h1>
+          <p className="lede">AI can write the code. Knowing which approach is right, and why, is still your job. Every topic starts from the why, then the what, then the how, with short narrated videos, reasoning challenges and hands-on practice in your browser.</p>
           <div className="row gap">
             <a className="btn btn-primary btn-lg" {...link({ kind: 'lesson', index: next, tab: -1 })}>{resume === null ? 'Start the SQL course' : 'Continue learning'} <Icon name="arrowRight" size={16} /></a>
             <button className="btn btn-ghost btn-lg" onClick={() => setWatching(true)}><Icon name="play" size={16} /> Watch the 2-minute intro</button>
@@ -72,11 +72,11 @@ export function Home() {
       )}
 
       <section className="section">
-        <div className="section-head"><h2>Courses</h2><p className="muted">SQL is live. More courses are on the way, built the same way.</p></div>
+        <div className="section-head"><h2>Courses</h2><p className="muted">SQL is live. The rest are in production, picked for engineering in the AI era.</p></div>
         <div className="course-grid">
           {COURSES.map((c) => (
             <article key={c.slug} className={`course-card ${c.status}`} style={{ '--hue': c.hue } as React.CSSProperties}>
-              <div className="course-art" aria-hidden><Icon name={c.icon} size={30} /><CourseArt seed={c.hue} /></div>
+              <div className="course-art" aria-hidden><Icon name={c.icon} size={26} /></div>
               <div className="course-body">
                 <div className="row between">
                   <span className={`badge ${c.status === 'live' ? 'badge-live' : ''}`}>{c.status === 'live' ? 'Available now' : 'Coming soon'}</span>
@@ -115,12 +115,6 @@ export function Home() {
       {watching && <Watch title="SQL from First Principles · intro" sources={trailerSources()} onClose={() => setWatching(false)} />}
     </main>
   )
-}
-
-// A quiet, deterministic pattern of "rows" for course card art (no stock imagery).
-function CourseArt({ seed }: { seed: number }) {
-  const rows = Array.from({ length: 6 }, (_, i) => 30 + ((seed * (i + 3) * 7) % 55))
-  return <span className="course-lines">{rows.map((w, i) => <i key={i} style={{ width: `${w}%` }} />)}</span>
 }
 
 // The hero's live-looking mini query: rows filter in and out on a loop.

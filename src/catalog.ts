@@ -1,4 +1,4 @@
-// The course catalogue. SQL is live; the others are announced so the platform can grow beyond SQL.
+// The course catalogue. SQL is live; the rest are announced, chosen for engineering in the AI era.
 import type { IconName } from './ui/Icon'
 
 export type Course = {
@@ -23,8 +23,13 @@ export const COURSES: Course[] = [
       'Build retention cohorts, funnels, MRR and anomaly detection',
     ],
   },
-  { slug: 'python', title: 'Python for Data Analysis', icon: 'code', status: 'soon', hue: 152, tagline: 'Pandas from first principles: tables, filters, group-bys and joins, mapped to the SQL you already know.' },
-  { slug: 'modelling', title: 'Data Modelling & Warehousing', icon: 'layers', status: 'soon', hue: 28, tagline: 'Facts, dimensions, slowly changing data and dbt: how analytics teams structure data at scale.' },
+  { slug: 'dsa', title: 'Data Structures & Algorithms', icon: 'layers', status: 'soon', hue: 152, tagline: 'Arrays, hash maps, trees and graphs from the ground up: why each one exists and which problem it makes cheap.' },
+  { slug: 'system-design', title: 'System Design', icon: 'chart', status: 'soon', hue: 28, tagline: 'Caches, queues, replicas and shards: the trade-offs behind systems that stay up under real load.' },
+  { slug: 'llms', title: 'How LLMs Work', icon: 'bolt', status: 'soon', hue: 268, tagline: 'Tokens, embeddings, attention and sampling, explained from first principles, so you know what the model can and cannot do.' },
+  { slug: 'ai-engineering', title: 'AI Engineering: RAG & Agents', icon: 'target', status: 'soon', hue: 190, tagline: 'Retrieval, vector search, tool calling and evaluation: building reliable products on top of models.' },
+  { slug: 'security', title: 'Web Security', icon: 'lock', status: 'soon', hue: 0, tagline: 'Auth, sessions, injection, XSS and secrets: how attacks work, so you can design them out.' },
+  { slug: 'networking', title: 'Networking & HTTP', icon: 'terminal', status: 'soon', hue: 205, tagline: 'What happens between typing a URL and seeing a page: DNS, TCP, TLS, HTTP and CDNs.' },
+  { slug: 'distributed', title: 'Distributed Systems', icon: 'database', status: 'soon', hue: 45, tagline: 'Consistency, consensus, retries and idempotency: why things break when there is more than one machine.' },
 ]
 
 export const minutes = (exercises: number) => 6 + exercises * 4 // rough reading + practice time per lesson
