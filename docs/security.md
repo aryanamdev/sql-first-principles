@@ -10,7 +10,9 @@
 | Proof entries (query, memo) | `proofs` table | Only the owner; the public only if they publish |
 | Proof profile (link, name, headline) | `profiles` table | Only the owner; the public only if published |
 
-No passwords are stored by us (sign-in is OAuth). No payment data is handled today.
+| Purchases (product, amount, Razorpay order and payment ids) | `purchases` table | Only the owner can read; only the server can write |
+
+No passwords are stored by us (sign-in is OAuth). Card, UPI and bank details go only to Razorpay; we never see them.
 
 ## Controls
 
@@ -20,6 +22,7 @@ No passwords are stored by us (sign-in is OAuth). No payment data is handled tod
 - **Learner-written Markdown** (memos) is rendered with a locked-down renderer: HTML is escaped, links and images become plain text. A test checks this.
 - **Learner SQL** runs only in their own browser, inside a rolled-back transaction, against a local copy of fictional data. It never reaches our servers.
 - **HTTP headers** (`vercel.json`): Content-Security-Policy (scripts only from our origin, no inline scripts, no framing, connections only to Supabase), HSTS, `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`.
+- **Payments**: prices are set on the server; purchases are written only by edge functions using the service role, after verifying Razorpay's HMAC signature (constant-time). The webhook verifies its own signature over the raw body. See [payments](payments.md).
 - **Sign-in** uses the PKCE flow; redirect URLs are allow-listed in Supabase.
 - **Account deletion** (`delete_my_account()`) removes the auth user; progress, proofs and profile cascade.
 

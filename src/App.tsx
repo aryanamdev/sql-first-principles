@@ -11,6 +11,7 @@ import { takeSignInError } from './auth'
 import { Icon } from './ui/Icon'
 import { CompanyPage, JobsHome, ProofPage, TicketPage } from './pages/Jobs'
 import { SIMS } from './sims'
+import { Pricing } from './pages/Pricing'
 
 export default function App() {
   return <StoreProvider><Shell /></StoreProvider>
@@ -26,7 +27,7 @@ function Shell() {
     const t = route.kind === 'home' ? 'Engineering from first principles'
       : route.kind === 'course' ? COURSES.find((c) => c.slug === route.course)?.title ?? 'Course'
       : route.kind === 'signin' ? 'Sign in' : route.kind === 'account' ? 'Your profile'
-      : route.kind === 'page' ? PAGES.find((p) => p.slug === route.slug)?.title ?? ''
+      : route.kind === 'page' ? (route.slug === 'pricing' ? 'Pricing' : PAGES.find((p) => p.slug === route.slug)?.title ?? '')
       : route.kind === 'jobs' ? 'Job simulations'
       : route.kind === 'sim' ? SIMS.find((c) => c.slug === route.company)?.name ?? ''
       : route.kind === 'proof' ? 'Proof of work' : ''
@@ -55,7 +56,8 @@ function Shell() {
         {route.kind === 'sim' && <CompanyPage slug={route.company} />}
         {route.kind === 'ticket' && <TicketPage key={route.ticket} company={route.company} ticket={route.ticket} />}
         {route.kind === 'proof' && <ProofPage slug={route.slug} />}
-        {route.kind === 'page' && <main className="page"><Reference page={route.slug} lessons={LESSONS} open={(i) => go({ kind: 'lesson', index: i, tab: -1 })} /></main>}
+        {route.kind === 'page' && route.slug === 'pricing' && <Pricing />}
+        {route.kind === 'page' && route.slug !== 'pricing' && <main className="page"><Reference page={route.slug} lessons={LESSONS} open={(i) => go({ kind: 'lesson', index: i, tab: -1 })} /></main>}
       </div>
     </div>
   )

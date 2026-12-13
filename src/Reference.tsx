@@ -6,6 +6,17 @@ import patterns from './reference/patterns.md?raw'
 import privacy from './reference/privacy.md?raw'
 import guide from '../docs/learner-guide.md?raw'
 import colleges from '../docs/colleges.md?raw'
+import terms from '../docs/legal/terms.md?raw'
+import refunds from '../docs/legal/refunds.md?raw'
+import contact from '../docs/legal/contact.md?raw'
+
+// Business details for the legal pages come from env, so the repo holds no personal data.
+const env = import.meta.env
+const email = env.VITE_CONTACT_EMAIL as string | undefined
+const fill = (s: string) => s.replace(/^# .*\n/, '')
+  .replace(/\{\{BUSINESS_NAME\}\}/g, (env.VITE_BUSINESS_NAME as string | undefined) ?? 'First Principles')
+  .replace(/\{\{CONTACT_LINE\}\}/g, email ? `Email: [${email}](mailto:${email})` : 'Open an issue at [github.com/aryanamdev/sql-first-principles](https://github.com/aryanamdev/sql-first-principles/issues).')
+  .replace(/\{\{ADDRESS_LINE\}\}/g, (env.VITE_BUSINESS_ADDRESS as string | undefined) ?? '')
 
 export const PAGES = [
   { slug: 'notes', title: 'Notes', blurb: 'Every lesson\'s key ideas, by level. Made for revision.' },
@@ -14,6 +25,9 @@ export const PAGES = [
   { slug: 'patterns', title: 'Patterns', blurb: 'Reusable query templates, each with when to use it and when not to.' },
   { slug: 'guide', title: 'How it works', blurb: 'The method, job simulations, proof of work, and FAQ.' },
   { slug: 'colleges', title: 'For colleges', blurb: 'Placement cells: a free 2-week pilot for one batch.' },
+  { slug: 'terms', title: 'Terms of use', blurb: 'The rules for using the site and buying passes.', hidden: true },
+  { slug: 'refunds', title: 'Refund policy', blurb: 'Full refund within 7 days.', hidden: true },
+  { slug: 'contact', title: 'Contact', blurb: 'How to reach us.', hidden: true },
   { slug: 'privacy', title: 'Privacy', blurb: 'What we store if you sign in, and how to delete it.', hidden: true },
 ] as const
 
@@ -79,6 +93,9 @@ export function Reference({ page, lessons, open }: { page: string; lessons: Less
       {page === 'cheat-sheet' && <div className="prose cheatsheet" dangerouslySetInnerHTML={md(stripDatasetTags(cheatsheet))} />}
       {page === 'privacy' && <div className="prose" dangerouslySetInnerHTML={md(privacy)} />}
       {page === 'guide' && <div className="prose" dangerouslySetInnerHTML={md(guide.replace(/^# .*\n/, ''))} />}
+      {page === 'terms' && <div className="prose" dangerouslySetInnerHTML={md(fill(terms))} />}
+      {page === 'refunds' && <div className="prose" dangerouslySetInnerHTML={md(fill(refunds))} />}
+      {page === 'contact' && <div className="prose" dangerouslySetInnerHTML={md(fill(contact))} />}
       {page === 'colleges' && <div className="prose" dangerouslySetInnerHTML={md(colleges.replace(/^# .*\n/, ''))} />}
       {page === 'patterns' && <div className="prose" dangerouslySetInnerHTML={md(stripDatasetTags(patterns))} />}
     </div>

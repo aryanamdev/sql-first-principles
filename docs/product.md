@@ -42,7 +42,8 @@ The method is the brand. Subjects are just what we point it at.
 | Accounts (GitHub, Google), progress sync | Live |
 | Role tracks page: Data Analyst (open), Backend Engineer and AI-era Product & Ops Analyst (coming soon) | Live |
 | More companies (travel, edtech) | Announced |
-| Payments, college dashboard, human/AI memo review | Not built |
+| Pricing page, Razorpay checkout, Track Pass gating (switched off until Razorpay keys are set) | Built |
+| College dashboard, human/AI memo review | Not built |
 
 ### Role tracks
 
@@ -91,6 +92,6 @@ One-time pricing for learners, not subscriptions. During early access every tick
 
 ## Open questions
 
-- Pricing page and payments (Razorpay) are not built yet.
+- Payments are built but off: needs a Razorpay account, keys and the [go-live checklist](payments.md).
 - Memo feedback is self-assessed against a rubric today. AI review is deferred on purpose; human review is the premium tier.
 - Production time per module: measure on the next company and record it in the [authoring guide](authoring.md).

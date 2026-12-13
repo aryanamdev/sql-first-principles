@@ -48,6 +48,7 @@ export function TopBar() {
         <a className={route.kind === 'course' || route.kind === 'lesson' ? 'nav-link active' : 'nav-link'} {...link({ kind: 'course', course: 'sql' })}>Learn SQL</a>
         <a className={['jobs', 'sim', 'ticket'].includes(route.kind) ? 'nav-link active' : 'nav-link'} {...link({ kind: 'jobs' })}>Job simulations</a>
         <a className={active('proof')} {...link({ kind: 'proof' })}>Proof of work</a>
+        <a className={route.kind === 'page' && route.slug === 'pricing' ? 'nav-link active' : 'nav-link'} {...link({ kind: 'page', slug: 'pricing' })}>Pricing</a>
         <a className={active('sandbox')} {...link({ kind: 'sandbox', ds: sbx && DATASETS[sbx] ? sbx : 'ecommerce' })}>Playground</a>
         <Menu label={<>Reference <Icon name="chevronDown" size={14} /></>}>
           {(close) => PAGES.filter((p) => !('hidden' in p)).map((p) => (

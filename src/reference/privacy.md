@@ -8,6 +8,8 @@ First Principles works without an account. Everything below applies only if you 
 
 Your proof page is **private until you publish it**. Once published, anyone with the link can read the name, headline, queries and memos on it, never your email. You can make it private again at any time.
 
+- **Purchases**: what you bought, the amount, the date and Razorpay's order and payment ids. Payments are processed by [Razorpay](https://razorpay.com); we never see or store your card, UPI or bank details.
+
 That's all. We don't store the other queries you write, we don't use analytics or advertising trackers, and we never sell or share your data.
 
 ## Where it's stored

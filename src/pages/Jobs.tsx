@@ -15,6 +15,11 @@ import { Think } from './Think'
 import { Compare, ResultTable, SCHEMA_SQL, TIMEOUT_S, toSchema, type SchemaCol } from './LessonPage'
 import { fetchPublicProof, getProfile, loadWork, saveProfile, saveWork, supabase, uploadProofs, type Profile, type PublicProof } from '../auth'
 import { displayName } from '../ui/TopBar'
+import { PASS, PAYMENTS_ON } from '../payments'
+import { BuyPass } from './Pricing'
+
+/** Paid tickets are gated only once payments are switched on. */
+const isLocked = (t: Ticket, owned: string[]) => PAYMENTS_ON && !t.free && !owned.includes(PASS.product)
 
 const md = (s: string) => ({ __html: marked.parse(s, { async: false }) })
 const initials = (name: string) => name.split(' ').map((w) => w[0]).join('').slice(0, 2)
@@ -62,7 +67,7 @@ export function JobsHome() {
 
 /* ── /jobs/:company ─────────────────────────────────────── */
 export function CompanyPage({ slug }: { slug: string }) {
-  const { link, done } = useStore()
+  const { link, done, owned } = useStore()
   const c = SIMS.find((x) => x.slug === slug)!
   const n = companyDone(c, done)
   return (
@@ -93,7 +98,10 @@ export function CompanyPage({ slug }: { slug: string }) {
                 <a className={`ticket-row ${stages === STAGES.length ? 'done' : stages ? 'started' : ''}`} {...link({ kind: 'ticket', company: c.slug, ticket: t.id })}>
                   <span className="ticket-num tnum">#{String(i + 1).padStart(2, '0')}</span>
                   <span className="grow"><b>{t.title}</b><small className="muted">from {t.from.name}, {t.from.role}</small></span>
-                  {t.free ? <span className="badge">Free</span> : <span className="badge" title="Free during early access">Early access</span>}
+                  {t.free ? <span className="badge">Free</span>
+                    : !PAYMENTS_ON ? <span className="badge" title="Free during early access">Early access</span>
+                    : isLocked(t, owned) ? <span className="badge"><Icon name="lock" size={12} /> Track Pass</span>
+                    : <span className="badge badge-live">Unlocked</span>}
                   <span className="muted small tnum">{stages}/{STAGES.length}</span>
                   {stages === STAGES.length ? <Icon name="check" size={16} /> : <Icon name="chevronRight" size={16} />}
                 </a>
@@ -108,7 +116,7 @@ export function CompanyPage({ slug }: { slug: string }) {
 
 /* ── /jobs/:company/:ticket ─────────────────────────────── */
 export function TicketPage({ company, ticket }: { company: string; ticket: string }) {
-  const { link, done, markDone } = useStore()
+  const { link, done, markDone, owned } = useStore()
   const c = SIMS.find((x) => x.slug === company)!
   const idx = c.tickets.findIndex((t) => t.id === ticket)
   const t = c.tickets[idx]
@@ -131,28 +139,38 @@ export function TicketPage({ company, ticket }: { company: string; ticket: strin
         {t.notes && <div className="prose small muted" dangerouslySetInnerHTML={md(t.notes)} />}
       </section>
 
+      {isLocked(t, owned) ? (
+        <section className="card locked">
+          <Icon name="lock" size={20} />
+          <h2>This ticket is part of the {PASS.name}</h2>
+          <p className="muted">The first {c.tickets.filter((x) => x.free).length} tickets of every company are free. The pass unlocks every ticket in every Data Analyst simulation, now and as new companies open, for a one-time ₹{PASS.rupees.toLocaleString('en-IN')}.</p>
+          <BuyPass />
+          <a className="muted small" {...link({ kind: 'page', slug: 'pricing' })}>See what's included</a>
+        </section>
+      ) : (<>
       <nav className="stage-nav" aria-label="Ticket stages">
-        {STAGES.map((s, i) => (
-          <button key={s} className={`stage ${stage === s ? 'on' : ''} ${has(s) ? 'done' : ''}`} onClick={() => setStage(s)} aria-current={stage === s ? 'step' : undefined}>
-            <span className="stage-num">{has(s) ? <Icon name="check" size={13} /> : i + 1}</span>{STAGE_LABEL[s]}
-          </button>
-        ))}
-      </nav>
-
-      <section className="card stage-body">
-        {stage === 'frame' && <><StageIntro text="Before touching data, decide what the question really means." /><Think r={t.frame} ds={c.dataset} solved={has('frame')} onSolved={() => finish('frame')} /></>}
-        {stage === 'query' && <QueryStage c={c} t={t} solved={has('query')} onSolved={() => finish('query')} />}
-        {stage === 'review' && <><StageIntro text="The team's AI assistant already took a shot. Find what's wrong before anyone acts on it." /><Think r={t.review} ds={c.dataset} solved={has('review')} onSolved={() => finish('review')} /></>}
-        {stage === 'memo' && <MemoStage c={c} t={t} solved={has('memo')} onSolved={() => finish('memo')} />}
-        <div className="row between stage-foot">
-          <span className="muted small">{closed ? 'Ticket closed. It is on your proof of work.' : `${STAGES.filter(has).length} of ${STAGES.length} stages done`}</span>
-          {stage !== 'memo'
-            ? <button className="btn btn-primary" onClick={() => setStage(STAGES[STAGES.indexOf(stage) + 1])} disabled={!has(stage)}>Next: {STAGE_LABEL[STAGES[STAGES.indexOf(stage) + 1]]} <Icon name="arrowRight" size={16} /></button>
-            : closed && (next
-              ? <a className="btn btn-primary" {...link({ kind: 'ticket', company: c.slug, ticket: next.id })}>Next ticket <Icon name="arrowRight" size={16} /></a>
-              : <a className="btn btn-primary" {...link({ kind: 'proof' })}>See your proof of work <Icon name="arrowRight" size={16} /></a>)}
-        </div>
-      </section>
+          {STAGES.map((s, i) => (
+            <button key={s} className={`stage ${stage === s ? 'on' : ''} ${has(s) ? 'done' : ''}`} onClick={() => setStage(s)} aria-current={stage === s ? 'step' : undefined}>
+              <span className="stage-num">{has(s) ? <Icon name="check" size={13} /> : i + 1}</span>{STAGE_LABEL[s]}
+            </button>
+          ))}
+        </nav>
+  
+        <section className="card stage-body">
+          {stage === 'frame' && <><StageIntro text="Before touching data, decide what the question really means." /><Think r={t.frame} ds={c.dataset} solved={has('frame')} onSolved={() => finish('frame')} /></>}
+          {stage === 'query' && <QueryStage c={c} t={t} solved={has('query')} onSolved={() => finish('query')} />}
+          {stage === 'review' && <><StageIntro text="The team's AI assistant already took a shot. Find what's wrong before anyone acts on it." /><Think r={t.review} ds={c.dataset} solved={has('review')} onSolved={() => finish('review')} /></>}
+          {stage === 'memo' && <MemoStage c={c} t={t} solved={has('memo')} onSolved={() => finish('memo')} />}
+          <div className="row between stage-foot">
+            <span className="muted small">{closed ? 'Ticket closed. It is on your proof of work.' : `${STAGES.filter(has).length} of ${STAGES.length} stages done`}</span>
+            {stage !== 'memo'
+              ? <button className="btn btn-primary" onClick={() => setStage(STAGES[STAGES.indexOf(stage) + 1])} disabled={!has(stage)}>Next: {STAGE_LABEL[STAGES[STAGES.indexOf(stage) + 1]]} <Icon name="arrowRight" size={16} /></button>
+              : closed && (next
+                ? <a className="btn btn-primary" {...link({ kind: 'ticket', company: c.slug, ticket: next.id })}>Next ticket <Icon name="arrowRight" size={16} /></a>
+                : <a className="btn btn-primary" {...link({ kind: 'proof' })}>See your proof of work <Icon name="arrowRight" size={16} /></a>)}
+          </div>
+        </section>
+      </>)}
     </main>
   )
 }

@@ -5,6 +5,7 @@ import { loadLessons, type Lesson } from './content'
 import { DATASETS } from './datasets'
 import { toPath, useRoute, type Route } from './route'
 import { saveProgress, syncProgress, useUser } from './auth'
+import { ownedProducts } from './payments'
 
 export const LESSONS = loadLessons(import.meta.glob('/content/**/*.md', { query: '?raw', import: 'default', eager: true }))
 
@@ -19,6 +20,8 @@ type Store = {
   markDone: (key: string) => void
   user: User | null
   syncing: boolean
+  owned: string[] // products paid for
+  refreshOwned: () => Promise<void>
   dark: boolean
   setDark: (d: boolean) => void
 }
@@ -41,6 +44,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [dark, setDark] = useStored('dark', matchMedia('(prefers-color-scheme: dark)').matches)
   const user = useUser()
   const [syncing, setSyncing] = useState(false)
+  const [owned, setOwned] = useState<string[]>([])
+  const refreshOwned = useCallback(async () => { setOwned(user ? await ownedProducts().catch(() => []) : []) }, [user])
+  useEffect(() => { void refreshOwned() }, [refreshOwned])
 
   useEffect(() => document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light'), [dark])
 
@@ -60,7 +66,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const link = (r: Route) => ({ href: toPath(r, LESSONS), onClick: (e: React.MouseEvent) => { if (plainClick(e)) { e.preventDefault(); go(r) } } })
 
-  return <Ctx.Provider value={{ route, go, link, done, markDone, user, syncing, dark, setDark }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ route, go, link, done, markDone, user, syncing, owned, refreshOwned, dark, setDark }}>{children}</Ctx.Provider>
 }
 
 /** Progress helpers. */

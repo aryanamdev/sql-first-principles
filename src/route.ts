@@ -16,7 +16,7 @@ export type Route =
   | { kind: 'ticket'; company: string; ticket: string }
   | { kind: 'proof'; slug?: string } // your proof of work (no slug) or someone's public one
 
-export const PAGE_SLUGS = ['notes', 'cheat-sheet', 'gotchas', 'patterns', 'guide', 'colleges', 'privacy'] as const
+export const PAGE_SLUGS = ['notes', 'cheat-sheet', 'gotchas', 'patterns', 'guide', 'colleges', 'pricing', 'terms', 'refunds', 'contact', 'privacy'] as const
 
 export function parse(path: string, lessons: Lesson[], datasets: string[]): Route | null {
   const [a, b, c, d] = path.split('/').filter(Boolean)

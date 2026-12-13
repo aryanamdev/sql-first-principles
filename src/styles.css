@@ -537,3 +537,19 @@ a.sim-card:hover { border-color: var(--line-2); }
 .mini-stages li.on { border-color: var(--ink); color: var(--ink); font-weight: 600; }
 .nudge { padding: 14px 18px; margin-bottom: 18px; }
 .sim-card > .badge { align-self: flex-start; }
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; align-items: start; }
+.plan { padding: 22px; display: grid; gap: 12px; }
+.plan h3 { font-size: 18px; }
+.plan .price { font-family: var(--font-display); font-size: 32px; font-weight: 600; margin: 0; }
+.plan .price small { font-family: var(--font-body); font-size: 14px; font-weight: 400; }
+.plan.featured { border-color: var(--ink); }
+.plan.soon { opacity: .7; }
+.plan .checklist { margin: 0; }
+.plan > .btn, .plan > .badge { justify-self: start; }
+.buy { display: grid; gap: 6px; justify-items: start; }
+.buy p { margin: 0; }
+.locked { padding: 28px; display: grid; gap: 10px; justify-items: start; margin-top: 18px; }
+.locked h2 { font-size: 20px; }
+.locked p { margin: 0; max-width: 60ch; }
+.faq h4 { margin: 18px 0 4px; }
+.faq p { margin: 0; }
