@@ -63,6 +63,6 @@ export const SIMS = loadSims(import.meta.glob('/sims/**/*.md', { query: '?raw', 
 
 /** Companies announced but not built yet: the engine takes any business with a dataset and tickets. */
 export const UPCOMING: Pick<Company, 'name' | 'tagline' | 'industry' | 'role'>[] = [
-  { name: 'Stayloop', industry: 'Travel · hotel bookings', role: 'Revenue Analyst', tagline: 'Pricing, cancellations and occupancy across seasons.' },
-  { name: 'Learnly', industry: 'Edtech · live classes', role: 'Product Analyst', tagline: 'Funnels, completion and what makes students pay.' },
+  { name: 'Stayloop', industry: 'Travel, hotel bookings', role: 'Revenue Analyst', tagline: 'Pricing, cancellations and occupancy across seasons.' },
+  { name: 'Learnly', industry: 'Edtech, live classes', role: 'Product Analyst', tagline: 'Funnels, completion and what makes students pay.' },
 ]

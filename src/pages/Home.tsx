@@ -44,7 +44,7 @@ export function Home() {
           <h1 className="display">Learn from first principles. Work on real problems. Leave with proof.</h1>
           <p className="lede">Placements ask for experience you can't get without a job. Here you learn the logic behind each tool, then join a company as an analyst: vague requests, messy data, an AI that is sometimes confidently wrong, and a memo at the end. Every ticket you close goes on a proof-of-work page for your resume.</p>
           <div className="row gap">
-            <a className="btn btn-primary btn-lg" {...link({ kind: 'sim', company: SIMS[0].slug })}>{simDone ? 'Back to your job' : 'Start your first job simulation'} <Icon name="arrowRight" size={16} /></a>
+            <a className="btn btn-primary btn-lg" {...link({ kind: 'sim', company: SIMS[0].slug })}>{simDone ? 'Back to your job' : 'Start your first job simulation'}</a>
             <a className="btn btn-ghost btn-lg" {...link({ kind: 'track', slug: 'data-analyst' })}>See the curriculum</a>
           </div>
         </div>
@@ -55,11 +55,11 @@ export function Home() {
         <section className="card continue">
           <ProgressRing value={pct} />
           <div className="grow">
-            <p className="eyebrow">Continue · Level {l.level} · {LEVELS[l.level]}</p>
+            <p className="eyebrow">Continue where you left off, level {l.level}: {LEVELS[l.level]}</p>
             <h2>{l.title}</h2>
-            <p className="muted">{solved} of {TOTAL_EXERCISES} exercises solved · {lessonsDone} of {LESSONS.length} lessons complete</p>
+            <p className="muted">{solved} of {TOTAL_EXERCISES} exercises solved, {lessonsDone} of {LESSONS.length} lessons complete</p>
           </div>
-          <a className="btn btn-primary" {...link({ kind: 'lesson', index: next, tab: -1 })}>Resume <Icon name="arrowRight" size={16} /></a>
+          <a className="btn btn-primary" {...link({ kind: 'lesson', index: next, tab: -1 })}>Resume</a>
         </section>
       )}
 
@@ -104,7 +104,7 @@ function TicketPreview() {
   const t = SIMS[0].tickets[0]
   return (
     <div className="card ticket-preview" aria-hidden>
-      <div className="row gap-s"><span className="avatar avatar-initial">VS</span><span><b>{t.from.name}</b><br /><small className="muted">{t.from.role} · {SIMS[0].name}</small></span></div>
+      <div className="row gap-s"><span className="avatar avatar-initial">VS</span><span><b>{t.from.name}</b><br /><small className="muted">{t.from.role}, {SIMS[0].name}</small></span></div>
       <p className="message">{t.brief.trim()}</p>
       <ol className="mini-stages">{['Frame it', 'Query it', 'Review the AI', 'Write the memo'].map((s, i) => <li key={s} className={i === 0 ? 'on' : ''}>{s}</li>)}</ol>
     </div>

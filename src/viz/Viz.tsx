@@ -115,8 +115,8 @@ export function Watch({ title, sources, before = [], after = [], checkpoint, onC
       <div className="watch" role="dialog" aria-modal="true" aria-label={`Watch: ${title}`} tabIndex={-1} ref={dialog}>
         <div className="watch-head">
           <div>
-            <span className="eyebrow">Watch · scene {cur.s + 1} of {scenes.length}</span><h3>{title}</h3>
-            {voiceOn && narrator !== undefined && <small className="narrator">{narrator === 'recorded' ? 'Narrated with background music · toggle either below' : narrator ? `Narrated by ${narrator}` : 'No voice available in this browser, showing captions only'}</small>}
+            <span className="eyebrow">Scene {cur.s + 1} of {scenes.length}</span><h3>{title}</h3>
+            {voiceOn && narrator !== undefined && <small className="narrator">{narrator === 'recorded' ? 'Narrated, with background music. Turn either off below.' : narrator ? `Narrated by ${narrator}` : 'No voice available in this browser, showing captions only'}</small>}
           </div>
           <button className="icon-btn" onClick={close} aria-label="Close player"><Icon name="x" /></button>
         </div>
@@ -125,7 +125,7 @@ export function Watch({ title, sources, before = [], after = [], checkpoint, onC
             <div className="checkpoint">
               <span className="eyebrow">Your turn</span>
               {checkpoint.render()}
-              <button className="btn btn-primary" onClick={() => { setPlaying(true); setI(Math.min(last, i + 1)) }}>Continue the video <Icon name="arrowRight" size={16} /></button>
+              <button className="btn btn-primary" onClick={() => { setPlaying(true); setI(Math.min(last, i + 1)) }}>Continue the video</button>
             </div>
           ) : (
             <>

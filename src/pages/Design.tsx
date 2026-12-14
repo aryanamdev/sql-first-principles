@@ -59,7 +59,7 @@ export function DesignSystem() {
           {TYPE.map(([k, spec, use]) => (
             <div key={k} className="ds-type-row">
               <span className={k === 'body' ? '' : k === 'mono' ? 'tnum' : k}>{k === 'h2' ? <h2>Section heading</h2> : k === 'h3' ? <h3>Card heading</h3> : k === 'mono' ? <code>SELECT count(*)</code> : k === 'display' ? 'Display' : 'The quick analyst checks the denominator.'}</span>
-              <small className="muted">{spec} · {use}</small>
+              <small className="muted">{spec}. {use}</small>
             </div>
           ))}
         </div>

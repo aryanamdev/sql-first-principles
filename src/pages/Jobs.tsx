@@ -35,7 +35,6 @@ export function JobsHome() {
   return (
     <main className="page">
       <section className="page-head">
-        <p className="eyebrow">Job simulations</p>
         <h1 className="display">Get the experience before the job.</h1>
         <p className="lede">Join a company, take real requests from its team, work with its messy data, catch its AI's mistakes and write the memo. Every ticket you close goes into a proof-of-work page you can share with recruiters.</p>
       </section>
@@ -44,23 +43,23 @@ export function JobsHome() {
           const n = companyDone(c, done)
           return (
             <a key={c.slug} className="card sim-card" {...link({ kind: 'sim', company: c.slug })}>
-              <div className="row between"><span className="badge badge-live">Open</span><span className="muted small tnum">{n}/{c.tickets.length} tickets</span></div>
-              <h3>{c.name}</h3>
-              <p className="muted small">{c.industry} · {c.role}</p>
+              <div className="row between"><h3>{c.name}</h3><mark className="open">Open now</mark></div>
+              <p className="muted small">{c.industry}. You join as {c.role}.</p>
               <p>{c.tagline}</p>
-              <span className="btn btn-primary">{n ? 'Back to work' : 'Join as ' + c.role} <Icon name="arrowRight" size={16} /></span>
+              <p className="muted small tnum">{n} of {c.tickets.length} tickets closed</p>
+              <span className="btn btn-primary">{n ? 'Back to work' : 'Join as ' + c.role}</span>
             </a>
           )
         })}
-        {UPCOMING.map((c) => (
-          <div key={c.name} className="card sim-card soon">
-            <span className="badge">Coming soon</span>
-            <h3>{c.name}</h3>
-            <p className="muted small">{c.industry} · {c.role}</p>
-            <p>{c.tagline}</p>
-          </div>
-        ))}
       </div>
+      <section className="section">
+        <div className="section-head"><h2>Opening next</h2></div>
+        <ul className="upcoming">
+          {UPCOMING.map((c) => (
+            <li key={c.name}><b>{c.name}</b><span className="muted">{c.industry}. You join as {c.role}. {c.tagline}</span></li>
+          ))}
+        </ul>
+      </section>
     </main>
   )
 }
@@ -75,13 +74,16 @@ export function CompanyPage({ slug }: { slug: string }) {
       <a className="crumb" {...link({ kind: 'jobs' })}>Job simulations</a>
       <section className="company-head">
         <div>
-          <p className="eyebrow">{c.industry} · you are the {c.role}</p>
           <h1 className="display">{c.name}</h1>
           <p className="lede">{c.tagline}</p>
         </div>
-        <aside className="card stat-card"><b className="tnum">{n}/{c.tickets.length}</b><span className="muted small">tickets closed</span>
-          {n > 0 && <a className="btn btn-secondary btn-sm" {...link({ kind: 'proof' })}>Your proof of work</a>}</aside>
       </section>
+      <dl className="title-block company-block">
+        <div><dt>Industry</dt><dd>{c.industry}</dd></div>
+        <div><dt>Your role</dt><dd>{c.role}</dd></div>
+        <div><dt>You report to</dt><dd>{c.manager.name}</dd></div>
+        <div><dt>Tickets closed</dt><dd className="tnum">{n} of {c.tickets.length}{n > 0 && <> <a className="small" {...link({ kind: 'proof' })}>See proof</a></>}</dd></div>
+      </dl>
 
       <section className="card welcome">
         <Person p={c.manager} />
@@ -96,7 +98,7 @@ export function CompanyPage({ slug }: { slug: string }) {
             return (
               <li key={t.id}>
                 <a className={`ticket-row ${stages === STAGES.length ? 'done' : stages ? 'started' : ''}`} {...link({ kind: 'ticket', company: c.slug, ticket: t.id })}>
-                  <span className="ticket-num tnum">#{String(i + 1).padStart(2, '0')}</span>
+                  <span className="ticket-num tnum">{i + 1}</span>
                   <span className="grow"><b>{t.title}</b><small className="muted">from {t.from.name}, {t.from.role}</small></span>
                   {t.free ? <span className="badge">Free</span>
                     : !PAYMENTS_ON ? <span className="badge" title="Free during early access">Early access</span>
@@ -131,9 +133,9 @@ export function TicketPage({ company, ticket }: { company: string; ticket: strin
 
   return (
     <main className="page ticket-page">
-      <a className="crumb" {...link({ kind: 'sim', company: c.slug })}>{c.name} · tickets</a>
+      <a className="crumb" {...link({ kind: 'sim', company: c.slug })}>All {c.name} tickets</a>
       <section className="card brief">
-        <div className="row between"><Person p={t.from} /><span className="muted small">Ticket #{String(idx + 1).padStart(2, '0')}</span></div>
+        <div className="row between"><Person p={t.from} /><span className="muted small">Ticket {idx + 1} of {c.tickets.length}</span></div>
         <h1 className="ticket-title">{t.title}</h1>
         <blockquote className="message">{t.brief}</blockquote>
         {t.notes && <div className="prose small muted" dangerouslySetInnerHTML={md(t.notes)} />}
@@ -164,10 +166,10 @@ export function TicketPage({ company, ticket }: { company: string; ticket: strin
           <div className="row between stage-foot">
             <span className="muted small">{closed ? 'Ticket closed. It is on your proof of work.' : `${STAGES.filter(has).length} of ${STAGES.length} stages done`}</span>
             {stage !== 'memo'
-              ? <button className="btn btn-primary" onClick={() => setStage(STAGES[STAGES.indexOf(stage) + 1])} disabled={!has(stage)}>Next: {STAGE_LABEL[STAGES[STAGES.indexOf(stage) + 1]]} <Icon name="arrowRight" size={16} /></button>
+              ? <button className="btn btn-primary" onClick={() => setStage(STAGES[STAGES.indexOf(stage) + 1])} disabled={!has(stage)}>Next: {STAGE_LABEL[STAGES[STAGES.indexOf(stage) + 1]]}</button>
               : closed && (next
-                ? <a className="btn btn-primary" {...link({ kind: 'ticket', company: c.slug, ticket: next.id })}>Next ticket <Icon name="arrowRight" size={16} /></a>
-                : <a className="btn btn-primary" {...link({ kind: 'proof' })}>See your proof of work <Icon name="arrowRight" size={16} /></a>)}
+                ? <a className="btn btn-primary" {...link({ kind: 'ticket', company: c.slug, ticket: next.id })}>Next ticket</a>
+                : <a className="btn btn-primary" {...link({ kind: 'proof' })}>See your proof of work</a>)}
           </div>
         </section>
       </>)}
@@ -279,9 +281,9 @@ function EntryCard({ e }: { e: Entry }) {
   const correct = e.ticket.review.choices.find((x) => x.correct)!
   return (
     <article className="card proof-entry">
-      <p className="eyebrow">{e.company.name} · {e.company.role}</p>
+      <p className="eyebrow">{e.company.name}, as {e.company.role}</p>
       <h3>{e.ticket.title}</h3>
-      <p className="muted small">Requested by {e.ticket.from.name}, {e.ticket.from.role} · closed {new Date(e.at).toLocaleDateString()}</p>
+      <p className="muted small">Requested by {e.ticket.from.name}, {e.ticket.from.role}. Closed {new Date(e.at).toLocaleDateString()}.</p>
       <h4>The memo</h4>
       <div className="prose memo" dangerouslySetInnerHTML={userMd(e.memo)} />
       <details><summary>The query</summary><pre><code>{e.query}</code></pre></details>
@@ -303,7 +305,6 @@ function MyProof() {
   return (
     <main className="page narrow-wide">
       <section className="page-head">
-        <p className="eyebrow">Proof of work</p>
         <h1 className="display">{user ? displayName(user) : 'Your work'}</h1>
         <p className="lede">Real requests, your analysis, the AI mistakes you caught, and the memo you sent. This is what you show a recruiter.</p>
       </section>
@@ -311,7 +312,7 @@ function MyProof() {
         <div className="card row gap between wrap nudge"><span>Sign in to save this page and get a public link you can put on your resume and LinkedIn.</span><a className="btn btn-primary" {...link({ kind: 'signin' })} onClickCapture={() => sessionStorage.setItem('afterSignIn', '/proof')}>Sign in</a></div>
       )}
       {entries.length === 0
-        ? <div className="card empty"><p>No closed tickets yet.</p><a className="btn btn-primary" {...link({ kind: 'jobs' })}>Start a job simulation <Icon name="arrowRight" size={16} /></a></div>
+        ? <div className="card empty"><p>Close your first ticket and it appears here: the question you framed, your query, the AI mistake you caught and your memo.</p><a className="btn btn-primary" {...link({ kind: 'jobs' })}>Start a job simulation</a></div>
         : <div className="proof-list">{entries.map((e) => <EntryCard key={e.company.slug + e.ticket.id} e={e} />)}</div>}
     </main>
   )
@@ -369,7 +370,7 @@ function PublicProofView({ slug }: { slug: string }) {
   return (
     <main className="page narrow-wide">
       <section className="page-head">
-        <p className="eyebrow">Proof of work · First Principles job simulation</p>
+        <p className="eyebrow">Proof of work from First Principles job simulations</p>
         <h1 className="display">{data.name}</h1>
         {data.headline && <p className="lede">{data.headline}</p>}
         <p className="muted small">{entries.length} real-world ticket{entries.length === 1 ? '' : 's'} closed: each with the analysis, the query, an AI error caught, and the memo sent to the stakeholder.</p>

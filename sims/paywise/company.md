@@ -1,7 +1,7 @@
 ---
 name: Paywise
 tagline: UPI payments for 60 merchants across Bangalore, Mumbai, Delhi and Pune, from kirana stores to travel agents.
-industry: Fintech · UPI payments
+industry: Fintech, UPI payments
 dataset: payments
 role: Risk & Data Analyst
 manager: { name: Kavitha Rao, role: Lead Data Analyst }

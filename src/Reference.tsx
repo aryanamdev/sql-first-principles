@@ -62,13 +62,12 @@ export function Reference({ page, lessons, open }: { page: string; lessons: Less
 
   return (
     <div ref={ref} className="reference">
-      <p className="eyebrow">Reference</p>
       <h1 className="display">{meta.title}</h1>
       <p className="muted">{meta.blurb} <button className="btn btn-ghost btn-sm" onClick={() => print()}>Print</button></p>
 
       {page === 'notes' && byLevel.map((g) => (
         <section key={g.lv}>
-          <h2>Level {g.lv} · {g.name}</h2>
+          <h2>Level {g.lv}: {g.name}</h2>
           {g.ls.map(([l, i]) => (
             <div key={l.id} className="note">
               <h3><a href={`/lesson/${l.id}`} onClick={(e) => { if (plainClick(e)) { e.preventDefault(); open(i) } }}>{l.title}</a></h3>
@@ -80,7 +79,7 @@ export function Reference({ page, lessons, open }: { page: string; lessons: Less
 
       {page === 'gotchas' && byLevel.map((g) => (
         <section key={g.lv}>
-          <h2>Level {g.lv} · {g.name}</h2>
+          <h2>Level {g.lv}: {g.name}</h2>
           {g.ls.filter(([l]) => !l.capstone).map(([l, i]) => (
             <div key={l.id} className="note">
               <h3><a href={`/lesson/${l.id}`} onClick={(e) => { if (plainClick(e)) { e.preventDefault(); open(i) } }}>{l.title}</a></h3>

@@ -73,7 +73,7 @@ export function Course({ slug }: { slug: string }) {
             <li><b className="tnum">~{hours}h</b> of practice</li>
           </ul>
           <div className="row gap">
-            <a className="btn btn-primary btn-lg" {...link({ kind: 'lesson', index: resume ?? 0, tab: -1 })}>{resume === null ? 'Start lesson 1' : 'Continue'} <Icon name="arrowRight" size={16} /></a>
+            <a className="btn btn-primary btn-lg" {...link({ kind: 'lesson', index: resume ?? 0, tab: -1 })}>{resume === null ? 'Start lesson 1' : 'Continue'}</a>
             <button className="btn btn-ghost btn-lg" onClick={() => setWatching(true)}><Icon name="play" size={16} /> Watch the intro</button>
           </div>
         </div>
@@ -126,7 +126,7 @@ export function Course({ slug }: { slug: string }) {
                             <span className="grow">{l.title}{l.capstone && <span className="badge small-badge">Capstone</span>}</span>
                             {vizSources(l).length > 0 && <Icon name="film" size={15} className="muted" title="Animated explainer" />}
                             {(l.reasoning?.length ?? 0) > 0 && <Icon name="bolt" size={15} className="muted" title="Reasoning challenge" />}
-                            <span className="muted small tnum">{n}/{total} · {minutes(total)} min</span>
+                            <span className="muted small tnum">{n}/{total}, {minutes(total)} min</span>
                           </a>
                         </li>
                       )
@@ -143,7 +143,7 @@ export function Course({ slug }: { slug: string }) {
         <div className="section-head"><h2>Revision material</h2></div>
         <div className="ref-grid">
           {PAGES.filter((p) => !('hidden' in p)).map((p) => (
-            <a key={p.slug} className="ref-card" {...link({ kind: 'page', slug: p.slug })}><b>{p.title}</b><span className="muted small">{p.blurb}</span><Icon name="arrowRight" size={16} /></a>
+            <a key={p.slug} className="ref-card" {...link({ kind: 'page', slug: p.slug })}><b>{p.title}</b><span className="muted small">{p.blurb}</span></a>
           ))}
         </div>
       </section>

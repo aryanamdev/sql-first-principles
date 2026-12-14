@@ -26,7 +26,7 @@ export function BuyPass() {
   return (
     <div className="buy">
       <button className="btn btn-primary btn-lg" onClick={go} disabled={busy}>{busy ? 'Opening payment…' : `Buy for ${inr(PASS.rupees)}`}</button>
-      <small className="muted">One-time payment · UPI, cards, netbanking · 7-day refund</small>
+      <small className="muted">One-time payment by UPI, card or netbanking. Full refund within 7 days.</small>
       {msg && <p className={msg.ok ? 'ok small' : 'bad small'} role="status">{msg.text}</p>}
     </div>
   )
@@ -39,7 +39,6 @@ export function Pricing() {
   return (
     <main className="page">
       <section className="page-head">
-        <p className="eyebrow">Pricing</p>
         <h1 className="display">Pay once, for the experience.</h1>
         <p className="lede">Learning the logic is free. The full job simulations, where you build the proof recruiters look at, are a one-time pass. No subscriptions.</p>
       </section>

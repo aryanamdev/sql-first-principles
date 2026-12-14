@@ -151,7 +151,7 @@ export function LessonPage() {
           <div className="crumbs">
             {!outline && <button className="icon-btn" onClick={() => setOutline(true)} aria-label="Show course outline"><Icon name="list" /></button>}
             <a {...link({ kind: 'course', course: 'sql' })}>SQL course</a>
-            {lesson && <><Icon name="chevronRight" size={14} /><span>Level {lesson.level} · {LEVELS[lesson.level]}</span></>}
+            {lesson && <><Icon name="chevronRight" size={14} /><span>Level {lesson.level}: {LEVELS[lesson.level]}</span></>}
           </div>
 
           {lesson ? (
@@ -167,7 +167,7 @@ export function LessonPage() {
                 </div>
                 <button className="watch-cta" onClick={() => setWatching(true)}>
                   <span className="watch-cta-icon"><Icon name="play" size={18} /></span>
-                  <span><b>Watch this lesson</b><small>{scenes.length + 2} animated scenes · about {Math.max(1, Math.round((scenes.length + 1) * 0.6))} min</small></span>
+                  <span><b>Watch this lesson</b><small>{scenes.length + 2} animated scenes, about {Math.max(1, Math.round((scenes.length + 1) * 0.6))} min</small></span>
                 </button>
               </header>
               <Steps
@@ -178,7 +178,7 @@ export function LessonPage() {
                   ...(lesson.gotcha ? [{ title: 'Gotcha', body: <aside className="callout warn"><h4><Icon name="bolt" size={16} /> Common mistake</h4><Markdown md={lesson.gotcha} /></aside> }] : []),
                   { title: 'Key idea', body: <aside className="callout key"><h4><Icon name="bookmark" size={16} /> Remember</h4><ul>{lesson.keyidea.map((k, i) => <li key={i} dangerouslySetInnerHTML={mdInline(k)} />)}</ul><p className="muted">Now practise: pick <b>Exercise 1</b> in the workbench.</p></aside> },
                 ]}
-                end={nextLesson !== null ? <a className="btn btn-primary" {...link({ kind: 'lesson', index: nextLesson, tab: -1 })}>Next lesson <Icon name="arrowRight" size={16} /></a> : <span />}
+                end={nextLesson !== null ? <a className="btn btn-primary" {...link({ kind: 'lesson', index: nextLesson, tab: -1 })}>Next lesson</a> : <span />}
               />
             </>
           ) : (
@@ -293,7 +293,7 @@ function Outline({ cur, onClose }: { cur: number; onClose: () => void }) {
         return (
           <div key={lv} className="outline-level">
             <button className="outline-level-head" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? open.filter((x) => x !== lv) : [...open, lv])}>
-              <span>Level {lv} · {name}</span><small className="tnum">{fin}/{ls.length}</small><Icon name="chevronDown" size={14} className="chev" />
+              <span>Level {lv}: {name}</span><small className="tnum">{fin}/{ls.length}</small><Icon name="chevronDown" size={14} className="chev" />
             </button>
             {isOpen && ls.map(([l, i]) => {
               const n = lessonProgress(l, done), state = n === l.exercises.length ? 'done' : n ? 'started' : 'todo'
@@ -334,7 +334,7 @@ export function Compare({ g, ordered, dml }: { g: Grade; ordered: boolean; dml: 
     <details className="compare">
       <summary>Compare your output with the expected output</summary>
       {dml && <p className="muted">This exercise changes data, so the grader compares the tables <b>after</b> your SQL ran, using its own check query.</p>}
-      <p className="muted small"><span className="swatch extra" /> in yours but not expected · <span className="swatch missing" /> expected but missing from yours{ordered ? ' (row order matters here)' : ''}</p>
+      <p className="muted small"><span className="swatch extra" /> in yours but not expected. <span className="swatch missing" /> expected but missing from yours{ordered ? ' (row order matters here)' : ''}</p>
       <div className="side">
         <div><h4>Yours</h4><ResultTable r={g.compared} marks={extra} mark="extra" max={50} /></div>
         <div><h4>Expected</h4><ResultTable r={g.want} marks={missing} mark="missing" max={50} /></div>
