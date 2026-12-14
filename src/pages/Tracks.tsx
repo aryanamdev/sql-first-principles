@@ -81,7 +81,7 @@ export function TrackPage({ slug }: { slug: string }) {
         <p className="eyebrow">{t.status === 'live' ? 'Open now' : 'Coming soon'} · {t.weeks} weeks at ~{t.hoursPerWeek} h/week</p>
         <h1 className="display">{t.title}</h1>
         <p className="lede">{t.pitch}</p>
-        {start && <a className="btn btn-primary btn-lg" {...start}>Start with {first!.title} <Icon name="arrowRight" size={16} /></a>}
+        {t.status === 'live' && start && <a className="btn btn-primary btn-lg" {...start}>Start with {first!.title} <Icon name="arrowRight" size={16} /></a>}
       </section>
 
       <section className="section two-col">
