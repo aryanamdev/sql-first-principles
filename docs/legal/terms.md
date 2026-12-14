@@ -2,7 +2,7 @@
 
 Last updated: 14 December 2026.
 
-These terms apply to First Principles ("we", "the site") at learn-first-principles.vercel.app, operated by {{BUSINESS_NAME}}. By using the site you agree to them.
+These terms apply to Day Zero ("we", "the site") at learn-first-principles.vercel.app, operated by {{BUSINESS_NAME}}. By using the site you agree to them.
 
 ## What we provide
 

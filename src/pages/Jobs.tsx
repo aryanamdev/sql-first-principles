@@ -126,7 +126,7 @@ export function TicketPage({ company, ticket }: { company: string; ticket: strin
   const firstOpen = STAGES.find((s) => !has(s)) ?? 'memo'
   const [stage, setStage] = useState<Stage>(firstOpen)
   useEffect(() => { setStage(STAGES.find((s) => !done.includes(stageKey(company, ticket, s))) ?? 'memo') }, [company, ticket]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { document.title = `${t.title} | ${c.name} | First Principles` }, [t, c])
+  useEffect(() => { document.title = `${t.title} | ${c.name} | Day Zero` }, [t, c])
   const finish = (s: Stage) => markDone(stageKey(c.slug, t.id, s))
   const next = c.tickets[idx + 1]
   const closed = ticketDone(c.slug, t.id, done)
@@ -360,7 +360,7 @@ function Publish({ entries }: { entries: Entry[] }) {
 function PublicProofView({ slug }: { slug: string }) {
   const [data, setData] = useState<PublicProof | null | undefined>(undefined)
   useEffect(() => { (supabase ? fetchPublicProof(slug) : Promise.resolve(null)).then(setData, () => setData(null)) }, [slug])
-  useEffect(() => { if (data) document.title = `${data.name} · proof of work | First Principles` }, [data])
+  useEffect(() => { if (data) document.title = `${data.name}, proof of work | Day Zero` }, [data])
   if (data === undefined) return <main className="page"><p className="muted">Loading…</p></main>
   if (!data) return <main className="page narrow"><h1 className="display">Page not found</h1><p className="muted">This proof-of-work page doesn't exist or isn't public.</p></main>
   const entries: Entry[] = data.entries.flatMap((x) => {
@@ -370,7 +370,7 @@ function PublicProofView({ slug }: { slug: string }) {
   return (
     <main className="page narrow-wide">
       <section className="page-head">
-        <p className="eyebrow">Proof of work from First Principles job simulations</p>
+        <p className="eyebrow">Proof of work from Day Zero job simulations</p>
         <h1 className="display">{data.name}</h1>
         {data.headline && <p className="lede">{data.headline}</p>}
         <p className="muted small">{entries.length} real-world ticket{entries.length === 1 ? '' : 's'} closed: each with the analysis, the query, an AI error caught, and the memo sent to the stakeholder.</p>

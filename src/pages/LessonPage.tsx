@@ -74,7 +74,7 @@ export function LessonPage() {
   useEffect(() => { if (wide()) localStorage.setItem('outline', outline ? '1' : '0') }, [outline])
   useEffect(() => { if (!wide()) setOutline(false) }, [route])
   useEffect(() => {
-    document.title = `${lesson ? lesson.title + (ex ? ` · Exercise ${tab + 1}` : '') : `Playground · ${ds.name}`} | First Principles`
+    document.title = `${lesson ? lesson.title + (ex ? `, exercise ${tab + 1}` : '') : `Playground: ${ds.name}`} | Day Zero`
   }, [lesson, ex, tab, ds])
 
   useEffect(() => {

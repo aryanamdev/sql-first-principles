@@ -2,7 +2,7 @@
 
 ## In one line
 
-First Principles gives final-year students the experience placements ask for: learn the logic behind each tool, work a simulated job at a real-feeling company, and leave with a public proof-of-work page.
+Day Zero gives final-year students the experience placements ask for: learn the logic behind each tool, work a simulated job at a real-feeling company, and leave with a public proof-of-work page.
 
 ## The problem
 

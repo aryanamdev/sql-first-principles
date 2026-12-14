@@ -1,4 +1,4 @@
-# How First Principles works
+# How Day Zero works
 
 AI can write a query in two seconds. What it can't do is decide which question to ask, notice when the data is lying, or tell a manager what to do. That's the job, and that's what you practise here.
 

@@ -40,8 +40,8 @@ export function TopBar() {
   return (
     <header className="topbar">
       <a className="brand" {...link({ kind: 'home' })}>
-        <span className="brand-mark" aria-hidden><Icon name="layers" size={18} /></span>
-        <span className="brand-name">First Principles</span>
+        <span className="brand-mark" aria-hidden>0</span>
+        <span className="brand-name">Day Zero</span>
       </a>
       <nav className="mainnav" aria-label="Main">
         <a className={active('home')} {...link({ kind: 'home' })}>Home</a>

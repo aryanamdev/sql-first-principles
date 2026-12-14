@@ -1,4 +1,4 @@
-# First Principles: documentation
+# Day Zero: documentation
 
 **Learn from first principles. Work on real problems. Leave with proof.**
 

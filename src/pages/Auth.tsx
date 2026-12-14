@@ -26,7 +26,7 @@ export function SignIn() {
   return (
     <main className="auth-page">
       <div className="auth-card card">
-        <span className="brand-mark big" aria-hidden><Icon name="layers" size={26} /></span>
+        <span className="brand-mark big" aria-hidden>0</span>
         <h1>{signup ? 'Create your free account' : 'Welcome back'}</h1>
         <p className="muted">{signup
           ? 'One click with GitHub or Google. Your progress is saved and follows you to every device.'

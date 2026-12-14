@@ -1,4 +1,4 @@
-# First Principles
+# Day Zero
 
 **Docs:** product, learner guide, colleges, authoring, architecture and security are in [docs/](docs/README.md).
 

@@ -39,7 +39,7 @@ export async function buy(product: string, user: User): Promise<boolean> {
       order_id: order.order_id,
       amount: order.amount,
       currency: order.currency,
-      name: 'First Principles',
+      name: 'Day Zero',
       description: order.name,
       prefill: { name: user.user_metadata?.full_name ?? '', email: user.email ?? '' },
       theme: { color: '#2952e3' },

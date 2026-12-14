@@ -14,7 +14,7 @@ import contact from '../docs/legal/contact.md?raw'
 const env = import.meta.env
 const email = env.VITE_CONTACT_EMAIL as string | undefined
 const fill = (s: string) => s.replace(/^# .*\n/, '')
-  .replace(/\{\{BUSINESS_NAME\}\}/g, (env.VITE_BUSINESS_NAME as string | undefined) ?? 'First Principles')
+  .replace(/\{\{BUSINESS_NAME\}\}/g, (env.VITE_BUSINESS_NAME as string | undefined) ?? 'Day Zero')
   .replace(/\{\{CONTACT_LINE\}\}/g, email ? `Email: [${email}](mailto:${email})` : 'Open an issue at [github.com/aryanamdev/sql-first-principles](https://github.com/aryanamdev/sql-first-principles/issues).')
   .replace(/\{\{ADDRESS_LINE\}\}/g, (env.VITE_BUSINESS_ADDRESS as string | undefined) ?? '')
 

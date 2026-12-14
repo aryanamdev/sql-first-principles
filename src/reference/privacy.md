@@ -1,4 +1,4 @@
-First Principles works without an account. Everything below applies only if you choose to sign in.
+Day Zero works without an account. Everything below applies only if you choose to sign in.
 
 ## What we store
 

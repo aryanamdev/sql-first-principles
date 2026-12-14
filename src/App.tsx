@@ -26,7 +26,7 @@ function Shell() {
 
   useEffect(() => {
     if (workspace) return // the lesson player sets its own title
-    const t = route.kind === 'home' ? 'Engineering from first principles'
+    const t = route.kind === 'home' ? 'Get the experience before the job'
       : route.kind === 'course' ? COURSES.find((c) => c.slug === route.course)?.title ?? 'Course'
       : route.kind === 'signin' ? 'Sign in' : route.kind === 'account' ? 'Your profile'
       : route.kind === 'track' ? (route.slug ? TRACKS.find((t) => t.slug === route.slug)!.title + ' curriculum' : 'Role tracks')
@@ -35,7 +35,7 @@ function Shell() {
       : route.kind === 'sim' ? SIMS.find((c) => c.slug === route.company)?.name ?? ''
       : route.kind === 'proof' ? 'Proof of work' : ''
     if (route.kind === 'ticket' || (route.kind === 'proof' && route.slug)) return // those pages set their own
-    document.title = `${t} | First Principles`
+    document.title = `${t} | Day Zero`
   }, [route, workspace])
 
   return (
