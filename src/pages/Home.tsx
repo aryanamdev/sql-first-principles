@@ -1,5 +1,6 @@
 import { LESSONS, isLessonDone, useStore } from '../store'
 import { TRACKS } from '../catalog'
+import { TrackCard } from './Tracks'
 import { SIMS, ticketDone } from '../sims'
 import { LEVELS } from '../content'
 import { lastLesson } from '../route'
@@ -44,7 +45,7 @@ export function Home() {
           <p className="lede">Placements ask for experience you can't get without a job. Here you learn the logic behind each tool, then join a company as an analyst: vague requests, messy data, an AI that is sometimes confidently wrong, and a memo at the end. Every ticket you close goes on a proof-of-work page for your resume.</p>
           <div className="row gap">
             <a className="btn btn-primary btn-lg" {...link({ kind: 'sim', company: SIMS[0].slug })}>{simDone ? 'Back to your job' : 'Start your first job simulation'} <Icon name="arrowRight" size={16} /></a>
-            <a className="btn btn-ghost btn-lg" {...link({ kind: 'lesson', index: next, tab: -1 })}>{resume === null ? 'Learn SQL first' : 'Continue learning SQL'}</a>
+            <a className="btn btn-ghost btn-lg" {...link({ kind: 'track', slug: 'data-analyst' })}>See the curriculum</a>
           </div>
         </div>
         <TicketPreview />
@@ -88,20 +89,9 @@ export function Home() {
       </section>
 
       <section className="section">
-        <div className="section-head"><h2>Pick the job you want</h2><p className="muted">Tracks are built around roles, not subjects. Data Analyst is open now.</p></div>
+        <div className="section-head"><h2>Pick the job you want</h2><p className="muted">Tracks are built around roles, not subjects. Each has its own curriculum. Data Analyst is open now.</p></div>
         <div className="track-grid">
-          {TRACKS.map((t) => (
-            <article key={t.slug} className={`card track ${t.status}`}>
-              <div className="row between"><h3>{t.title}</h3><span className={`badge ${t.status === 'live' ? 'badge-live' : ''}`}>{t.status === 'live' ? 'Open' : 'Coming soon'}</span></div>
-              <p className="muted">{t.pitch}</p>
-              <ul className="modules">
-                {t.modules.map((m) => {
-                  const to = m.sim ? link({ kind: 'sim', company: m.sim }) : m.course ? link({ kind: 'course', course: m.course }) : null
-                  return <li key={m.title} className={to ? 'live' : ''}>{to ? <a {...to}>{m.title}</a> : <span>{m.title}</span>}{!to && <small className="muted">soon</small>}</li>
-                })}
-              </ul>
-            </article>
-          ))}
+          {TRACKS.map((t) => <TrackCard key={t.slug} t={t} />)}
         </div>
       </section>
 

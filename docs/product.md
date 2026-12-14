@@ -47,11 +47,13 @@ The method is the brand. Subjects are just what we point it at.
 
 ### Role tracks
 
-| Track | Modules |
+Each track has its own curriculum: phases, each with one goal, made of units that say why they are there. Full curricula, the reasoning and sources are in [curriculum.md](curriculum.md); the app shows them at `/tracks`.
+
+| Track | Phases |
 |---|---|
-| **Data Analyst** (open) | SQL, Fetchly and Paywise simulations, metrics and business sense, statistics, dashboards and writing |
-| Backend Engineer | DSA as engineering decisions, SQL, networking and HTTP, system design, web security, distributed systems |
-| AI-era Product & Ops Analyst | SQL, how LLMs work, AI engineering (RAG, agents), A/B tests, writing memos |
+| **Data Analyst** (open) | Think like an analyst → Get the data → Trust the numbers → Make it land → Work experience → Stretch |
+| Backend Engineer | Problem solving → How the web works → Data → Production → Scale |
+| AI-era Product & Ops Analyst | Product sense → Self-serve data → Working with AI → Make it land |
 
 Rule: no new track opens until the previous one has paying learners and hiring stories.
 

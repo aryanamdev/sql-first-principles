@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import type { Lesson } from './content'
 import { SIMS } from './sims'
+import { TRACKS } from './catalog'
 
 export type Route =
   | { kind: 'home' }
@@ -15,8 +16,9 @@ export type Route =
   | { kind: 'sim'; company: string }
   | { kind: 'ticket'; company: string; ticket: string }
   | { kind: 'proof'; slug?: string } // your proof of work (no slug) or someone's public one
+  | { kind: 'track'; slug?: string } // all tracks (no slug) or one track's curriculum
 
-export const PAGE_SLUGS = ['notes', 'cheat-sheet', 'gotchas', 'patterns', 'guide', 'colleges', 'pricing', 'terms', 'refunds', 'contact', 'privacy'] as const
+export const PAGE_SLUGS = ['notes', 'cheat-sheet', 'gotchas', 'patterns', 'guide', 'colleges', 'pricing', 'terms', 'refunds', 'contact', 'privacy', 'design'] as const
 
 export function parse(path: string, lessons: Lesson[], datasets: string[]): Route | null {
   const [a, b, c, d] = path.split('/').filter(Boolean)
@@ -41,6 +43,7 @@ export function parse(path: string, lessons: Lesson[], datasets: string[]): Rout
     if (!c) return { kind: 'sim', company: co.slug }
     return co.tickets.some((t) => t.id === c) ? { kind: 'ticket', company: co.slug, ticket: c } : { kind: 'sim', company: co.slug }
   }
+  if (a === 'tracks' && !c) return !b ? { kind: 'track' } : TRACKS.some((t) => t.slug === b) ? { kind: 'track', slug: b } : null
   if (a === 'proof' && !b) return { kind: 'proof' }
   if (a === 'p' && b && /^[a-z0-9-]{3,40}$/.test(b) && !c) return { kind: 'proof', slug: b }
   if (a === 'signin' && !b) return { kind: 'signin' }
@@ -62,6 +65,7 @@ export function toPath(r: Route, lessons: Lesson[]): string {
     case 'sim': return `/jobs/${r.company}`
     case 'ticket': return `/jobs/${r.company}/${r.ticket}`
     case 'proof': return r.slug ? `/p/${r.slug}` : '/proof'
+    case 'track': return r.slug ? `/tracks/${r.slug}` : '/tracks'
   }
 }
 

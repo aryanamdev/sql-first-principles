@@ -7,6 +7,8 @@ Live at [learn-first-principles.vercel.app](https://learn-first-principles.verce
 | Document | For | What's in it |
 |---|---|---|
 | [Product](product.md) | Founders, team, investors | What we're building, for whom, why it wins, how it makes money, what we measure |
+| [Curriculum](curriculum.md) | Team, colleges, learners | Every track's curriculum, why each unit is there, and the research behind it (in the app at `/tracks`) |
+| [Design system](design-system.md) | Designers, engineers | Tokens, type, components and the rules for new screens (live at `/design`) |
 | [Learner guide](learner-guide.md) | Learners | How the platform works, step by step, plus FAQ (also shown in the app at `/guide`) |
 | [For colleges](colleges.md) | Placement cells, TPOs | The pilot offer and what a college gets (also at `/colleges`) |
 | [Authoring guide](authoring.md) | Content creators | How to build a lesson, a video script, a reasoning exercise, a dataset and a job simulation |

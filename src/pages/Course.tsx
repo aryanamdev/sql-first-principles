@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { LESSONS, isLessonDone, lessonProgress, useStore } from '../store'
-import { COURSES, minutes } from '../catalog'
+import { COURSES, TRACKS, minutes } from '../catalog'
 import { LEVELS } from '../content'
 import { DATASETS } from '../datasets'
 import { lastLesson } from '../route'
@@ -29,12 +29,27 @@ export function Course({ slug }: { slug: string }) {
 
   if (!course) return <main className="page"><h1 className="display">Course not found</h1><a className="btn btn-primary" {...link({ kind: 'home' })}>Back home</a></main>
   if (course.status === 'soon') return (
-    <main className="page narrow">
-      <span className="badge">Coming soon</span>
-      <h1 className="display">{course.title}</h1>
-      <p className="lede">{course.tagline}</p>
-      <p className="muted">This course is in production and will use the same format as the SQL course: animated explainers, prediction checks and graded practice. Meanwhile, the SQL course is the best foundation for it.</p>
-      <a className="btn btn-primary" {...link({ kind: 'course', course: 'sql' })}>Go to the SQL course <Icon name="arrowRight" size={16} /></a>
+    <main className="page">
+      <section className="page-head">
+        <a className="crumb" {...link({ kind: 'track' })}>Tracks</a>
+        <span className="badge">Coming soon</span>
+        <h1 className="display">{course.title}</h1>
+        <p className="lede">{course.tagline}</p>
+        <p><b>Why it exists.</b> <span className="muted">{course.why}</span></p>
+      </section>
+      <section className="section two-col">
+        <div>
+          <h2>Syllabus</h2>
+          <ol className="syllabus">{course.syllabus.map((s) => <li key={s.title}><b>{s.title}</b><span className="muted small">{s.topics.join(' · ')}</span></li>)}</ol>
+        </div>
+        <div>
+          <h2>Part of these tracks</h2>
+          <ul className="checklist">{TRACKS.filter((t) => t.phases.some((p) => p.units.some((u) => u.course === course.slug))).map((t) => (
+            <li key={t.slug}><Icon name="arrowRight" size={16} /><a {...link({ kind: 'track', slug: t.slug })}>{t.title}</a></li>
+          ))}</ul>
+          <p className="muted small">Every course uses the same format: why the idea exists, a narrated animation, prediction checks, practice, and a review-the-AI challenge.</p>
+        </div>
+      </section>
     </main>
   )
 

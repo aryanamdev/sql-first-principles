@@ -45,7 +45,7 @@ export function TopBar() {
       </a>
       <nav className="mainnav" aria-label="Main">
         <a className={active('home')} {...link({ kind: 'home' })}>Home</a>
-        <a className={route.kind === 'course' || route.kind === 'lesson' ? 'nav-link active' : 'nav-link'} {...link({ kind: 'course', course: 'sql' })}>Learn SQL</a>
+        <a className={['track', 'course', 'lesson'].includes(route.kind) ? 'nav-link active' : 'nav-link'} {...link({ kind: 'track' })}>Tracks</a>
         <a className={['jobs', 'sim', 'ticket'].includes(route.kind) ? 'nav-link active' : 'nav-link'} {...link({ kind: 'jobs' })}>Job simulations</a>
         <a className={active('proof')} {...link({ kind: 'proof' })}>Proof of work</a>
         <a className={route.kind === 'page' && route.slug === 'pricing' ? 'nav-link active' : 'nav-link'} {...link({ kind: 'page', slug: 'pricing' })}>Pricing</a>
@@ -55,7 +55,7 @@ export function TopBar() {
             <a key={p.slug} role="menuitem" className="menu-item" {...link({ kind: 'page', slug: p.slug })} onClickCapture={close}>
               <b>{p.title}</b><small>{p.blurb}</small>
             </a>
-          ))}
+          )).concat(<a key="design" role="menuitem" className="menu-item" {...link({ kind: 'page', slug: 'design' })} onClickCapture={close}><b>Design system</b><small>Colours, type and components used across the app</small></a>)}
         </Menu>
       </nav>
       <div className="topbar-right">
