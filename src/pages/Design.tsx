@@ -1,6 +1,7 @@
 // The design system, rendered with the real tokens and classes, so it can never drift from the app.
 // Written rules live in docs/design-system.md.
 import { Icon } from '../ui/Icon'
+import { Logo } from '../ui/Logo'
 
 const COLORS: [string, string][] = [
   ['--bg', 'Page background'], ['--surface', 'Cards, inputs'], ['--surface-2', 'Raised areas'], ['--sunken', 'Wells, chips, tracks'],
@@ -42,6 +43,12 @@ export function DesignSystem() {
       <section className="section">
         <h2>Principles</h2>
         <div className="ds-rules">{RULES.map(([t, d]) => <div key={t} className="card"><b>{t}</b><p className="muted small">{d}</p></div>)}</div>
+      </section>
+
+      <section className="section">
+        <h2>Logo</h2>
+        <div className="row gap ds-logo"><Logo size={96} /><Logo size={48} /><Logo size={24} /><Logo size={16} /><span className="brand-name" style={{ fontSize: 28 }}>Day Zero</span></div>
+        <p className="muted">A zero with the day rising inside it: the day before your first day at work. Green tile, white zero and horizon, a warm sun. Keep it on its tile; don't recolour, stretch or add effects. The file is <code>/logo.svg</code>.</p>
       </section>
 
       <section className="section">

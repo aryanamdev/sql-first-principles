@@ -5,6 +5,7 @@ import { LEVELS } from '../content'
 import { GithubMark, GoogleMark, Icon } from '../ui/Icon'
 import { Avatar, displayName } from '../ui/TopBar'
 import { ProgressRing, TOTAL_EXERCISES, exercisesDone } from './Home'
+import { Logo } from '../ui/Logo'
 
 const LABEL: Record<Provider, string> = { github: 'GitHub', google: 'Google' }
 
@@ -26,7 +27,7 @@ export function SignIn() {
   return (
     <main className="auth-page">
       <div className="auth-card card">
-        <span className="brand-mark big" aria-hidden>0</span>
+        <span className="auth-logo"><Logo size={52} /></span>
         <h1>{signup ? 'Create your free account' : 'Welcome back'}</h1>
         <p className="muted">{signup
           ? 'One click with GitHub or Google. Your progress is saved and follows you to every device.'

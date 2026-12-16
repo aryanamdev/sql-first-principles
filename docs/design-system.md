@@ -2,6 +2,10 @@
 
 Calm and readable, like well-made course notes: serif headings, a clean sans body, white paper, ink and one dark green accent. The living version, rendered with the real tokens, is in the app at `/design` ([`src/pages/Design.tsx`](../src/pages/Design.tsx)). Tokens are CSS variables at the top of [`src/styles.css`](../src/styles.css); there is no other source.
 
+## Logo
+
+A zero with the day rising inside it (`public/logo.svg`, `src/ui/Logo.tsx`): green tile `#1d5c45`, white zero and horizon, sun `#f2c94c`. Used in the top bar, sign-in page and favicon. Keep it on its tile; never recolour, stretch or add effects.
+
 ## Principles
 
 - **Flat.** No gradients, glows, drop shadows or lift-on-hover. Depth is a border plus a background step (`--bg` → `--surface` → `--sunken`).

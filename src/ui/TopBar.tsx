@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { useStore } from '../store'
 import { supabase, signOut } from '../auth'
 import { Icon } from './Icon'
+import { Logo } from './Logo'
 import { useDismiss } from './useDismiss'
 import { PAGES } from '../Reference'
 import { DATASETS } from '../datasets'
@@ -40,7 +41,7 @@ export function TopBar() {
   return (
     <header className="topbar">
       <a className="brand" {...link({ kind: 'home' })}>
-        <span className="brand-mark" aria-hidden>0</span>
+        <Logo size={30} />
         <span className="brand-name">Day Zero</span>
       </a>
       <nav className="mainnav" aria-label="Main">
