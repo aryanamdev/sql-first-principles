@@ -21,6 +21,25 @@ reasoning:
         why: The format doesn't matter. Trust does.
     takeaway: |
       The frontend is for showing and collecting. Decisions about money, permissions and rules belong on the backend.
+video:
+  why:
+    - show: "Only the tip"
+      say: "When people say the app, they mean what's on their screen. That's only the visible tip. Knowing what lives where matters whether you build it, analyse it, or secure it."
+  how:
+    - show: "Three layers"
+      say: "Most products have three layers. The frontend is what users touch. The backend holds the rules. The database keeps the data. They talk through APIs."
+    - show: "Placing an order"
+      say: "Tap place order, and the frontend sends the items. The backend checks who you are, looks up real prices, and charges the payment. The database saves the order in one transaction."
+      code: |
+        POST /orders  {items}
+        → 201 Created  {order_id: 1001}
+    - show: "Never trust the frontend"
+      say: "And here's the rule that matters most. Anything checked only in the browser can be changed by the user. Prices, permissions and money are always decided on the backend."
+  recap:
+    - show: "Frontend, backend, database"
+      say: "So remember. The frontend shows and collects. The backend decides. The database remembers."
+    - show: "Decide on the server"
+      say: "And anything that involves money or permission is enforced on the server, never only in the browser."
 ---
 ## Why
 

@@ -21,6 +21,24 @@ reasoning:
         why: Another guess. It might take months and fix nothing if the time is spent waiting on the network or the database.
     takeaway: |
       First principles starts with measurement: break the problem into parts you can see, then fix the part that matters.
+video:
+  why:
+    - show: "Most decisions are copied"
+      say: "Most decisions are copied. That's how it's always done. Google does it this way. And copying is fast, and often fine."
+    - show: "Copying fails when it matters"
+      say: "But copying fails exactly when it matters. When your situation is new, or when the thing everyone copies was a mistake."
+  how:
+    - show: "Break it down to facts"
+      say: "First principles thinking means breaking a problem down to the things you know for sure, and building back up from there."
+    - show: "Five thousand users"
+      say: "Is our server bill too high? By analogy: other startups pay two lakh a month. From first principles: five thousand users, ten pages a day, fifty milliseconds each. That's about forty minutes of work a day. One small server is plenty."
+    - show: "Ask why until you can measure"
+      say: "The routine is simple. State the goal precisely. Write down your assumptions. Ask, is that true, until you reach something you can measure. Then rebuild from what survived."
+  recap:
+    - show: "Facts, not habits"
+      say: "So remember. Build your answer from facts you can check, not from what everyone else does."
+    - show: "Know why it works"
+      say: "And use existing solutions, but know why they work, so you can tell when they don't fit."
 ---
 ## Why
 

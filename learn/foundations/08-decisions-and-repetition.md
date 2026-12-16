@@ -28,6 +28,28 @@ reasoning:
         why: They should pay the fee, and they do.
     takeaway: |
       When you write a condition, test three values: just below the edge, exactly on it, and just above it.
+video:
+  why:
+    - show: "Three moves"
+      say: "Any procedure, from making chai to processing a refund, is made of just three moves. Do steps in order. Make choices. And repeat. Computers understand exactly these three."
+  how:
+    - show: "Sequence, decision, loop"
+      say: "For each cancelled order, that's a loop. If it was cancelled within ten minutes, refund everything, otherwise keep the delivery fee. That's a decision. Then send the refund. That's sequence."
+      code: |
+        for order in cancelled:
+            if minutes(order) <= 10:
+                refund = order.total
+            else:
+                refund = order.total - order.fee
+    - show: "Writing it exposes vague rules"
+      say: "Notice how many questions one English sentence skipped. Is within ten minutes less than, or less than or equal? Ten minutes from ordering, or from paying? Writing logic down forces you to decide."
+    - show: "Test the edges"
+      say: "And conditions break at their edges. Free delivery from four ninety nine? Then test four ninety eight, four ninety nine, and five hundred. The bug is almost always exactly on the line."
+  recap:
+    - show: "Three building blocks"
+      say: "So remember. Sequence, decision and repetition build every program."
+    - show: "Check just below, on, and above"
+      say: "And for every condition, test the value just below the edge, exactly on it, and just above it."
 ---
 ## Why
 

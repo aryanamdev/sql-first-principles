@@ -35,6 +35,27 @@ reasoning:
         why: Caches show old data only if you let them. Invalidation solves this.
     takeaway: |
       Every cache needs an answer to: "when this data changes, how does the copy find out?"
+video:
+  why:
+    - show: "The fastest work"
+      say: "The fastest work is work you don't do. If a thousand people ask for the same menu, building it a thousand times is waste."
+  how:
+    - show: "Keep a copy close"
+      say: "A cache keeps a copy of the result in a faster place, usually memory. Next time, check the cache first. Only on a miss do you go to the database."
+      code: |
+        value = cache.get(key)
+        if missing:
+            value = db.query(...)
+            cache.set(key, value, ttl=300)
+    - show: "Traffic is skewed"
+      say: "It works because traffic is skewed. A few popular items get most of the requests. Cache those, and most requests become fast."
+    - show: "Staleness is the hard part"
+      say: "The hard part is staleness. An expiry time limits how old a copy can get. And when the real data changes, you delete the copy. Forget that, and users see their old address for an hour."
+  recap:
+    - show: "Read often, change rarely"
+      say: "So remember. Cache what is read far more often than it changes."
+    - show: "Plan for change"
+      say: "And every cache needs an answer to one question. When the data changes, how does the copy find out?"
 ---
 ## Why
 

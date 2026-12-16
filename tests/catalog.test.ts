@@ -30,6 +30,10 @@ describe('concept courses', () => {
         for (const k of l.keyidea) expect(typeof k, `${l.id}: key idea must be text (quote it if it has ': ')`).toBe('string')
         expect(l.body, l.id).toMatch(/^## Why/m)
         expect(l.body, l.id).toMatch(/^## How/m)
+        expect(l.video, `${l.id}: needs a video script`).toBeTruthy()
+        for (const b of [...l.video!.why, ...(l.video!.how ?? []), ...(l.video!.recap ?? [])]) {
+          expect(typeof b.show, l.id).toBe('string'); expect(typeof b.say, l.id).toBe('string')
+        }
         for (const r of l.reasoning ?? []) {
           expect(r.choices.filter((x) => x.correct).length, `${l.id}: one correct choice`).toBe(1)
           expect(r.takeaway, l.id).toBeTruthy()

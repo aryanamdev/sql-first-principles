@@ -21,6 +21,24 @@ reasoning:
         why: More files means more slow disk reads, not fewer.
     takeaway: |
       Most slowness is waiting, not computing. Move the data closer to where it's used.
+video:
+  why:
+    - show: "Why is it slow"
+      say: "Why does the same program sometimes take a millisecond, and sometimes a second? Almost always, for one reason."
+    - show: "The CPU waits"
+      say: "The processor can work far faster than data can be brought to it. Most slowness isn't computing. It's waiting."
+  how:
+    - show: "Three places for data"
+      say: "The CPU does the work. Memory holds what's in use right now. And disk keeps things when the power is off. Each step down is much bigger, and much slower."
+    - show: "If one step were a second"
+      say: "Imagine one CPU step took one second. Then fetching from memory takes a few minutes. From an SSD, about a day. And from a server in another country, about a year."
+    - show: "Keep data close"
+      say: "So fast software keeps the data it needs close to the processor. That one idea is behind caches, database indexes and content delivery networks."
+  recap:
+    - show: "Slow means waiting"
+      say: "So remember. When something is slow, ask what it's waiting for."
+    - show: "Move the data closer"
+      say: "And the fix is usually to move the data closer, or fetch it fewer times, not to buy a faster processor."
 ---
 ## Why
 

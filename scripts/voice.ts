@@ -7,7 +7,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { parse } from 'yaml'
 import { LEVELS, loadLessons } from '../src/content.ts'
 import { compile } from '../src/viz/compile.ts'
-import { checkpointPrompt, introFrames, narrationLine, outroFrames } from '../src/narration.ts'
+import { checkpointPrompt, conceptIntro, introFrames, narrationLine, outroFrames } from '../src/narration.ts'
+import { COURSES } from '../src/catalog.ts'
 import { clipKey, speakable } from '../src/viz/voice.ts'
 
 const root = new URL('../', import.meta.url)
@@ -22,6 +23,18 @@ for (const l of loadLessons(files)) {
   for (const m of (l.body + '\n' + l.gotcha).matchAll(/```viz\n([\s\S]*?)```/g)) compile(parse(m[1])).forEach((f) => add(narrationLine(f)))
   if (l.predict) add(checkpointPrompt(l.predict.question))
   outroFrames(l).forEach((f) => add(narrationLine(f)))
+}
+// Concept courses (learn/<course>/*.md): intro card, why/how/recap beats.
+for (const course of readdirSync(new URL('learn/', root))) {
+  const c = COURSES.find((x) => x.slug === course)
+  if (!c) continue
+  for (const f of readdirSync(new URL(`learn/${course}/`, root))) {
+    const fm = readFileSync(new URL(`learn/${course}/${f}`, root), 'utf8').match(/^---\n([\s\S]*?)\n---\n/)
+    const l = parse(fm![1])
+    if (!l.video) continue
+    conceptIntro(l, c.title, l.module, c.syllabus[l.module]?.title ?? '').forEach((fr) => add(narrationLine(fr)))
+    outroFrames(l).forEach((fr) => add(narrationLine(fr)))
+  }
 }
 
 const out = new URL('public/voice/', root)

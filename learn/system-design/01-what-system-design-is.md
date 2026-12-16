@@ -21,6 +21,24 @@ reasoning:
         why: The language barely affects a system's design at this level.
     takeaway: |
       Design starts with questions. Requirements turn a vague prompt into a problem you can actually solve.
+video:
+  why:
+    - show: "One computer is easy"
+      say: "One program on one computer is easy to reason about. Real products run on many machines, serve millions of people, and must keep working when parts of them fail."
+    - show: "How do the pieces fit"
+      say: "At that point, the hard question isn't how to write a function. It's how all the pieces should fit together. That's system design."
+  how:
+    - show: "Requirements first"
+      say: "Start with requirements. What must it do? And how well? How many users, how fast, how much downtime is acceptable, how much can it cost?"
+    - show: "The routine"
+      say: "Then estimate the load. Draw the simplest design that works. Find what breaks first as traffic grows. Fix that one thing, and say the trade-off out loud. Repeat."
+    - show: "Design WhatsApp"
+      say: "Asked to design WhatsApp? Don't draw boxes yet. Ask. One to one, or groups? Media? How many users? Can a message ever be lost? The answers change everything."
+  recap:
+    - show: "Questions before boxes"
+      say: "So remember. Design starts with questions, not diagrams."
+    - show: "Do not over-build"
+      say: "And don't design for scale you don't have. Extra parts are extra things to build, run and break."
 ---
 ## Why
 

@@ -21,6 +21,26 @@ reasoning:
         why: Faster, but wrong. Two duplicates in different parts would never be compared.
     takeaway: |
       When something is slow, ask how many steps it takes per item. Changing the recipe beats buying hardware.
+video:
+  why:
+    - show: "Computers are fast, so why wait"
+      say: "Computers do billions of steps a second. So why does anything take hours? Because some recipes do far more work than others, and the gap explodes as the data grows."
+  how:
+    - show: "Find a name in a phone book"
+      say: "Find one name in a phone book of a million. Read every page, and it could take a million steps. Open the middle, throw away half, repeat, and it takes about twenty."
+    - show: "Growth is what matters"
+      say: "So we describe cost by how it grows. Looking at each item once grows with the data. Comparing every pair grows with its square. For a million items, that's a trillion steps."
+      code: |
+        O(n)       1,000,000 steps
+        O(n log n) ~20,000,000
+        O(n²)      1,000,000,000,000
+    - show: "Count the loops"
+      say: "A quick check: count the loops. A loop inside a loop over the same data is the shape to be suspicious of. Changing the recipe beats buying a faster computer."
+  recap:
+    - show: "A precise recipe"
+      say: "So remember. An algorithm is a precise recipe, and recipes differ hugely in cost."
+    - show: "Ask how it grows"
+      say: "And ask how the work grows as the data grows. That's what decides whether it survives real scale."
 ---
 ## Why
 

@@ -22,6 +22,24 @@ reasoning:
         why: The language is a detail. It changes almost nothing about whether the canteen's problem gets solved.
     takeaway: |
       Engineers are paid to solve problems, not to write code. Watching the problem is often the most valuable engineering you do.
+video:
+  why:
+    - show: "Ask a student what engineers do"
+      say: "Ask most students what an engineer does, and they'll say: writes code. Then they start their first job, and spend the first month asking questions and reading old documents."
+    - show: "That is the job"
+      say: "That isn't a detour. That's the job. Code is cheap. Building the wrong thing, beautifully, is what's expensive."
+    - show: "Problems, constraints, trade-offs"
+      say: "An engineer solves a real problem, inside real limits, like time, money and people. And every choice costs something. Faster usually costs money. Simpler usually costs flexibility."
+  how:
+    - show: "Understand before you build"
+      say: "So the loop goes like this. Understand the problem. Find the constraints. List at least two options. Choose one, and say out loud what you gave up."
+    - show: "Then build the smallest test"
+      say: "Then build the smallest thing that tests the idea, measure it, and learn. Watching the canteen counter for two days can beat two weeks of coding."
+  recap:
+    - show: "Problems first, code last"
+      say: "So remember. Engineers are paid to solve problems, and code is the last step."
+    - show: "Best means best for what"
+      say: "And there's no best design in general. Only best for this problem, under these constraints."
 ---
 ## Why
 

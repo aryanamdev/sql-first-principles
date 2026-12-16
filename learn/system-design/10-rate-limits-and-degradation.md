@@ -21,6 +21,22 @@ reasoning:
         why: That's the opposite of graceful.
     takeaway: |
       Decide in advance which features are core and which are optional, and make optional ones fail quietly.
+video:
+  why:
+    - show: "How systems fall over"
+      say: "Systems rarely fail all at once. They fail because demand outgrows capacity, or because one slow part drags everything else down with it."
+  how:
+    - show: "Rate limits"
+      say: "A rate limit caps how many requests each user can make in a window, say a hundred a minute. Over the limit, they get a too-many-requests error. It protects you from abuse, and from your own customers' bugs."
+    - show: "Shed load deliberately"
+      say: "Under overload, reject some requests quickly, rather than serving every request slowly. Fast failure beats everyone timing out."
+    - show: "Degrade gracefully"
+      say: "And decide in advance what's core and what's optional. If recommendations are slow, hide them. Keep price, stock and the buy button working."
+  recap:
+    - show: "Protect the system"
+      say: "So remember. Limits and load shedding protect the system from more demand than it can handle."
+    - show: "Keep the core alive"
+      say: "And when a part fails, the core should keep working without it."
 ---
 ## Why
 

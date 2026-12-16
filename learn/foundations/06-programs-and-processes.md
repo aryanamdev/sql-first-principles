@@ -21,6 +21,27 @@ reasoning:
         why: Two million fits easily in a 32-bit integer (which holds up to about 2.1 billion).
     takeaway: |
       Whenever two things change the same data at the same time, ask what happens if their steps interleave. This exact bug appears in databases and payment systems too.
+video:
+  why:
+    - show: "Dozens of apps, eight cores"
+      say: "Your laptop runs a browser, a music app, an editor and dozens of background tasks, on maybe eight processor cores. How does that work, without everything crashing into everything else?"
+  how:
+    - show: "Program and process"
+      say: "A program is a file of instructions, like a recipe. A process is that program running, with its own private memory. If one crashes, the others don't."
+    - show: "The operating system shares"
+      say: "The operating system is the manager. It switches the processor between processes thousands of times a second, and hands out memory, files and the network."
+    - show: "Threads share memory"
+      say: "Inside a process, threads let it do several things at once. But threads share memory. And that's where a classic bug lives."
+    - show: "Read, add, write"
+      say: "Two threads each add one to the same counter. Each reads five, each adds one, each writes six. Two additions, one result. That's a race condition."
+      code: |
+        thread A: read 5 → add → write 6
+        thread B: read 5 → add → write 6
+  recap:
+    - show: "Processes are isolated"
+      say: "So remember. Processes are kept apart by the operating system. Threads inside a process share everything."
+    - show: "Shared changes need care"
+      say: "And whenever two things change the same data at once, ask what happens if their steps interleave. The fix is a lock, or an atomic update."
 ---
 ## Why
 

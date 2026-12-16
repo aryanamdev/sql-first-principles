@@ -21,6 +21,27 @@ reasoning:
         why: Comments don't run. The copies would still drift apart.
     takeaway: |
       If a rule exists in two places, it will one day exist in two different versions. Give it one home: a function.
+video:
+  why:
+    - show: "Too many rules to hold"
+      say: "Real programs have thousands of rules. Nobody can hold all of them in their head. Functions are how engineers cope."
+  how:
+    - show: "Name a piece of logic"
+      say: "A function wraps a piece of logic behind a name. It takes inputs, and gives back an output. Now delivery fee of six fifty is zero, wherever you use it."
+      code: |
+        def delivery_fee(total):
+            if total >= 499:
+                return 0
+            return 30
+    - show: "One rule, one home"
+      say: "If the same rule is copied into three pages, one day it will exist in three different versions. Give it one home, and every page agrees."
+    - show: "Easy to test"
+      say: "And a function that only depends on its inputs can be tested on its own. Delivery fee of four ninety eight should be thirty. If anyone breaks it, the test says so."
+  recap:
+    - show: "Think in names"
+      say: "So remember. Functions let you think in names, instead of details."
+    - show: "One job, honest name"
+      say: "And good functions do one job, have an honest name, and don't quietly change anything else."
 ---
 ## Why
 

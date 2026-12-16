@@ -21,6 +21,22 @@ reasoning:
         why: Possible in general, but a cache wouldn't explain the second reload showing the new photo almost at once. The replica pattern fits exactly.
     takeaway: |
       Replicas trade freshness for scale. Decide which reads can be slightly stale and which must see the latest write.
+video:
+  why:
+    - show: "The heart of the system"
+      say: "The database is the heart of most systems. Too many reads can overwhelm it, and if its one machine dies, everything stops. Both have the same answer: more than one copy."
+  how:
+    - show: "Primary and replicas"
+      say: "In the common setup, one primary takes every write. Replicas copy each change and serve reads. If the primary dies, a replica is promoted to take over."
+    - show: "Replication lag"
+      say: "Copying takes time. Update your profile photo, reload, and you might read from a replica that hasn't caught up yet. You see the old photo."
+    - show: "Choose which reads can be stale"
+      say: "So decide which reads can be a little stale, like a product page, and which can't, like did my payment go through. Send those to the primary."
+  recap:
+    - show: "Copies for scale and survival"
+      say: "So remember. Replication gives you read scale and survival."
+    - show: "Not a backup"
+      say: "But it copies mistakes too. Delete a table by accident, and every replica deletes it. You still need backups."
 ---
 ## Why
 

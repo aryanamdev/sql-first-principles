@@ -21,6 +21,24 @@ reasoning:
         why: A timeout would give an error, not a different number.
     takeaway: |
       Before you count anything, ask what the word means in this business. "Order", "user" and "active" have different definitions in every company.
+video:
+  why:
+    - show: "Perfect code, wrong thing"
+      say: "You can write perfect code and still build the wrong thing. A delivery dashboard that counts cancelled orders as sales. A payment app that rounds money the wrong way."
+    - show: "These are domain errors"
+      say: "None of those are programming mistakes. The engineer simply didn't understand the business. That business, its people, words, rules and money, is called the domain."
+  how:
+    - show: "Ask six questions"
+      say: "So in your first week anywhere, ask. Who are the users? How does the business make money? What are the three most important numbers, and exactly how is each one defined?"
+    - show: "And three more"
+      say: "What can go wrong, and what does it cost? What words do people use, and what do they mean? And what changed recently? Changes explain most surprises in data."
+    - show: "Say it back"
+      say: "Then, before any query or feature, say the request back in the business's own words. So you want delivered orders, in Mumbai, by week, in India time? Half of all bugs die in that one sentence."
+  recap:
+    - show: "Words have local meanings"
+      say: "So remember. Order, user and active mean something different in every company. Ask before you count."
+    - show: "Domain bugs are the costly ones"
+      say: "And most expensive bugs aren't coding mistakes. They're misunderstood rules of the business."
 ---
 ## Why
 

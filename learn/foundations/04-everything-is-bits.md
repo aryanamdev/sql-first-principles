@@ -34,6 +34,29 @@ reasoning:
           Integers are exact. ₹199.90 is exactly 19,990 paise. This is why payment companies, including Razorpay, use the smallest unit of the currency.
     takeaway: |
       Never store money in floating point. Use integers in the smallest unit, or an exact decimal type.
+video:
+  why:
+    - show: "Why only zero and one"
+      say: "Why do computers use zero and one, instead of the ten digits we use? Because a computer is billions of tiny switches. And a switch is most reliable when it only has to tell two states apart. On, or off."
+    - show: "Everything is built on that"
+      say: "So every photo, song, message and bank balance is built from that one reliable difference."
+  how:
+    - show: "Each place doubles"
+      say: "Counting in binary works like counting in decimal, with two digits. Each position is worth double the one to its right. Eight, plus four, plus one, is thirteen."
+      code: |
+        128 64 32 16  8  4  2  1
+          0  0  0  0  1  1  0  1   = 13
+    - show: "Encodings are agreements"
+      say: "Bits mean nothing on their own. An encoding is an agreement about what they mean. The same eight bits can be the number sixty five, or the letter A."
+    - show: "Limits and precision"
+      say: "And every box has a size. One byte holds two hundred and fifty six values. Add one to the top, and it wraps to zero. And decimals like point one can't be stored exactly, which is why money is stored in paise, as whole numbers."
+      code: |
+        0.1 + 0.2  →  0.30000000000000004
+  recap:
+    - show: "Bits plus an agreement"
+      say: "So remember. Everything is bits, and an encoding tells you how to read them."
+    - show: "Sizes set limits"
+      say: "And every value has a size. Choose it on purpose, and never store money as a floating point number."
 ---
 ## Why
 

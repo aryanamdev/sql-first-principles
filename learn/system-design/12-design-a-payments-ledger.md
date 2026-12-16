@@ -21,6 +21,25 @@ reasoning:
         why: A cache can lose data on restart. It can hold a copy of a balance, never the source of truth.
     takeaway: |
       For money, keep the full history and derive the balance from it. You can always rebuild a number; you can't rebuild a lost history.
+video:
+  why:
+    - show: "Where mistakes cost money"
+      say: "In a payments system, a cache that's a few seconds stale isn't a small bug. A wrong balance lets someone spend money twice. Correctness comes before speed."
+  how:
+    - show: "Double entry"
+      say: "Use a ledger, the way accountants have for centuries. Every transfer is recorded as a debit and an equal credit, and together they sum to zero. Entries are never edited. A refund is a new transfer."
+      code: |
+        T100  user:asha          -50000
+        T100  merchant:gadgethub +50000
+    - show: "One transaction per transfer"
+      say: "Each transfer runs in one database transaction. Lock the payer's balance, check it, write both entries, commit. All or nothing. Amounts in paise, as whole numbers."
+    - show: "Keys, states, reconciliation"
+      say: "Add idempotency keys so retries can't pay twice. Keep bank top-ups pending until the bank confirms. And every day, compare your ledger with the bank's report, to catch what code alone can't."
+  recap:
+    - show: "Keep the history"
+      say: "So remember. Keep the full history of money, and derive balances from it."
+    - show: "Consistency over availability"
+      say: "And if you can't confirm a payment, refuse it. Users forgive try again far more easily than a wrong balance."
 ---
 ## Why
 

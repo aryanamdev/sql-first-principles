@@ -20,8 +20,14 @@ export function introFrames(l: LessonLike, levelName: string): Frame[] {
   return [{ caption: firstSentence(why) || l.title, tables: [], text: { kicker: `Level ${l.level} · ${levelName}`, title: l.title } }]
 }
 
+/** Title card for a concept-course lesson, then its "why" beats. */
+export function conceptIntro(l: { title: string; video?: VideoScript }, course: string, module: number, moduleTitle: string): Frame[] {
+  const card: Frame = { caption: l.title, say: `${course}, module ${module + 1}, ${moduleTitle}. ${l.title}.`, tables: [], text: { kicker: `${course}, module ${module + 1}`, title: l.title } }
+  return [card, ...(l.video?.why ?? []).map(beat('Why'))]
+}
+
 /** Closing cards: key ideas revealed one at a time. */
-export function outroFrames(l: LessonLike): Frame[] {
+export function outroFrames(l: Pick<LessonLike, 'keyidea' | 'video'>): Frame[] {
   const how = (l.video?.how ?? []).map(beat('How'))
   if (l.video?.recap) return [...how, ...l.video.recap.map(beat('Remember'))]
   const ideas = l.keyidea.map(plain)

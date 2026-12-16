@@ -1,11 +1,13 @@
 // Concept courses: the course overview (modules → lessons) and the reading lesson page.
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { marked } from 'marked'
 import { COURSES, TRACKS, type Course } from '../catalog'
 import { LEARN, readDone, readKey, thinkKey } from '../learn'
 import { useStore } from '../store'
 import { Icon } from '../ui/Icon'
 import { Think } from './Think'
+import { Watch } from '../viz/Viz'
+import { conceptIntro, outroFrames } from '../narration'
 
 const md = (s: string) => ({ __html: marked.parse(s, { async: false }) })
 
@@ -75,6 +77,9 @@ export function ReadPage({ course: slug, lesson: id }: { course: string; lesson:
   const prev = lessons[i - 1], next = lessons[i + 1]
   useEffect(() => { document.title = `${l.title} | ${course.title} | Day Zero` }, [l, course])
   const read = done.includes(readKey(l))
+  const [watching, setWatching] = useState(false)
+  const v = l.video
+  const beats = v ? 1 + v.why.length + (v.how?.length ?? 0) + (v.recap?.length ?? 0) : 0
 
   return (
     <main className="page read">
@@ -86,6 +91,12 @@ export function ReadPage({ course: slug, lesson: id }: { course: string; lesson:
       <article className="read-body">
         <h1 className="display">{l.title}</h1>
         <p className="muted">Lesson {i + 1} of {lessons.length}, about {l.minutes ?? 8} minutes</p>
+        {v && (
+          <button className="watch-cta" onClick={() => setWatching(true)}>
+            <span className="watch-cta-icon"><Icon name="play" size={18} /></span>
+            <span><b>Watch this lesson</b><small>{beats} narrated scenes, about {Math.max(1, Math.round(beats * 0.25))} min</small></span>
+          </button>
+        )}
         <div className="prose" dangerouslySetInnerHTML={md(l.body)} />
         {l.gotcha && <aside className="callout warn"><h4>Gotcha</h4><div className="prose" dangerouslySetInnerHTML={md(l.gotcha)} /></aside>}
         <aside className="callout key"><h4>Key ideas</h4><ul>{l.keyidea.map((k) => <li key={k} dangerouslySetInnerHTML={{ __html: marked.parseInline(k, { async: false }) as string }} />)}</ul></aside>
@@ -107,6 +118,7 @@ export function ReadPage({ course: slug, lesson: id }: { course: string; lesson:
           </div>
         </div>
       </article>
+      {watching && <Watch title={l.title} sources={[]} before={conceptIntro(l, course.title, l.module, course.syllabus[l.module]?.title ?? '')} after={outroFrames(l)} onClose={() => setWatching(false)} />}
     </main>
   )
 }

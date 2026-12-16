@@ -21,6 +21,25 @@ reasoning:
         why: The time to *find* the bug depends a lot on how much changed at once.
     takeaway: |
       Small changes are easier to understand, test, review and undo. That's most of what good engineering process is about.
+video:
+  why:
+    - show: "Changing software while people use it"
+      say: "Software is changed constantly, by many people, while real customers use it. Without discipline, every change risks breaking something that worked yesterday."
+  how:
+    - show: "Git remembers everything"
+      say: "Version control, usually git, records every change. Who made it, when, and why. You can always go back to a version that worked."
+    - show: "Tests check the code"
+      say: "Tests are code that checks code. If someone later breaks the delivery fee rule, a test fails within seconds, not when a customer complains."
+      code: |
+        assert delivery_fee(498) == 30
+        assert delivery_fee(499) == 0
+    - show: "Ship small and often"
+      say: "And continuous integration runs every test on every change, then ships it automatically. Small changes are easy to review, easy to test, and easy to undo."
+  recap:
+    - show: "History, tests, automation"
+      say: "So remember. Git gives you history, tests give you safety, and automation makes shipping routine."
+    - show: "Small is safe"
+      say: "And small, frequent changes are much safer than big, rare ones."
 ---
 ## Why
 

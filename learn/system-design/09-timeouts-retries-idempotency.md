@@ -21,6 +21,25 @@ reasoning:
         why: That makes this case rarer but not impossible. Responses can be lost however long you wait.
     takeaway: |
       If an operation must happen exactly once, make repeating it harmless. Retries are only safe on idempotent operations.
+video:
+  why:
+    - show: "The third outcome"
+      say: "On one computer, a call either works or crashes. Over a network there's a third outcome, and it's the dangerous one. You don't know. The request might have succeeded, and the reply got lost."
+  how:
+    - show: "Timeouts and retries"
+      say: "So every call needs a timeout, so you never wait forever. And retries recover from brief failures. Wait a little longer each time, and add some randomness, so a thousand clients don't retry at the same instant."
+    - show: "The double charge"
+      say: "But a retry can repeat work. The bank charged the card, the reply was lost, the app retried, and the customer paid twice."
+    - show: "Idempotency keys"
+      say: "The fix is an idempotency key. The app sends one unique key per payment, on every retry. The server stores it, and a repeated key returns the original result instead of charging again."
+      code: |
+        POST /payments  Idempotency-Key: 7f3a...
+        seen before? → return saved result
+  recap:
+    - show: "Plan for not knowing"
+      say: "So remember. Every network call can be slow, fail, or succeed silently."
+    - show: "Make repeats harmless"
+      say: "And retries are only safe when repeating an operation does no harm."
 ---
 ## Why
 

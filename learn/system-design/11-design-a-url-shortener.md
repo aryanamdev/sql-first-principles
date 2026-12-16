@@ -21,6 +21,26 @@ reasoning:
         why: Unique enough, but 64 characters long. That defeats the purpose of a short link.
     takeaway: |
       Unique ids come cheapest from something that never repeats, like a counter, encoded compactly.
+video:
+  why:
+    - show: "The hello world of design"
+      say: "The URL shortener is the hello world of system design. Small enough to finish, but it touches requirements, estimation, storage, caching and unique ids."
+  how:
+    - show: "Requirements and estimates"
+      say: "Make short links, and redirect fast. Say a million new links a day, about ten writes a second. But each link is clicked a hundred times. A thousand reads a second. Reads win by a hundred to one."
+    - show: "The simplest design"
+      say: "One table: code, and the long URL. Post a URL, get a code. Get the code, and the server redirects."
+      code: |
+        links(code PRIMARY KEY, url, created_at)
+    - show: "Codes from a counter"
+      say: "For codes, take the next number from a counter, and write it in base sixty two. Seven characters cover trillions of links, and a counter never repeats, so there are no collisions."
+    - show: "Cache the reads"
+      say: "And since reads dominate, put a cache in front. Popular links stay in memory, and most redirects never touch the database."
+  recap:
+    - show: "Let the numbers decide"
+      say: "So remember. The ratio of reads to writes drove every decision."
+    - show: "Unique ids, cheaply"
+      say: "And unique ids come cheapest from something that never repeats, encoded compactly."
 ---
 ## Why
 

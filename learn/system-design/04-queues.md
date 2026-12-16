@@ -21,6 +21,22 @@ reasoning:
         why: Then a failed SMS could stop an order from being saved at all, which is worse.
     takeaway: |
       Do in the request only what the user must wait for. Everything else goes on a queue.
+video:
+  why:
+    - show: "Not everything needs waiting for"
+      say: "After an order, the app sends an SMS, makes an invoice, and notifies the restaurant. If all of that happens while the user waits, checkout is slow. And when the SMS provider is down, checkout fails."
+  how:
+    - show: "Hand it off"
+      say: "A queue fixes this. Save the order, reply to the user at once, and put the other jobs on a queue. Workers pick them up a moment later."
+    - show: "Absorb the spike"
+      say: "Queues also absorb spikes. Ten thousand orders in a minute? The queue fills up, and workers drain it at their own pace, instead of the system falling over."
+    - show: "Safe to repeat"
+      say: "But a task can run twice, after a retry or a crash. Sending an SMS twice is annoying. Refunding twice is a disaster. So workers must be idempotent: check whether it was already done."
+  recap:
+    - show: "Only what the user waits for"
+      say: "So remember. Do in the request only what the user must wait for. Everything else goes on a queue."
+    - show: "Make workers idempotent"
+      say: "And assume every task can run more than once."
 ---
 ## Why
 

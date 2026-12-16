@@ -21,6 +21,25 @@ reasoning:
         why: That's the daily total, not per second. Mixing up time units is the most common estimation mistake.
     takeaway: |
       Write the arithmetic down. A thirty-second estimate tells you whether you need one server or a hundred.
+video:
+  why:
+    - show: "You need numbers"
+      say: "One server or a hundred? Do we need a cache? You can't answer without numbers, and you'll never have exact ones. So engineers estimate, on the back of an envelope."
+  how:
+    - show: "Users to requests per second"
+      say: "Multiply daily users by actions per user, and divide by about a hundred thousand, the seconds in a day. That's your average load. Peaks are often two to ten times higher."
+      code: |
+        1M users × 30 requests ÷ 100,000 s
+        ≈ 300 per second, peak ~2,000
+    - show: "Records to storage"
+      say: "For storage, multiply the size of one record by records per day by days you keep it. A million orders a day at one kilobyte each is about a hundred and eighty gigabytes a year."
+    - show: "Orders of magnitude"
+      say: "Rough is fine. If the numbers are off by two times, the design usually doesn't change. What you're looking for is the order of magnitude, and which side, reads or writes, carries the load."
+  recap:
+    - show: "Write the arithmetic down"
+      say: "So remember. Write the arithmetic down. Thirty seconds of maths tells you whether you need one server or a hundred."
+    - show: "Design for the peak"
+      say: "And always estimate the peak, because systems fail at the worst possible moment."
 ---
 ## Why
 

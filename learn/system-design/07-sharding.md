@@ -21,6 +21,24 @@ reasoning:
         why: Load would be even, but showing one conversation would need to ask all 16 shards and merge the results, every single time.
     takeaway: |
       Choose the shard key from your most important query, and check that it spreads load evenly.
+video:
+  why:
+    - show: "Replicas are not enough"
+      say: "Replicas multiply reads, but every replica still holds all the data, and every write still goes through one primary. When that's too much, you split the data itself."
+  how:
+    - show: "Split by a key"
+      say: "Sharding puts different rows on different machines. The shard key decides where each row lives. Hash the user id, and users spread evenly across shards."
+      code: |
+        shard = hash(conversation_id) % 16
+    - show: "Pick the key from your query"
+      say: "Choose the key from your most important query. Messages in one conversation? Shard by conversation id, so that query touches exactly one machine. Shard by date, and today's shard takes every write."
+    - show: "What gets harder"
+      say: "The price: totals and joins across shards get slow, and uniqueness gets hard. So it's a one-way door."
+  recap:
+    - show: "Splits writes and storage"
+      say: "So remember. Sharding scales writes and storage, which replicas can't."
+    - show: "Shard last"
+      say: "And it adds lasting complexity. Try indexes, caching, replicas and archiving first."
 ---
 ## Why
 

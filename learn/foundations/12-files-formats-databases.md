@@ -21,6 +21,25 @@ reasoning:
         why: Both formats are text; neither solves concurrent writes.
     takeaway: |
       Files are fine for moving data around. Shared data that many people change belongs in a database.
+video:
+  why:
+    - show: "Programs end, data must not"
+      say: "Programs end and computers restart, but the data has to survive. And people on different machines need the same data. So it gets written down, in a file, or a database."
+  how:
+    - show: "Formats are agreements"
+      say: "Formats are agreements for writing data down. CSV is a table as text, one line per row. JSON is records that can nest, the language of web APIs."
+      code: |
+        order_id,city,amount
+        1001,Mumbai,499
+    - show: "Two people, one file"
+      say: "Now picture two staff members editing the same file. Both load it, both change their part, both save the whole file. The second save quietly erases the first."
+    - show: "What a database adds"
+      say: "A database owns the data. It enforces rules, handles many writers safely with transactions, answers questions fast, and recovers after a crash. And relational databases are asked questions in SQL."
+  recap:
+    - show: "Files move data"
+      say: "So remember. Files are fine for moving data around."
+    - show: "Databases protect shared data"
+      say: "But data that many people change belongs in a database, which protects it and answers questions about it."
 ---
 ## Why
 

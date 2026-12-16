@@ -21,6 +21,25 @@ reasoning:
         why: A wrong path usually gives 404 (Not Found), a 4xx code.
     takeaway: |
       Status codes tell you which side to investigate. 4xx: the request was wrong. 5xx: the server failed.
+video:
+  why:
+    - show: "When it breaks"
+      say: "Almost every product talks over a network. And when it breaks, the app is slow, the payment failed, you need to know what that conversation looks like. Or you're guessing."
+  how:
+    - show: "Clients ask, servers answer"
+      say: "A client, like your browser or an app, asks. A server, a program on another computer, answers. DNS turns a name like example dot com into an address the network understands."
+    - show: "A request"
+      say: "The language is HTTP. A request has a method, like get to read or post to create, a path, and headers. The server replies with a status code and a body."
+      code: |
+        GET /orders/1001
+        → 200 OK  {"status": "delivered"}
+    - show: "Status codes point the way"
+      say: "The status code tells you whose problem it is. Four hundreds mean the request was wrong: not found, not allowed. Five hundreds mean the server failed."
+  recap:
+    - show: "Request and response"
+      say: "So remember. The web is clients sending requests, and servers sending responses."
+    - show: "Four hundreds and five hundreds"
+      say: "And status codes tell you which side to investigate. Four hundred, the request. Five hundred, the server."
 ---
 ## Why
 

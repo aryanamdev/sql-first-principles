@@ -27,6 +27,25 @@ reasoning:
         why: Starting at 0 is right for a sum (it's the identity for addition). The bug is in the update.
     takeaway: |
       To trace a bug, follow the state: write down the value of each variable after every step. The wrong step shows itself.
+video:
+  why:
+    - show: "Follow the state"
+      say: "A program is a machine that changes data, step by step. To understand it, or to find out why it went wrong, you need to know exactly what it's holding at each moment."
+  how:
+    - show: "Values and names"
+      say: "A value is a piece of data. Forty two, a name, true or false. A variable is just a name that points to a value."
+    - show: "Equals means becomes"
+      say: "Read the equals sign as becomes. Balance becomes a thousand. Then balance becomes what it was, minus three hundred. Seven hundred."
+      code: |
+        balance = 1000
+        balance = balance - 300   # 700
+    - show: "Trace it on paper"
+      say: "The most useful debugging skill there is: trace. Go line by line, and write down every variable after each step. Slow, and it always works. When your table and the program disagree, you've found the bug."
+  recap:
+    - show: "State is what it remembers"
+      say: "So remember. State is everything a program remembers right now."
+    - show: "Most bugs are surprise changes"
+      say: "And most bugs are state that changed when you didn't expect it. Trace it, and the wrong step shows itself."
 ---
 ## Why
 

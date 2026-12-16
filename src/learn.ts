@@ -2,7 +2,7 @@
 // Files: /learn/<course>/<NN>-<slug>.md, frontmatter { title, module, keyidea, reasoning }, body "## Why / ## What / ## How", then "## Gotcha".
 // `module` is the index of the course's syllabus entry (src/catalog.ts) the lesson belongs to.
 import { parse } from 'yaml'
-import type { Reasoning } from './content'
+import type { Reasoning, VideoScript } from './content'
 
 export type ReadLesson = {
   course: string
@@ -12,6 +12,7 @@ export type ReadLesson = {
   minutes?: number
   keyidea: string[]
   reasoning?: Reasoning[]
+  video?: VideoScript // the narrated video's own script (why, how, recap)
   body: string
   gotcha: string
 }

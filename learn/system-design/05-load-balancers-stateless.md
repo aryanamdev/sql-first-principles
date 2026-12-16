@@ -21,6 +21,22 @@ reasoning:
         why: More servers don't cause this by themselves. State kept on one server does.
     takeaway: |
       If any server must be able to handle any request, no server may keep anything important only to itself.
+video:
+  why:
+    - show: "One server is not enough"
+      say: "One server eventually runs out of room. And when it restarts for an update, the whole product is down. You need more than one."
+  how:
+    - show: "Up or out"
+      say: "You can scale up, with a bigger machine, or out, with more machines. Scaling out has no ceiling, and losing one machine is survivable."
+    - show: "A load balancer"
+      say: "A load balancer sits in front, spreads requests across servers, and stops sending traffic to any server that fails its health check."
+    - show: "Stateless servers"
+      say: "But it only works if servers are interchangeable. Keep sessions in Redis, files in object storage, data in the database. Otherwise users get logged out whenever a request lands on a different server."
+  recap:
+    - show: "Interchangeable servers"
+      say: "So remember. To scale out, any server must be able to handle any request."
+    - show: "State lives in shared stores"
+      say: "And that means no server keeps anything important only to itself."
 ---
 ## Why
 

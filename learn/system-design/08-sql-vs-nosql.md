@@ -21,6 +21,22 @@ reasoning:
         why: Great for searching text, not designed to be the source of truth for money.
     takeaway: |
       When correctness across related records matters, reach for a relational database first.
+video:
+  why:
+    - show: "Not one choice"
+      say: "SQL or NoSQL? It's asked like a choice between two things. It isn't. NoSQL is a label for many different databases, each built for a different job."
+  how:
+    - show: "What relational gives you"
+      say: "Relational databases like Postgres give you tables, joins, constraints, and transactions, where several changes happen together or not at all."
+    - show: "The NoSQL families"
+      say: "Key-value stores like Redis are fast lookups by one key. Document stores keep nested records together. Wide-column stores take huge write volumes. Graph databases follow relationships. Search engines search text."
+    - show: "Most systems use several"
+      say: "Real systems combine them. Postgres as the source of truth, Redis as a cache, a search index for the search box. Each does the job it's good at."
+  recap:
+    - show: "Choose by access pattern"
+      say: "So remember. Choose by your queries and the guarantees you need, not by fashion."
+    - show: "Money wants transactions"
+      say: "And when correctness across related records matters, like money, start with a relational database."
 ---
 ## Why
 

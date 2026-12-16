@@ -21,6 +21,24 @@ reasoning:
         why: The database doesn't know where users are. The server work is the same for both.
     takeaway: |
       Latency is distance times round trips. Shorten the distance (CDN) or cut the round trips (fewer files, caching).
+video:
+  why:
+    - show: "The classic question"
+      say: "What happens when you type a web address and press enter? It's one of the most common interview questions, because answering it well shows you understand how all the layers fit together."
+  how:
+    - show: "The chain"
+      say: "First, DNS finds the server's address. Then the browser connects, and the two agree on encryption. Then it sends the request. The server does its work, and sends back the page."
+    - show: "Then the browser builds it"
+      say: "The browser reads the page, discovers it needs styles, scripts and images, fetches those too, and finally draws everything on screen."
+    - show: "Distance costs time"
+      say: "Every step needs round trips, and a round trip from India to North America takes about two hundred milliseconds. A page that needs many of them multiplies the wait."
+    - show: "Attack one link"
+      say: "So speed-ups attack one link at a time. A content delivery network puts files near the user. Caching avoids repeat downloads. Fewer files means fewer trips."
+  recap:
+    - show: "A chain of steps"
+      say: "So remember. Opening a page is a chain, and every link adds waiting."
+    - show: "Measure first"
+      say: "And before fixing a slow page, measure. It's usually one huge image or one slow call, not everything."
 ---
 ## Why
 

@@ -22,6 +22,26 @@ reasoning:
         why: Sorting by location helps questions about location ("who is near here?"), not lookups by rider id.
     takeaway: |
       Start from the question you must answer most often, then pick the structure that makes that question cheap.
+video:
+  why:
+    - show: "A pile of receipts"
+      say: "A pile of a million receipts is useless until it's organised. And how you organise it decides which questions are quick, and which are painful."
+  how:
+    - show: "Lists keep order"
+      say: "A list keeps items in order. Great for going through everything. Slow for finding one item, because you have to scan."
+    - show: "Maps jump to the key"
+      say: "A map pairs keys with values. Rider R102 is in Andheri. Finding by key takes about one step, whether you have a thousand riders or ten million."
+      code: |
+        { 'R102': 'Andheri', 'R205': 'Powai' }
+    - show: "How a map is so fast"
+      say: "How? It runs the key through a hash function that turns it into a number, and uses that number as the position. Same key, same spot. No searching."
+    - show: "Start from the question"
+      say: "So start from the question you'll ask most often. Find by key? A map. Have I seen this before? A set. Everything in a date range? Something sorted."
+  recap:
+    - show: "Structure decides cost"
+      say: "So remember. Choosing a data structure is choosing which questions will be cheap."
+    - show: "Sometimes keep two"
+      say: "And real systems often keep the same data in two structures, each good at a different question."
 ---
 ## Why
 
