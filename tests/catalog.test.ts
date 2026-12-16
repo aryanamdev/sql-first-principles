@@ -27,12 +27,14 @@ describe('concept courses', () => {
         expect(l.title, l.id).toBeTruthy()
         expect(c!.syllabus[l.module], `${l.id} module ${l.module}`).toBeTruthy()
         expect(l.keyidea.length, l.id).toBeGreaterThan(0)
+        for (const k of l.keyidea) expect(typeof k, `${l.id}: key idea must be text (quote it if it has ': ')`).toBe('string')
         expect(l.body, l.id).toMatch(/^## Why/m)
         expect(l.body, l.id).toMatch(/^## How/m)
         for (const r of l.reasoning ?? []) {
           expect(r.choices.filter((x) => x.correct).length, `${l.id}: one correct choice`).toBe(1)
           expect(r.takeaway, l.id).toBeTruthy()
-          for (const ch of r.choices) expect(ch.why, l.id).toBeTruthy()
+          for (const ch of r.choices) { expect(typeof ch.why, l.id).toBe('string'); expect(typeof ch.text, l.id).toBe('string') }
+          expect(typeof r.prompt, l.id).toBe('string')
         }
       }
     })

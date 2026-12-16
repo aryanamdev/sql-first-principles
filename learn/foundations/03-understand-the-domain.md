@@ -3,7 +3,7 @@ title: Understand the domain before the code
 module: 0
 minutes: 9
 keyidea:
-  - The **domain** is the real-world business your software serves: its people, words, rules and money.
+  - The **domain** is the real-world business your software serves, meaning its people, words, rules and money.
   - Learn a new domain by asking who the users are, what they pay for, what can go wrong, and what words mean.
   - Most expensive bugs are not coding mistakes. They are **misunderstood rules** of the domain.
 reasoning:

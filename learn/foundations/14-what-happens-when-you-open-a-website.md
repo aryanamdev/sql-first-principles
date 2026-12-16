@@ -3,7 +3,7 @@ title: What happens when you open a website
 module: 4
 minutes: 9
 keyidea:
-  - Opening a page is a chain: DNS lookup → connect (TCP) → secure (TLS) → HTTP request → server work → response → the browser builds the page.
+  - Opening a page is a chain, DNS lookup → connect (TCP) → secure (TLS) → HTTP request → server work → response → the browser builds the page.
   - Every link in the chain adds **latency**. Distance alone costs tens of milliseconds per round trip.
   - Speed-ups attack specific links. Caching removes requests, CDNs shorten distance, and fewer round trips cut waiting.
 reasoning:

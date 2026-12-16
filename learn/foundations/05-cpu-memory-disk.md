@@ -4,7 +4,7 @@ module: 1
 minutes: 9
 keyidea:
   - The **CPU** does the work, **memory (RAM)** holds what is being worked on, **disk** keeps things when power is off.
-  - Each step down is **much bigger and much slower**: RAM is roughly 100× slower than the CPU's cache, an SSD roughly 1,000× slower than RAM, and the network slower again.
+  - Each step down is **much bigger and much slower**. RAM is roughly 100× slower than the CPU's cache, an SSD roughly 1,000× slower than RAM, and the network slower again.
   - Fast software keeps the data it needs **close** to the CPU. This idea is behind caches, indexes and CDNs.
 reasoning:
   - kind: fast
