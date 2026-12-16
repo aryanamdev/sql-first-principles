@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import type { Lesson } from './content'
 import { SIMS } from './sims'
 import { TRACKS } from './catalog'
+import { LEARN } from './learn'
 
 export type Route =
   | { kind: 'home' }
@@ -16,6 +17,7 @@ export type Route =
   | { kind: 'sim'; company: string }
   | { kind: 'ticket'; company: string; ticket: string }
   | { kind: 'proof'; slug?: string } // your proof of work (no slug) or someone's public one
+  | { kind: 'read'; course: string; lesson: string } // a concept-course lesson
   | { kind: 'track'; slug?: string } // all tracks (no slug) or one track's curriculum
 
 export const PAGE_SLUGS = ['notes', 'cheat-sheet', 'gotchas', 'patterns', 'guide', 'colleges', 'pricing', 'terms', 'refunds', 'contact', 'privacy', 'design'] as const
@@ -24,6 +26,7 @@ export function parse(path: string, lessons: Lesson[], datasets: string[]): Rout
   const [a, b, c, d] = path.split('/').filter(Boolean)
   if (!a) return { kind: 'home' }
   if (a === 'courses' && b && !c) return { kind: 'course', course: b }
+  if (a === 'courses' && b && c && !d) return LEARN[b]?.some((l) => l.id === c) ? { kind: 'read', course: b, lesson: c } : null
   if (a === 'lesson') {
     const index = lessons.findIndex((l) => l.id === b)
     if (index < 0) return null
@@ -56,6 +59,7 @@ export function toPath(r: Route, lessons: Lesson[]): string {
   switch (r.kind) {
     case 'home': return '/'
     case 'course': return `/courses/${r.course}`
+    case 'read': return `/courses/${r.course}/${r.lesson}`
     case 'lesson': return `/lesson/${lessons[r.index].id}` + (r.think !== undefined && r.think >= 0 ? `/think/${r.think + 1}` : r.tab >= 0 ? `/exercise/${r.tab + 1}` : '')
     case 'sandbox': return `/sandbox/${r.ds}`
     case 'signin': return '/signin'

@@ -5,26 +5,26 @@ import { Icon } from '../ui/Icon'
 const COLORS: [string, string][] = [
   ['--bg', 'Page background'], ['--surface', 'Cards, inputs'], ['--surface-2', 'Raised areas'], ['--sunken', 'Wells, chips, tracks'],
   ['--ink', 'Text, headings'], ['--ink-2', 'Body text'], ['--muted', 'Secondary text'], ['--line', 'Borders'], ['--line-2', 'Strong borders'],
-  ['--accent', 'Cobalt: links, primary action, focus'], ['--accent-soft', 'Accent backgrounds'], ['--mark', 'Highlighter: open now, selection'],
+  ['--accent', 'Green: links, primary action, focus'], ['--accent-soft', 'Accent backgrounds'], ['--mark', 'Soft green: open now, selection'],
   ['--ok', 'Correct, live'], ['--ok-soft', ''], ['--bad', 'Wrong, destructive'], ['--bad-soft', ''], ['--warn', 'Caution'], ['--warn-soft', ''],
   ['--code-bg', 'Code'],
 ]
 
 const TYPE: [string, string, string][] = [
-  ['display', 'Plex Sans Condensed 600, 36 to 60px', 'Page titles only'],
-  ['h2', 'Plex Sans 650, 22px', 'Section headings'],
-  ['h3', 'Plex Sans 650, 17px', 'Card headings'],
-  ['lede', 'Plex Sans 400, 17.5px', 'The paragraph under a title'],
-  ['body', 'Plex Sans 400, 15.5px / 1.6', 'Everything else'],
-  ['small', 'Plex Sans 400, 13px', 'Meta, captions'],
-  ['eyebrow', 'Plex Sans 500, 14px, muted', 'A status above a title, only when it adds information'],
-  ['mono', 'Plex Mono 400', 'Code and query results'],
+  ['display', 'Newsreader 520, 38 to 62px', 'Page titles only'],
+  ['h2', 'Newsreader 560, 27px', 'Section headings'],
+  ['h3', 'Inter 600, 17px', 'Card headings'],
+  ['lede', 'Inter 400, 17.5px', 'The paragraph under a title'],
+  ['body', 'Inter 400, 16px / 1.6', 'Everything else'],
+  ['small', 'Inter 400, 13px', 'Meta, captions'],
+  ['eyebrow', 'Inter 500, 14px, muted', 'A status above a title, only when it adds information'],
+  ['mono', 'JetBrains Mono', 'Code and query results'],
 ]
 
 const RULES = [
   ['Flat', 'No gradients, glows, drop shadows or lift-on-hover. Depth comes from a border and a background step.'],
-  ['One accent, one mark', 'Cobalt means "you can act here". Highlighter yellow means "open now" and nothing else. Green and red mean right and wrong.'],
-  ['Drawn, not decorated', 'Structure comes from the technical drawing: a title block, a numbered sequence on one rule, hairlines between rows. Use it only where the content has that structure.'],
+  ['One accent', 'Dark green means "you can act here". The soft green tag means "open now" and nothing else. Red means wrong, always with words, never colour alone.'],
+  ['Notes, not decoration', "Structure follows the content: a labelled box for a page's facts, a numbered sequence for ordered steps, hairlines between rows. Serif for headings, sans for reading."],
   ['Words first', 'A clear sentence beats an icon. Icons support labels, they never replace them.'],
   ['Calm motion', 'Only to show change (progress, a row moving). 150 to 600ms, and off with reduced motion.'],
   ['Readable', 'Body text at least 15px, lines under 70 characters, contrast at WCAG AA in both themes.'],
@@ -36,7 +36,7 @@ export function DesignSystem() {
     <main className="page ds">
       <section className="page-head">
         <h1 className="display">Design system</h1>
-        <p className="lede">Calm, flat and precise, like a well-kept engineering drawing. Every screen is built from these parts. The page uses the live tokens, so switch the theme to see dark mode.</p>
+        <p className="lede">Calm and readable, like well-made course notes. Every screen is built from these parts. The page uses the live tokens, so switch the theme to see dark mode.</p>
       </section>
 
       <section className="section">

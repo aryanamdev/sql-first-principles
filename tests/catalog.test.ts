@@ -12,3 +12,32 @@ describe('curricula', () => {
     }
   })
 })
+
+import { LEARN } from '../src/learn'
+
+describe('concept courses', () => {
+  it('have lessons for every course marked live (except SQL, which has its own player)', () => {
+    for (const c of COURSES.filter((x) => x.status === 'live' && x.slug !== 'sql')) expect(LEARN[c.slug]?.length, c.slug).toBeGreaterThan(0)
+  })
+  for (const [course, lessons] of Object.entries(LEARN)) {
+    const c = COURSES.find((x) => x.slug === course)
+    it(`${course}: every lesson is complete and in a real module`, () => {
+      expect(c, course).toBeTruthy()
+      for (const l of lessons) {
+        expect(l.title, l.id).toBeTruthy()
+        expect(c!.syllabus[l.module], `${l.id} module ${l.module}`).toBeTruthy()
+        expect(l.keyidea.length, l.id).toBeGreaterThan(0)
+        expect(l.body, l.id).toMatch(/^## Why/m)
+        expect(l.body, l.id).toMatch(/^## How/m)
+        for (const r of l.reasoning ?? []) {
+          expect(r.choices.filter((x) => x.correct).length, `${l.id}: one correct choice`).toBe(1)
+          expect(r.takeaway, l.id).toBeTruthy()
+          for (const ch of r.choices) expect(ch.why, l.id).toBeTruthy()
+        }
+      }
+    })
+    it(`${course}: every module has at least one lesson`, () => {
+      c!.syllabus.forEach((_, i) => expect(lessons.some((l) => l.module === i), `${course} module ${i}`).toBe(true))
+    })
+  }
+})

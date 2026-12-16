@@ -1,0 +1,66 @@
+---
+title: Files, formats and databases
+module: 3
+minutes: 8
+keyidea:
+  - Data is shared in **formats**. CSV is a table as text, JSON is nested records as text.
+  - A **database** is software that stores data safely, enforces rules and answers questions, even with many users at once.
+  - '**Relational databases** (Postgres, MySQL) store tables that point to each other with keys, and are queried with **SQL**.'
+reasoning:
+  - kind: tool
+    prompt: |
+      A startup keeps all its orders in one big JSON file on its server. Two staff members save changes at the same time. What is the real risk, and what removes it?
+    choices:
+      - text: "The file gets too big. Compress it."
+        why: Size isn't the main danger. Compression doesn't stop two writers from overwriting each other.
+      - text: "One save overwrites the other and orders are silently lost. A database handles concurrent writes safely with transactions."
+        correct: true
+        why: |
+          Both people load the file, change their part and save the whole file back. The second save erases the first one's changes. A database writes changes, not whole files, and its transactions guarantee each change is applied completely or not at all.
+      - text: "JSON can't store numbers accurately. Switch to CSV."
+        why: Both formats are text; neither solves concurrent writes.
+    takeaway: |
+      Files are fine for moving data around. Shared data that many people change belongs in a database.
+---
+## Why
+
+Programs end, computers restart, and people on different machines need the same data. So data has to be **written down** somewhere: a file or a database. Knowing which one, and in what format, saves you from the classic disasters: lost updates, broken imports and "which version is correct?".
+
+## What
+
+**Formats** are agreements for writing data as text or bytes:
+
+- **CSV:** a table as text. One line per row, values separated by commas. Every spreadsheet can open it.
+  ```
+  order_id,city,amount
+  1001,Mumbai,499
+  ```
+- **JSON:** records that can nest, the language of web APIs.
+  ```
+  {"order_id": 1001, "city": "Mumbai", "items": [{"sku": "milk", "qty": 2}]}
+  ```
+
+A **database** is a program that owns the data and lets others ask for it. It:
+
+- **enforces rules** (this column must be a number, every order must point to a real customer),
+- **handles many users at once** without losing changes (transactions),
+- **answers questions** quickly (indexes and a query language),
+- **survives crashes** (it writes a log before changing data, so it can recover).
+
+## How
+
+**Relational databases** store data in tables that point to each other. An order doesn't copy the customer's name; it stores `customer_id`, which points to one row in `customers`. Change the customer's name once, and every order sees it.
+
+You ask questions in **SQL** by describing the result you want:
+
+```
+SELECT city, COUNT(*) FROM orders GROUP BY city;
+```
+
+The database works out *how* to get it. That's exactly what the SQL course on Day Zero teaches, from first principles.
+
+There are other kinds of database (document, key-value, graph), each good at a different question. The System Design course covers when to pick which.
+
+## Gotcha
+
+CSV looks simple and isn't. A city name with a comma ("Bengaluru, KA") breaks naive parsing unless it's quoted, and Excel will happily turn the product code "1-12" into a date. When importing data, always check a few rows by hand.

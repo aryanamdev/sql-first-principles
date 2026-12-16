@@ -1,0 +1,72 @@
+---
+title: Back-of-the-envelope estimates
+module: 0
+minutes: 9
+keyidea:
+  - Turn users into **requests per second**. Daily actions ÷ ~100,000 seconds in a day (86,400, rounded) gives the average, and the peak is often 2 to 10× that.
+  - Turn records into **storage**. Size of one record × records per day × days kept.
+  - Rough numbers (within 2 to 3×) are enough to choose a design. Precision is not the point; **orders of magnitude** are.
+reasoning:
+  - kind: concept
+    prompt: |
+      A college notice app has **20,000 students**. Each opens it about **5 times a day**, and each open makes about **4 requests**. Roughly what average load must the server handle?
+    choices:
+      - text: "About 4 requests per second on average, with peaks of maybe 20 to 40."
+        correct: true
+        why: |
+          20,000 × 5 × 4 = 400,000 requests a day. A day is about 100,000 seconds, so that's about 4 requests per second, with morning peaks several times higher. **One small server handles this easily.** No cluster, no cache needed yet.
+      - text: "About 4,000 requests per second."
+        why: That's off by a factor of 1,000. It would mean every student opening the app constantly. Writing the multiplication down catches errors like this.
+      - text: "About 400,000 requests per second."
+        why: That's the daily total, not per second. Mixing up time units is the most common estimation mistake.
+    takeaway: |
+      Write the arithmetic down. A thirty-second estimate tells you whether you need one server or a hundred.
+---
+## Why
+
+Should this run on one server or a hundred? Will the database fit on one disk? Do we need a cache? You can't answer any of these without numbers, and you won't have exact ones. Engineers estimate on the back of an envelope: rough, quick and good enough to decide.
+
+## What
+
+Three conversions do most of the work.
+
+**1. Users → requests per second (RPS)**
+
+```
+daily active users × actions per user per day × requests per action
+÷ 100,000 (seconds in a day, rounded from 86,400)
+= average RPS
+peak RPS ≈ 2 to 10 × average
+```
+
+**2. Data → storage**
+
+```
+size of one record × new records per day × days you keep it
+```
+
+**3. Useful sizes and speeds** (rounded, worth memorising):
+
+| Thing | Rough size |
+|---|---|
+| A row with a few numbers and short text | 100 bytes to 1 KB |
+| A compressed photo | 200 KB to 2 MB |
+| One minute of HD video | 50 to 100 MB |
+| One good server | handles ~1,000s of simple requests per second |
+| One Postgres database on a good machine | ~10,000s of simple queries per second, terabytes of data |
+
+## How
+
+Example: a food-delivery app with **1 million daily users**, each placing **0.5 orders a day**.
+
+- **Orders:** 500,000 a day ÷ 100,000 s ≈ **5 orders per second** on average. Lunch and dinner peaks: maybe **50 per second**.
+- **Browsing:** say 30 requests per user per day → 30 million ÷ 100,000 ≈ **300 RPS**, peak **~2,000 RPS**.
+- **Order storage:** ~1 KB per order × 500,000 a day × 365 ≈ **180 GB a year**. One database handles that comfortably.
+
+Conclusion: the *writes* (orders) are small; the *reads* (browsing menus) are the load. That points straight to the next lesson: **cache** the menus.
+
+The numbers are rough, and that's fine. The design decision (cache reads, one primary database is enough for writes) wouldn't change if they were off by 2×.
+
+## Gotcha
+
+Averages hide peaks. A payments system that handles its average load but falls over at 8 pm on a festival sale day has failed at exactly the wrong moment. Always estimate the peak and design for it.

@@ -185,3 +185,13 @@ What each company teaches, so new ones add something different:
 npx tsc --noEmit
 npx vitest run
 ```
+
+## Concept courses (everything that isn't SQL)
+
+Courses like Engineering Foundations and System Design use reading lessons instead of the SQL player.
+
+- **Where:** `learn/<course-slug>/<NN>-<slug>.md`. The course must exist in `src/catalog.ts`; set its `status` to `live` once it has lessons.
+- **Frontmatter:** `title`, `module` (the index of the course's `syllabus` entry, starting at 0), `minutes`, `keyidea` (3 or 4 bullets) and `reasoning` (Think exercises, same format as SQL lessons, without `sql`).
+- **Body:** `## Why` (the problem before the idea existed), `## What`, `## How`, then `## Gotcha`.
+- **Checks:** `tests/catalog.test.ts` fails if a lesson points at a missing module, a module has no lessons, or a challenge doesn't have exactly one correct answer.
+- **YAML tip:** quote any title or one-line answer that contains `: ` (a colon and a space), or use a `|` block.

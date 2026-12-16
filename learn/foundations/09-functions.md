@@ -1,0 +1,64 @@
+---
+title: "Functions: naming a piece of logic"
+module: 2
+minutes: 7
+keyidea:
+  - A **function** packages a piece of logic behind a name, with **inputs** (parameters) and an **output** (return value).
+  - Functions let you think at a higher level, reuse logic, and **test** one piece on its own.
+  - The best functions do one job and depend only on their inputs.
+reasoning:
+  - kind: better
+    prompt: |
+      The delivery-fee rule (free from ₹499, else ₹30) is copied into the checkout page, the order-history page and the invoice generator. Marketing changes the threshold to ₹399. What design would have made this change safe?
+    choices:
+      - text: "Leave it copied, and search the code for 499 whenever it changes."
+        why: Someone will miss one copy, and customers will see different fees in different places. Searching for a number also finds unrelated 499s.
+      - text: "One function `delivery_fee(total)` that every place calls, with the threshold in one spot."
+        correct: true
+        why: |
+          The rule now lives in one place. Change it once and every caller agrees. You can also write a test (`delivery_fee(399) == 0`) that guards it forever.
+      - text: "Put the rule in a comment above each copy."
+        why: Comments don't run. The copies would still drift apart.
+    takeaway: |
+      If a rule exists in two places, it will one day exist in two different versions. Give it one home: a function.
+---
+## Why
+
+Real programs have thousands of rules. Nobody can hold all of them in their head at once. Functions are how engineers cope: wrap a piece of logic in a name, then use the name and stop thinking about the inside.
+
+## What
+
+A **function** has:
+
+- a **name** that says what it does: `delivery_fee`,
+- **inputs** (parameters): `total`,
+- an **output** (return value): the fee.
+
+```
+def delivery_fee(total):
+    if total >= 499:
+        return 0
+    return 30
+```
+
+Now `delivery_fee(650)` *is* 0, wherever you use it. You don't re-read the rule; you trust the name.
+
+## How
+
+Functions give you three superpowers:
+
+1. **Abstraction.** You can read `charge(customer, delivery_fee(total) + total)` and understand it without knowing how either function works inside.
+2. **Reuse.** One rule, one place. Change it once.
+3. **Testing.** A function that depends only on its inputs can be checked on its own: `delivery_fee(498) == 30`, `delivery_fee(499) == 0`.
+
+Good functions follow a few habits:
+
+- **One job.** If the name needs "and" (`validate_and_save_and_email`), split it.
+- **Honest names.** A function called `get_user` shouldn't also delete things.
+- **No surprises.** The output depends on the inputs, and it doesn't quietly change something else (that's called a *side effect*).
+
+You already used functions without writing them: `COUNT()` and `SUM()` in SQL, `SUMIFS` in a spreadsheet. Someone packaged the logic so you could just use the name.
+
+## Gotcha
+
+Too many tiny functions are as hard to read as one giant one. Split when a piece has a clear name and job, not just because it's long.

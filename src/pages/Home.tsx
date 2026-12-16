@@ -9,7 +9,7 @@ import { displayName } from '../ui/TopBar'
 import { supabase } from '../auth'
 
 /** Exercise progress only (job-simulation stages are tracked in the same list). */
-export const exercisesDone = (done: string[]) => done.filter((k) => !k.startsWith('sim/')).length
+export const exercisesDone = (done: string[]) => done.filter((k) => !k.startsWith('sim/') && !k.startsWith('learn/')).length
 
 export const TOTAL_EXERCISES = LESSONS.reduce((n, l) => n + l.exercises.length, 0)
 

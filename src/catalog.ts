@@ -17,6 +17,19 @@ export type Course = {
 
 export const COURSES: Course[] = [
   {
+    slug: 'foundations', title: 'Engineering Foundations', icon: 'layers', status: 'live', hue: 160,
+    tagline: 'Start here. How engineers think, how computers and the internet work, the logic of programming, and how real software gets built.',
+    why: 'Every tool you will learn sits on the same few ideas. Learn them once, from the ground up, and every later course makes sense.',
+    syllabus: [
+      { title: 'Thinking like an engineer', topics: ['What engineers actually do', 'First principles thinking', 'Understanding the domain'] },
+      { title: 'How computers work', topics: ['Bits and encodings', 'CPU, memory and disk', 'Programs, processes, threads'] },
+      { title: 'The logic of programming', topics: ['Values and state', 'Decisions and loops', 'Functions', 'Algorithms and cost'] },
+      { title: 'Data', topics: ['Lists, maps and records', 'Files, formats and databases'] },
+      { title: 'How the internet works', topics: ['Clients, servers, HTTP', 'Opening a website, step by step'] },
+      { title: 'How software is built', topics: ['Frontend, backend, database, APIs', 'Git, tests and shipping'] },
+    ],
+  },
+  {
     slug: 'sql', title: 'SQL from First Principles', icon: 'database', status: 'live', hue: 222,
     tagline: 'From your first SELECT to cohort retention, window functions and query plans, on real, messy business data.',
     why: 'Most business facts live in relational databases. SQL is how you ask them questions without waiting for an engineer.',
@@ -143,15 +156,15 @@ export const COURSES: Course[] = [
     ],
   },
   {
-    slug: 'system-design', title: 'System Design', icon: 'chart', status: 'soon', hue: 28,
+    slug: 'system-design', title: 'System Design', icon: 'chart', status: 'live', hue: 28,
     tagline: 'Caches, queues, replicas and shards: the trade-offs behind systems that stay up under real load.',
     why: 'One server is easy. Systems get hard when traffic, data and failure arrive at the same time.',
     syllabus: [
-      { title: 'Estimating', topics: ['Back-of-the-envelope numbers', 'Read-heavy vs write-heavy'] },
-      { title: 'Building blocks', topics: ['Caches', 'Queues and streams', 'Object storage', 'Search indexes'] },
+      { title: 'Estimating', topics: ['Requirements first', 'Back-of-the-envelope numbers'] },
+      { title: 'Building blocks', topics: ['Caching', 'Queues and background work', 'Load balancers, stateless servers'] },
       { title: 'Scaling data', topics: ['Replication', 'Partitioning and sharding', 'SQL vs NoSQL, honestly'] },
-      { title: 'Reliability', topics: ['Timeouts and retries', 'Rate limiting', 'Graceful degradation'] },
-      { title: 'Case studies', topics: ['URL shortener', 'Payments ledger', 'Feed', 'Chat'] },
+      { title: 'Reliability', topics: ['Timeouts, retries, idempotency', 'Rate limiting, graceful degradation'] },
+      { title: 'Case studies', topics: ['URL shortener', 'Payments ledger'] },
     ],
   },
   {
@@ -232,6 +245,7 @@ export const TRACKS: Track[] = [
       {
         title: 'Think like an analyst', goal: 'Know what the business wants before touching data.',
         units: [
+          { title: 'Thinking like an engineer', course: 'foundations', levels: [0], why: 'First principles and understanding the domain: the habits every analyst ticket depends on.' },
           { title: 'Metrics & business sense', course: 'business', why: 'Choosing what to measure is the job. Everything else is tooling.' },
           { title: 'Spreadsheets for analysis', course: 'spreadsheets', why: 'The fastest way to look at data and the format stakeholders read.' },
         ],
@@ -278,6 +292,10 @@ export const TRACKS: Track[] = [
     ],
     phases: [
       {
+        title: 'Foundations', goal: 'Understand the machine, the network and the logic before any framework.',
+        units: [{ title: 'Engineering foundations', course: 'foundations', why: 'Computers, programming logic, data, the internet and how software ships: the base everything else stands on.' }],
+      },
+      {
         title: 'Problem solving', goal: 'Write code that is correct, then make it cheap.',
         units: [{ title: 'Data structures & algorithms', course: 'dsa', why: 'Every feature stores and finds things. Interviews test exactly this.' }],
       },
@@ -321,6 +339,10 @@ export const TRACKS: Track[] = [
       'Write a decision memo a team can act on',
     ],
     phases: [
+      {
+        title: 'How software works', goal: 'Follow engineers in any discussion.',
+        units: [{ title: 'Engineering foundations: the essentials', course: 'foundations', levels: [0, 4, 5], why: 'Thinking like an engineer, how the internet works and how apps are built, without the deep internals.' }],
+      },
       {
         title: 'Product sense', goal: 'Decide what is worth building and how to know if it worked.',
         units: [

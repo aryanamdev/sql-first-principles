@@ -1,11 +1,11 @@
 # Design system
 
-Calm, flat and precise, like a well-kept engineering drawing. The living version, rendered with the real tokens, is in the app at `/design` ([`src/pages/Design.tsx`](../src/pages/Design.tsx)). Tokens are CSS variables at the top of [`src/styles.css`](../src/styles.css); there is no other source.
+Calm and readable, like well-made course notes: serif headings, a clean sans body, white paper, ink and one dark green accent. The living version, rendered with the real tokens, is in the app at `/design` ([`src/pages/Design.tsx`](../src/pages/Design.tsx)). Tokens are CSS variables at the top of [`src/styles.css`](../src/styles.css); there is no other source.
 
 ## Principles
 
 - **Flat.** No gradients, glows, drop shadows or lift-on-hover. Depth is a border plus a background step (`--bg` → `--surface` → `--sunken`).
-- **One accent, one mark.** Cobalt means "you can act here". Highlighter yellow (`--mark`) means "open now" and text selection, nothing else. Green and red mean right and wrong.
+- **One accent, one mark.** Dark green means "you can act here". The soft green tag (`--mark`) means "open now" and text selection, nothing else. Green and red mean right and wrong.
 - **Drawn, not decorated.** Structure comes from the technical drawing: a title block for a page's facts, a numbered sequence on one rule for ordered content, hairlines between rows. Use each only where the content really has that shape.
 - **No template chrome.** No all-caps labels, no middle-dot meta strings, no arrows on buttons, no identical card grids where a list will do.
 - **Words first.** Icons support labels, they never replace them.
@@ -20,10 +20,10 @@ Calm, flat and precise, like a well-kept engineering drawing. The living version
 | Surfaces | `--bg`, `--surface`, `--surface-2`, `--sunken` |
 | Text | `--ink`, `--ink-2`, `--muted` |
 | Lines | `--line`, `--line-2` |
-| Accent | `--accent` (cobalt #1e40c0), `--accent-ink`, `--accent-soft`, `--accent-line` |
-| Mark | `--mark` (highlighter #ffe873), `--mark-ink` |
+| Accent | `--accent` (green #1d5c45), `--accent-ink`, `--accent-soft`, `--accent-line` |
+| Mark | `--mark` (soft green #e9f2ed), `--mark-ink` |
 | Status | `--ok`, `--bad`, `--warn`, each with a `-soft` background |
-| Type | one family, IBM Plex: `--font-display` (Plex Sans Condensed), `--font-body` (Plex Sans), `--mono` (Plex Mono) |
+| Type | `--font-display` Newsreader (serif, headings), `--font-body` Inter (body), `--mono` JetBrains Mono (code) |
 | Shape | `--r-xs` 4px (tags, title block), `--r-s` 8px (inputs), `--r` 10px (buttons, rows), `--r-l` 12px (panels) |
 | Motion | `--ease` |
 
@@ -33,11 +33,11 @@ Dark mode redefines the same tokens under `[data-theme="dark"]`. Never hard-code
 
 | Style | Spec | Use |
 |---|---|---|
-| `.display` | Plex Sans Condensed 600, 36 to 60px | Page titles only |
-| `h2` | Inter 650, 22px | Section headings |
+| `.display` | Newsreader 520, 38 to 62px | Page titles only |
+| `h2` | Newsreader 560, 27px | Section headings |
 | `h3` | Inter 650, 17px | Card headings |
 | `.lede` | 17.5px | The paragraph under a title |
-| body | Plex Sans 15.5px / 1.6 | Everything else |
+| body | Inter 16px / 1.6 (lessons 17px / 1.75) | Everything else |
 | `.small` | 13px | Meta, captions |
 | `.eyebrow` | 14px, muted, sentence case | A status above a title, only when it adds information |
 

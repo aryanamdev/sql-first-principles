@@ -1,0 +1,60 @@
+---
+title: CPU, memory and disk
+module: 1
+minutes: 9
+keyidea:
+  - The **CPU** does the work, **memory (RAM)** holds what is being worked on, **disk** keeps things when power is off.
+  - Each step down is **much bigger and much slower**: RAM is roughly 100× slower than the CPU's cache, an SSD roughly 1,000× slower than RAM, and the network slower again.
+  - Fast software keeps the data it needs **close** to the CPU. This idea is behind caches, indexes and CDNs.
+reasoning:
+  - kind: fast
+    prompt: |
+      A program reads the same 2 MB settings file from disk **10,000 times** while handling requests. It is slow. What is the first-principles fix?
+    choices:
+      - text: "Buy a faster CPU."
+        why: The CPU isn't the bottleneck; it's waiting for the disk most of the time.
+      - text: "Read the file once, keep it in memory, and reuse it."
+        correct: true
+        why: |
+          Reading from memory is roughly 100 to 1,000 times faster than from an SSD. Keeping a copy of data that is used often in a faster place is called **caching**, and it's one of the biggest ideas in computing.
+      - text: "Split the file into 10,000 smaller files."
+        why: More files means more slow disk reads, not fewer.
+    takeaway: |
+      Most slowness is waiting, not computing. Move the data closer to where it's used.
+---
+## Why
+
+When you click "run", where does your program actually live, and why does it sometimes take a second and sometimes a millisecond? Almost every performance problem you'll ever fix comes back to one picture: the CPU can work far faster than data can be brought to it.
+
+## What
+
+A computer has three main parts you need to understand:
+
+- **CPU (processor):** does the actual work, billions of tiny steps per second (add, compare, jump).
+- **Memory (RAM):** a large, fast workspace that holds the programs and data in use *right now*. It's wiped when power goes off.
+- **Disk (SSD or hard drive):** permanent storage. Much bigger, much slower.
+
+The key fact is the **speed gap** between them. Rough, rounded numbers that engineers memorise:
+
+| Where the data is | Time to fetch (roughly) | If 1 CPU step were 1 second |
+|---|---|---|
+| CPU cache | ~1 nanosecond | a few seconds |
+| RAM | ~100 ns | a few minutes |
+| SSD | ~100,000 ns (0.1 ms) | about a day |
+| Network, another city | ~30,000,000 ns (30 ms) | about a year |
+
+## How
+
+Because of this gap, a computer arranges itself like a kitchen. Things you use constantly sit on the counter (cache), things you use today are in the fridge (RAM), and the rest is in the storeroom (disk). Going to the storeroom for every ingredient makes even the best chef slow.
+
+As an engineer you will use this idea everywhere, under different names:
+
+- **Caching:** keep a copy of hot data in a faster place (memory instead of disk, a nearby server instead of a far one).
+- **Indexes** in a database: a small, sorted structure that avoids reading the whole table from disk.
+- **CDNs:** copies of images and files in servers near the user, so the request doesn't cross the world.
+
+When something is slow, ask first: *where is the data, and how many times are we going to fetch it?*
+
+## Gotcha
+
+More RAM does not make a program faster by itself. It helps only if the program was waiting on the disk because the data didn't fit in memory. Always find out what the program is waiting *for* before buying hardware.

@@ -1,6 +1,5 @@
 // Role tracks: the index, and one track's full curriculum (phases → units, each linked when live).
 import { COURSES, TRACKS, unitLive, type Track, type Unit } from '../catalog'
-import { LEVELS } from '../content'
 import { useStore } from '../store'
 import { Icon } from '../ui/Icon'
 
@@ -44,7 +43,7 @@ export function TrackCard({ t }: { t: Track }) {
   )
 }
 
-const levelRange = (lv: number[]) => lv.map((i) => LEVELS[i]).join(', ')
+
 
 function UnitRow({ u, n }: { u: Unit; n: string }) {
   const { link } = useStore()
@@ -61,7 +60,7 @@ function UnitRow({ u, n }: { u: Unit; n: string }) {
           {live ? <mark className="open">{u.sim ? 'Job simulation' : 'Open now'}</mark> : <span className="soon-tag">Coming soon</span>}
         </div>
         <p className="muted small">{u.why}</p>
-        {u.levels && <p className="small">Levels: {levelRange(u.levels)}</p>}
+        {u.levels && course && <p className="small">{course.slug === 'sql' ? 'Levels' : 'Modules'}: {u.levels.map((i) => course.syllabus[i]?.title).join(', ')}</p>}
         {topics.length > 0 && <ul className="topics">{topics.map((x) => <li key={x}>{x}</li>)}</ul>}
       </div>
     </li>

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { LESSONS, isLessonDone, lessonProgress, useStore } from '../store'
 import { COURSES, TRACKS, minutes } from '../catalog'
+import { LEARN } from '../learn'
+import { ConceptCourse } from './Learn'
 import { LEVELS } from '../content'
 import { DATASETS } from '../datasets'
 import { lastLesson } from '../route'
@@ -28,6 +30,7 @@ export function Course({ slug }: { slug: string }) {
   const [watching, setWatching] = useState(false)
 
   if (!course) return <main className="page"><h1 className="display">Course not found</h1><a className="btn btn-primary" {...link({ kind: 'home' })}>Back home</a></main>
+  if (LEARN[course.slug]) return <ConceptCourse course={course} />
   if (course.status === 'soon') return (
     <main className="page">
       <section className="page-head">

@@ -13,6 +13,7 @@ import { CompanyPage, JobsHome, ProofPage, TicketPage } from './pages/Jobs'
 import { SIMS } from './sims'
 import { Pricing } from './pages/Pricing'
 import { Tracks, TrackPage } from './pages/Tracks'
+import { ReadPage } from './pages/Learn'
 import { DesignSystem } from './pages/Design'
 
 export default function App() {
@@ -28,13 +29,14 @@ function Shell() {
     if (workspace) return // the lesson player sets its own title
     const t = route.kind === 'home' ? 'Get the experience before the job'
       : route.kind === 'course' ? COURSES.find((c) => c.slug === route.course)?.title ?? 'Course'
+      : route.kind === 'read' ? '' // the lesson page sets its own
       : route.kind === 'signin' ? 'Sign in' : route.kind === 'account' ? 'Your profile'
       : route.kind === 'track' ? (route.slug ? TRACKS.find((t) => t.slug === route.slug)!.title + ' curriculum' : 'Role tracks')
       : route.kind === 'page' ? (route.slug === 'pricing' ? 'Pricing' : route.slug === 'design' ? 'Design system' : PAGES.find((p) => p.slug === route.slug)?.title ?? '')
       : route.kind === 'jobs' ? 'Job simulations'
       : route.kind === 'sim' ? SIMS.find((c) => c.slug === route.company)?.name ?? ''
       : route.kind === 'proof' ? 'Proof of work' : ''
-    if (route.kind === 'ticket' || (route.kind === 'proof' && route.slug)) return // those pages set their own
+    if (route.kind === 'ticket' || route.kind === 'read' || (route.kind === 'proof' && route.slug)) return // those pages set their own
     document.title = `${t} | Day Zero`
   }, [route, workspace])
 
@@ -59,6 +61,7 @@ function Shell() {
         {route.kind === 'sim' && <CompanyPage slug={route.company} />}
         {route.kind === 'ticket' && <TicketPage key={route.ticket} company={route.company} ticket={route.ticket} />}
         {route.kind === 'proof' && <ProofPage slug={route.slug} />}
+        {route.kind === 'read' && <ReadPage key={route.lesson} course={route.course} lesson={route.lesson} />}
         {route.kind === 'track' && (route.slug ? <TrackPage slug={route.slug} /> : <Tracks />)}
         {route.kind === 'page' && route.slug === 'pricing' && <Pricing />}
         {route.kind === 'page' && route.slug === 'design' && <DesignSystem />}

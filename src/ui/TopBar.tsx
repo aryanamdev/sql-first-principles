@@ -45,7 +45,7 @@ export function TopBar() {
       </a>
       <nav className="mainnav" aria-label="Main">
         <a className={active('home')} {...link({ kind: 'home' })}>Home</a>
-        <a className={['track', 'course', 'lesson'].includes(route.kind) ? 'nav-link active' : 'nav-link'} {...link({ kind: 'track' })}>Tracks</a>
+        <a className={['track', 'course', 'lesson', 'read'].includes(route.kind) ? 'nav-link active' : 'nav-link'} {...link({ kind: 'track' })}>Tracks</a>
         <a className={['jobs', 'sim', 'ticket'].includes(route.kind) ? 'nav-link active' : 'nav-link'} {...link({ kind: 'jobs' })}>Job simulations</a>
         <a className={active('proof')} {...link({ kind: 'proof' })}>Proof of work</a>
         <a className={route.kind === 'page' && route.slug === 'pricing' ? 'nav-link active' : 'nav-link'} {...link({ kind: 'page', slug: 'pricing' })}>Pricing</a>
