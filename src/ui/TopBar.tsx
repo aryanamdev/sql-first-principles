@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react'
-import { useStore } from '../store'
+import { LESSONS, useStore } from '../store'
 import { supabase, signOut } from '../auth'
 import { Icon } from './Icon'
 import { Logo } from './Logo'
+import { COURSES } from '../catalog'
+import { LEARN } from '../learn'
 import { useDismiss } from './useDismiss'
 import { PAGES } from '../Reference'
 import { DATASETS } from '../datasets'
@@ -46,7 +48,17 @@ export function TopBar() {
       </a>
       <nav className="mainnav" aria-label="Main">
         <a className={active('home')} {...link({ kind: 'home' })}>Home</a>
-        <a className={['track', 'course', 'lesson', 'read'].includes(route.kind) ? 'nav-link active' : 'nav-link'} {...link({ kind: 'track' })}>Tracks</a>
+        <a className={route.kind === 'track' ? 'nav-link active' : 'nav-link'} {...link({ kind: 'track' })}>Tracks</a>
+        <Menu label={<span className={['course', 'lesson', 'read'].includes(route.kind) ? 'nav-on' : ''}>Courses <Icon name="chevronDown" size={14} /></span>}>
+          {(close) => <>
+            {COURSES.filter((c) => c.status === 'live').map((c) => (
+              <a key={c.slug} role="menuitem" className="menu-item" {...link({ kind: 'course', course: c.slug })} onClickCapture={close}>
+                <b>{c.title}</b><small>{c.slug === 'sql' ? `${LESSONS.length} lessons` : `${LEARN[c.slug]?.length ?? 0} lessons`}, with videos</small>
+              </a>
+            ))}
+            <a role="menuitem" className="menu-item" {...link({ kind: 'track' })} onClickCapture={close}><b>All courses and tracks</b><small>Including what is coming next</small></a>
+          </>}
+        </Menu>
         <a className={['jobs', 'sim', 'ticket'].includes(route.kind) ? 'nav-link active' : 'nav-link'} {...link({ kind: 'jobs' })}>Job simulations</a>
         <a className={active('proof')} {...link({ kind: 'proof' })}>Proof of work</a>
         <a className={route.kind === 'page' && route.slug === 'pricing' ? 'nav-link active' : 'nav-link'} {...link({ kind: 'page', slug: 'pricing' })}>Pricing</a>

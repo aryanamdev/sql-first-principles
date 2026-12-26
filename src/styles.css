@@ -763,3 +763,15 @@ pre { border: 1.5px solid var(--ink); }
 .ticket-preview .message { color: var(--ink); }
 .ticket-preview .mini-stages li { border: 1.5px solid #15110d; color: #3a312a; background: #fffdf8; }
 .ticket-preview .mini-stages li.on { background: var(--marigold); color: #15110d; }
+
+/* Featured courses on the home page */
+.course-feature { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.feature { padding: 26px; display: grid; gap: 12px; align-content: start; text-decoration: none; color: #15110d; min-height: 290px; }
+.feature h3 { font-size: clamp(28px, 2.6vw, 40px); line-height: 1; font-weight: 800; }
+.feature p { margin: 0; color: #3a312a; }
+.feature .btn { justify-self: start; margin-top: auto; }
+.feature-count { justify-self: start; font: 700 13px var(--font-body); background: #fffdf8; border: var(--bw) solid #15110d; border-radius: 999px; padding: 2px 10px; transform: rotate(-2deg); }
+.f-foundations { background: var(--marigold); } .f-sql { background: var(--sky); } .f-system-design { background: var(--tomato); }
+[data-theme="dark"] .feature .btn-secondary { background: #fffdf8; color: #15110d; }
+.nav-on { font-weight: 700; text-decoration: underline 2px var(--marigold); text-underline-offset: 6px; }
+@media (max-width: 900px) { .course-feature { grid-template-columns: 1fr; } .feature { min-height: 0; } }

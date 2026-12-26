@@ -1,5 +1,6 @@
 import { LESSONS, isLessonDone, useStore } from '../store'
-import { TRACKS } from '../catalog'
+import { COURSES, TRACKS } from '../catalog'
+import { LEARN } from '../learn'
 import { TrackCard } from './Tracks'
 import { SIMS, ticketDone } from '../sims'
 import { LEVELS } from '../content'
@@ -81,6 +82,24 @@ export function Home() {
           <a className="btn btn-ghost" {...link({ kind: 'signin' })}>Log in</a>
         </section>
       )}
+
+      <section className="section">
+        <div className="section-head"><h2>Start learning</h2><p className="muted">Three courses are open, each with narrated videos and reasoning challenges. Start from the base, or jump to what you need.</p></div>
+        <div className="course-feature">
+          {(['foundations', 'sql', 'system-design'] as const).map((slug) => {
+            const c = COURSES.find((x) => x.slug === slug)!
+            const n = slug === 'sql' ? LESSONS.length : LEARN[slug]?.length ?? 0
+            return (
+              <a key={slug} className={`card feature f-${slug}`} {...link({ kind: 'course', course: slug })}>
+                <span className="feature-count">{n} lessons</span>
+                <h3>{c.title}</h3>
+                <p>{c.tagline}</p>
+                <span className="btn btn-secondary">{slug === 'foundations' ? 'Start from the base' : 'Open the course'}</span>
+              </a>
+            )
+          })}
+        </div>
+      </section>
 
       <section className="section">
         <div className="section-head"><h2>The method</h2><p className="muted">AI can write the query. What it can't give you is judgement. Every module goes through the same six steps.</p></div>

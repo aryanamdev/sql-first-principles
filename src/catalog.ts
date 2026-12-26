@@ -274,7 +274,10 @@ export const TRACKS: Track[] = [
       },
       {
         title: 'Stretch', goal: 'Skills that set you apart once the core is solid.',
-        units: [{ title: 'Python for data', course: 'python', why: 'Automate the weekly report and handle data too big for a sheet.' }],
+        units: [
+          { title: 'Python for data', course: 'python', why: 'Automate the weekly report and handle data too big for a sheet.' },
+          { title: 'System design for analysts', course: 'system-design', levels: [0, 2], why: 'Where data really lives: replicas, lag and shards explain why a dashboard and the app disagree.' },
+        ],
       },
     ],
     capstone: 'A public proof-of-work page with at least 8 closed tickets: each with the question you framed, your query, the AI mistake you caught and your memo.',
@@ -341,7 +344,10 @@ export const TRACKS: Track[] = [
     phases: [
       {
         title: 'How software works', goal: 'Follow engineers in any discussion.',
-        units: [{ title: 'Engineering foundations: the essentials', course: 'foundations', levels: [0, 4, 5], why: 'Thinking like an engineer, how the internet works and how apps are built, without the deep internals.' }],
+        units: [
+          { title: 'Engineering foundations: the essentials', course: 'foundations', levels: [0, 4, 5], why: 'Thinking like an engineer, how the internet works and how apps are built, without the deep internals.' },
+          { title: 'System design trade-offs', course: 'system-design', levels: [0, 1, 3], why: 'Caches, queues and graceful degradation: the trade-offs behind every "why is this hard?" from engineers.' },
+        ],
       },
       {
         title: 'Product sense', goal: 'Decide what is worth building and how to know if it worked.',
