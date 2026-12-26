@@ -51,6 +51,12 @@ export function Home() {
         <TicketPreview />
       </section>
 
+      <div className="ticker" aria-hidden>
+        <div className="ticker-track">
+          {[0, 1].flatMap((k) => ['System Design', 'SQL', 'Engineering Foundations', 'Caching', 'Queues', 'Window functions', 'Fetchly tickets', 'Paywise tickets', 'Sharding', 'First principles', 'Idempotency', 'Proof of work'].map((t) => <span key={k + t}>{t}</span>))}
+        </div>
+      </div>
+
       {(resume !== null || solved > 0) && (
         <section className="card continue">
           <ProgressRing value={pct} />
