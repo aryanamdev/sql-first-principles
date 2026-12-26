@@ -39,16 +39,18 @@ export function Home() {
   return (
     <main className="page">
       <section className="hero">
-        <div className="hero-copy">
-          <p className="eyebrow">{user ? `${greeting()}, ${displayName(user).split(' ')[0]}` : 'For final-year students'}</p>
-          <h1 className="display">Learn from first principles. Work on real problems. Leave with proof.</h1>
-          <p className="lede">Placements ask for experience you can't get without a job. Here you learn the logic behind each tool, then join a company as an analyst: vague requests, messy data, an AI that is sometimes confidently wrong, and a memo at the end. Every ticket you close goes on a proof-of-work page for your resume.</p>
-          <div className="row gap">
-            <a className="btn btn-primary btn-lg" {...link({ kind: 'sim', company: SIMS[0].slug })}>{simDone ? 'Back to your job' : 'Start your first job simulation'}</a>
-            <a className="btn btn-ghost btn-lg" {...link({ kind: 'track', slug: 'data-analyst' })}>See the curriculum</a>
+        <p className="eyebrow">{user ? `${greeting()}, ${displayName(user).split(' ')[0]}` : 'For final-year students'}</p>
+        <h1 className="display hero-title">Learn from first principles. Work on real problems. Leave with proof.</h1>
+        <div className="hero-row">
+          <div className="hero-copy">
+            <p className="lede">Placements ask for experience you can't get without a job. Learn the logic behind each tool, work real tickets at a simulated company, and leave with a proof-of-work page for your resume.</p>
+            <div className="row gap">
+              <a className="btn btn-primary btn-lg" {...link({ kind: 'sim', company: SIMS[0].slug })}>{simDone ? 'Back to your job' : 'Start your first job simulation'}</a>
+              <a className="btn btn-ghost btn-lg" {...link({ kind: 'track', slug: 'data-analyst' })}>See the curriculum</a>
+            </div>
           </div>
+          <TicketPreview />
         </div>
-        <TicketPreview />
       </section>
 
       <div className="ticker" aria-hidden>
