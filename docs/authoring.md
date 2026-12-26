@@ -196,3 +196,7 @@ Courses like Engineering Foundations and System Design use reading lessons inste
 - **Video:** a `video:` block with `why`, `how` and `recap` beats (`show` is the on-screen line, `say` the spoken line, optional `code`), written to be heard, separate from the reading text. Run `npm run voice:record` to record new lines with Kokoro; only changed lines are re-recorded.
 - **Checks:** `tests/catalog.test.ts` fails if a lesson points at a missing module, a module has no lessons, or a challenge doesn't have exactly one correct answer.
 - **YAML tip:** quote any title or one-line answer that contains `: ` (a colon and a space), or use a `|` block.
+
+## Design tickets (system design simulations)
+
+A company without a `dataset` (for example `sims/tixly`) uses design tickets. Instead of `task`, a ticket has `decisions`: two or three Think exercises the learner answers in order ("Design it"). The memo stage becomes "Write the design note". Set `track` in `company.md` (for example `backend`). Tests check every decision has exactly one correct choice.

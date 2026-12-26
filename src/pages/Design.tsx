@@ -12,8 +12,8 @@ const COLORS: [string, string][] = [
 ]
 
 const TYPE: [string, string, string][] = [
-  ['display', 'Newsreader 520, 38 to 62px', 'Page titles only'],
-  ['h2', 'Newsreader 560, 27px', 'Section headings'],
+  ['display', 'Bricolage Grotesque 800, 46 to 112px', 'Page titles only'],
+  ['h2', 'Bricolage Grotesque 800, 34px', 'Section headings'],
   ['h3', 'Inter 600, 17px', 'Card headings'],
   ['lede', 'Inter 400, 17.5px', 'The paragraph under a title'],
   ['body', 'Inter 400, 16px / 1.6', 'Everything else'],
@@ -37,7 +37,7 @@ export function DesignSystem() {
     <main className="page ds">
       <section className="page-head">
         <h1 className="display">Design system</h1>
-        <p className="lede">Calm and readable, like well-made course notes. Every screen is built from these parts. The page uses the live tokens, so switch the theme to see dark mode.</p>
+        <p className="lede">Maximalist frame, calm reading. Every screen is built from these parts. The page uses the live tokens, so switch the theme to see dark mode.</p>
       </section>
 
       <section className="section">

@@ -1,6 +1,6 @@
 # Design system
 
-Calm and readable, like well-made course notes: serif headings, a clean sans body, white paper, ink and one dark green accent. The living version, rendered with the real tokens, is in the app at `/design` ([`src/pages/Design.tsx`](../src/pages/Design.tsx)). Tokens are CSS variables at the top of [`src/styles.css`](../src/styles.css); there is no other source.
+**Maximalist frame, calm reading.** Warm paper, ink, saturated colour blocks (green, tomato, marigold, sky, lilac, pink), chunky Bricolage Grotesque headlines, thick ink borders, hard offset shadows, tilted stickers and a topic ticker. Lesson text stays at a calm size and line length. The living version, rendered with the real tokens, is in the app at `/design` ([`src/pages/Design.tsx`](../src/pages/Design.tsx)). Tokens are CSS variables at the top of [`src/styles.css`](../src/styles.css); there is no other source.
 
 ## Logo
 
@@ -27,7 +27,9 @@ A zero with the day rising inside it (`public/logo.svg`, `src/ui/Logo.tsx`): gre
 | Accent | `--accent` (green #1d5c45), `--accent-ink`, `--accent-soft`, `--accent-line` |
 | Mark | `--mark` (soft green #e9f2ed), `--mark-ink` |
 | Status | `--ok`, `--bad`, `--warn`, each with a `-soft` background |
-| Type | `--font-display` Newsreader (serif, headings), `--font-body` Inter (body), `--mono` JetBrains Mono (code) |
+| Type | `--font-display` Bricolage Grotesque (headlines), `--font-serif` Newsreader (accents), `--font-body` Inter (reading), `--mono` JetBrains Mono (code) |
+| Colour blocks | `--tomato`, `--marigold`, `--sky`, `--lilac`, `--pink`, `--mint`, cycled across sibling cards |
+| Pop | `--bw` (2px borders), `--pop` / `--pop-l` (hard offset shadows) |
 | Shape | `--r-xs` 4px (tags, title block), `--r-s` 8px (inputs), `--r` 10px (buttons, rows), `--r-l` 12px (panels) |
 | Motion | `--ease` |
 

@@ -34,8 +34,9 @@ export function BuyPass() {
 
 export function Pricing() {
   const { link } = useStore()
-  const free = SIMS.reduce((n, c) => n + c.tickets.filter((t) => t.free).length, 0)
-  const all = SIMS.reduce((n, c) => n + c.tickets.length, 0)
+  const da = SIMS.filter((c) => c.track === 'data-analyst')
+  const free = da.reduce((n, c) => n + c.tickets.filter((t) => t.free).length, 0)
+  const all = da.reduce((n, c) => n + c.tickets.length, 0)
   return (
     <main className="page">
       <section className="page-head">
@@ -61,7 +62,7 @@ export function Pricing() {
           <p className="price">{inr(PASS.rupees)} <small className="muted">one-time</small></p>
           <ul className="checklist">
             <li><Icon name="check" size={16} />Everything in Free</li>
-            <li><Icon name="check" size={16} />Every ticket in every Data Analyst simulation ({all} today: {SIMS.map((c) => c.name).join(', ')})</li>
+            <li><Icon name="check" size={16} />Every ticket in every Data Analyst simulation ({all} today: {da.map((c) => c.name).join(', ')})</li>
             <li><Icon name="check" size={16} />New companies in the track as they open, at no extra cost</li>
             <li><Icon name="check" size={16} />A fuller proof-of-work page to share with recruiters</li>
           </ul>

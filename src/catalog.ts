@@ -161,10 +161,10 @@ export const COURSES: Course[] = [
     why: 'One server is easy. Systems get hard when traffic, data and failure arrive at the same time.',
     syllabus: [
       { title: 'Estimating', topics: ['Requirements first', 'Back-of-the-envelope numbers'] },
-      { title: 'Building blocks', topics: ['Caching', 'Queues and background work', 'Load balancers, stateless servers'] },
-      { title: 'Scaling data', topics: ['Replication', 'Partitioning and sharding', 'SQL vs NoSQL, honestly'] },
-      { title: 'Reliability', topics: ['Timeouts, retries, idempotency', 'Rate limiting, graceful degradation'] },
-      { title: 'Case studies', topics: ['URL shortener', 'Payments ledger'] },
+      { title: 'Building blocks', topics: ['Caching', 'Queues and background work', 'Load balancers, stateless servers', 'CDNs and object storage'] },
+      { title: 'Scaling data', topics: ['Replication', 'Partitioning and sharding', 'SQL vs NoSQL, honestly', 'Consistency and CAP'] },
+      { title: 'Reliability', topics: ['Timeouts, retries, idempotency', 'Rate limiting, graceful degradation', 'Logs, metrics, traces'] },
+      { title: 'Case studies', topics: ['URL shortener', 'Payments ledger', 'Rate limiter', 'Chat app', 'News feed', 'Notifications', 'Ride matching'] },
     ],
   },
   {
@@ -327,8 +327,12 @@ export const TRACKS: Track[] = [
           { title: 'Distributed systems', course: 'distributed', why: 'Retries, ordering and consistency when the network lies.' },
         ],
       },
+      {
+        title: 'Work experience', goal: 'Do the job, with vague problems and an AI that is sometimes wrong.',
+        units: [{ title: 'Tixly: event ticketing', sim: 'tixly', why: 'A flash sale, double-sold seats, double charges, bots and a slow checkout. Design it, defend it, write the note.' }],
+      },
     ],
-    capstone: 'Engineering tickets at a fictional company: fix a double-charge bug, add an idempotent endpoint, cut a slow query, write the incident note.',
+    capstone: 'Six design tickets at Tixly, an event-ticketing company: survive a flash sale, stop double-sold seats and double charges, beat ticket bots, find a slow checkout, design reminders. Each ends in a design note on your proof page.',
   },
   {
     slug: 'ai-product', title: 'AI-era Product & Ops Analyst', status: 'soon', weeks: 14, hoursPerWeek: 8,
