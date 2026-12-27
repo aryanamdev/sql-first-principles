@@ -1,5 +1,3 @@
-import '@fontsource-variable/bricolage-grotesque'
-import '@fontsource-variable/newsreader/opsz.css'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/jetbrains-mono'
 import { createRoot } from 'react-dom/client'

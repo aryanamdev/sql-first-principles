@@ -1,6 +1,6 @@
 # Design system
 
-**Maximalist frame, calm reading.** Warm paper, ink, saturated colour blocks (green, tomato, marigold, sky, lilac, pink), chunky Bricolage Grotesque headlines, thick ink borders, hard offset shadows, tilted stickers and a topic ticker. Lesson text stays at a calm size and line length. The living version, rendered with the real tokens, is in the app at `/design` ([`src/pages/Design.tsx`](../src/pages/Design.tsx)). Tokens are CSS variables at the top of [`src/styles.css`](../src/styles.css); there is no other source.
+**Clean, high-contrast, course-marketplace layout.** White pages, near-black text, grey borders, one violet accent, Inter for everything. Course pages use a dark title banner with a sticky start card; lessons show a course-content sidebar.
 
 ## Logo
 
@@ -24,12 +24,12 @@ A zero with the day rising inside it (`public/logo.svg`, `src/ui/Logo.tsx`): gre
 | Surfaces | `--bg`, `--surface`, `--surface-2`, `--sunken` |
 | Text | `--ink`, `--ink-2`, `--muted` |
 | Lines | `--line`, `--line-2` |
-| Accent | `--accent` (green #1d5c45), `--accent-ink`, `--accent-soft`, `--accent-line` |
-| Mark | `--mark` (soft green #e9f2ed), `--mark-ink` |
+| Accent | `--accent` (violet #5b2bd0), `--accent-ink`, `--accent-soft`, `--accent-line` |
+| Mark | `--mark` (pale yellow #eceb98) for "Open now" tags |
+| Banner | `--banner` (#1c1d1f) for course title banners |
+| Width | `--wide` 1340px for every page |
 | Status | `--ok`, `--bad`, `--warn`, each with a `-soft` background |
-| Type | `--font-display` Bricolage Grotesque (headlines), `--font-serif` Newsreader (accents), `--font-body` Inter (reading), `--mono` JetBrains Mono (code) |
-| Colour blocks | `--tomato`, `--marigold`, `--sky`, `--lilac`, `--pink`, `--mint`, cycled across sibling cards |
-| Pop | `--bw` (2px borders), `--pop` / `--pop-l` (hard offset shadows) |
+| Type | Inter for headings and text, JetBrains Mono for code |
 | Shape | `--r-xs` 4px (tags, title block), `--r-s` 8px (inputs), `--r` 10px (buttons, rows), `--r-l` 12px (panels) |
 | Motion | `--ease` |
 

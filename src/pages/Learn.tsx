@@ -7,6 +7,7 @@ import { useStore } from '../store'
 import { Icon } from '../ui/Icon'
 import { Think } from './Think'
 import { Watch } from '../viz/Viz'
+import { Landing } from '../ui/Landing'
 import { conceptIntro, outroFrames } from '../narration'
 
 const md = (s: string) => ({ __html: marked.parse(s, { async: false }) })
@@ -17,54 +18,38 @@ export function ConceptCourse({ course }: { course: Course }) {
   const finished = lessons.filter((l) => readDone(l, done)).length
   const next = lessons.find((l) => !readDone(l, done)) ?? lessons[0]
   const challenges = lessons.reduce((n, l) => n + (l.reasoning?.length ?? 0), 0)
+  const videos = lessons.filter((l) => l.video).length
+  const mins = lessons.reduce((n, l) => n + (l.minutes ?? 8), 0)
   const tracks = TRACKS.filter((t) => t.phases.some((p) => p.units.some((u) => u.course === course.slug)))
+  const sections = course.syllabus.map((m, i) => {
+    const ls = lessons.filter((l) => l.module === i)
+    return {
+      title: `${i + 1}. ${m.title}`,
+      meta: `${ls.length} lessons · ${ls.reduce((n, l) => n + (l.minutes ?? 8), 0)} min`,
+      items: ls.map((l) => ({ title: l.title, done: readDone(l, done), icon: l.video ? 'play' as const : 'book' as const, meta: `${l.minutes ?? 8} min`, href: link({ kind: 'read', course: course.slug, lesson: l.id }) })),
+    }
+  })
   return (
-    <main className="page">
-      <section className="page-head">
-        <a className="crumb" {...link({ kind: 'track' })}>All tracks</a>
-        <h1 className="display">{course.title}</h1>
-        <p className="lede">{course.tagline}</p>
-        <a className="btn btn-primary btn-lg" {...link({ kind: 'read', course: course.slug, lesson: next.id })}>{finished ? 'Continue' : 'Start the first lesson'}</a>
-      </section>
-
-      <dl className="title-block">
-        <div><dt>Modules</dt><dd>{course.syllabus.length}</dd></div>
-        <div><dt>Lessons</dt><dd>{lessons.length}</dd></div>
-        <div><dt>Reasoning challenges</dt><dd>{challenges}</dd></div>
-        <div><dt>Your progress</dt><dd>{finished} of {lessons.length} lessons</dd></div>
-        <div className="wide"><dt>Why it exists</dt><dd>{course.why}</dd></div>
-        <div className="wide"><dt>Part of</dt><dd>{tracks.map((t, i) => <span key={t.slug}>{i > 0 && ', '}<a {...link({ kind: 'track', slug: t.slug })}>{t.title}</a></span>)}</dd></div>
-      </dl>
-
-      <section className="section">
-        <div className="section-head"><h2>Modules</h2><p className="muted">In order. Each lesson explains why the idea exists, what it is and how it works, then asks you to reason with it.</p></div>
-        <ol className="phases">
-          {course.syllabus.map((m, i) => {
-            const ls = lessons.filter((l) => l.module === i)
-            return (
-              <li key={m.title} className="phase">
-                <div className="phase-head"><span className="phase-num tnum" aria-hidden>{i + 1}</span><h3><span className="sr-only">Module {i + 1}: </span>{m.title}</h3><p className="muted small">{m.topics.join(', ')}</p></div>
-                <ol className="units">
-                  {ls.map((l) => {
-                    const ok = readDone(l, done)
-                    return (
-                      <li key={l.id} className={`unit live ${ok ? 'done' : ''}`}>
-                        <span className="unit-num">{ok ? <Icon name="check" size={16} className="ok" /> : <span className="dot" aria-hidden />}</span>
-                        <div className="grow">
-                          <h4><a {...link({ kind: 'read', course: course.slug, lesson: l.id })}>{l.title}</a></h4>
-                          <p className="muted small">{l.minutes ?? 8} min read{l.reasoning?.length ? `, ${l.reasoning.length} reasoning challenge${l.reasoning.length > 1 ? 's' : ''}` : ''}</p>
-                        </div>
-                      </li>
-                    )
-                  })}
-                  {ls.length === 0 && <li className="unit"><p className="muted small">Lessons for this module are being written.</p></li>}
-                </ol>
-              </li>
-            )
-          })}
-        </ol>
-      </section>
-    </main>
+    <Landing
+      course={course}
+      crumb={<><a {...link({ kind: 'track' })}>Courses</a> <Icon name="chevronRight" size={12} /> {course.title}</>}
+      facts={[`${lessons.length} lessons`, `${Math.round(mins / 60 * 10) / 10} hours of reading`, `${videos} narrated videos`, `${challenges} reasoning challenges`]}
+      learn={course.syllabus.flatMap((m) => m.topics).slice(0, 10)}
+      sections={sections}
+      side={<>
+        <a className="btn btn-primary btn-lg wide" {...link({ kind: 'read', course: course.slug, lesson: next.id })}>{finished ? 'Continue learning' : 'Start course'}</a>
+        <p className="small muted center">Free. No sign-up needed to start.</p>
+        {finished > 0 && <div className="side-progress"><div className="bar"><i style={{ width: `${(finished / lessons.length) * 100}%` }} /></div><span className="small">{finished} of {lessons.length} lessons complete</span></div>}
+        <h4>This course includes</h4>
+        <ul className="includes">
+          <li><Icon name="play" size={15} /> {videos} narrated videos</li>
+          <li><Icon name="book" size={15} /> {lessons.length} written lessons</li>
+          <li><Icon name="bolt" size={15} /> {challenges} reasoning challenges</li>
+          <li><Icon name="check" size={15} /> Progress saved on every device</li>
+        </ul>
+        {tracks.length > 0 && <><h4>Part of these tracks</h4><ul className="includes">{tracks.map((t) => <li key={t.slug}><Icon name="target" size={15} /><a {...link({ kind: 'track', slug: t.slug })}>{t.title}</a></li>)}</ul></>}
+      </>}
+    />
   )
 }
 
@@ -82,7 +67,8 @@ export function ReadPage({ course: slug, lesson: id }: { course: string; lesson:
   const beats = v ? 1 + v.why.length + (v.how?.length ?? 0) + (v.recap?.length ?? 0) : 0
 
   return (
-    <main className="page read">
+    <main className="page read read-layout">
+      <div className="read-main">
       <nav className="crumbs" aria-label="Breadcrumb">
         <a {...link({ kind: 'course', course: slug })}>{course.title}</a>
         <Icon name="chevronRight" size={14} />
@@ -118,6 +104,25 @@ export function ReadPage({ course: slug, lesson: id }: { course: string; lesson:
           </div>
         </div>
       </article>
+      </div>
+      <aside className="read-side" aria-label="Course content">
+        <div className="read-side-head"><b>Course content</b><span className="small muted">{lessons.filter((x) => readDone(x, done)).length} of {lessons.length} done</span></div>
+        {course.syllabus.map((m, mi) => (
+          <div key={m.title} className="side-section">
+            <p className="side-section-title">Section {mi + 1}: {m.title}</p>
+            <ol>
+              {lessons.filter((x) => x.module === mi).map((x) => (
+                <li key={x.id} className={x.id === l.id ? 'current' : ''}>
+                  <a {...link({ kind: 'read', course: slug, lesson: x.id })} aria-current={x.id === l.id ? 'page' : undefined}>
+                    <span className={`side-check ${readDone(x, done) ? 'on' : ''}`} aria-label={readDone(x, done) ? 'Complete' : 'Not complete'}>{readDone(x, done) && <Icon name="check" size={12} />}</span>
+                    <span className="grow">{x.title}<small className="muted">{x.video ? 'Video and reading' : 'Reading'}, {x.minutes ?? 8} min</small></span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))}
+      </aside>
       {watching && <Watch title={l.title} sources={[]} before={conceptIntro(l, course.title, l.module, course.syllabus[l.module]?.title ?? '')} after={outroFrames(l)} onClose={() => setWatching(false)} />}
     </main>
   )

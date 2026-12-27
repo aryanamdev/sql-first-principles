@@ -1,7 +1,7 @@
 import { LESSONS, isLessonDone, useStore } from '../store'
 import { COURSES, TRACKS } from '../catalog'
-import { LEARN } from '../learn'
 import { TrackCard } from './Tracks'
+import { CourseCard } from '../ui/CourseCard'
 import { SIMS, ticketDone } from '../sims'
 import { LEVELS } from '../content'
 import { lastLesson } from '../route'
@@ -37,91 +37,91 @@ export function Home() {
   const l = LESSONS[next]
   const simDone = SIMS[0].tickets.filter((t) => ticketDone(SIMS[0].slug, t.id, done)).length
 
+  const live = COURSES.filter((c) => c.status === 'live')
+  const soon = COURSES.filter((c) => c.status === 'soon')
   return (
-    <main className="page">
-      <section className="hero">
-        <p className="eyebrow">{user ? `${greeting()}, ${displayName(user).split(' ')[0]}` : 'For final-year students'}</p>
-        <h1 className="display hero-title">Learn from first principles. Work on real problems. Leave with proof.</h1>
-        <div className="hero-row">
+    <main>
+      <section className="home-hero">
+        <div className="home-hero-inner">
           <div className="hero-copy">
-            <p className="lede">Placements ask for experience you can't get without a job. Learn the logic behind each tool, work real tickets at a simulated company, and leave with a proof-of-work page for your resume.</p>
+            {user && <p className="muted">{greeting()}, {displayName(user).split(' ')[0]}</p>}
+            <h1 className="display">Learn from first principles. Work on real problems. Leave with proof.</h1>
+            <p className="lede">Placements ask for experience you can't get without a job. Learn the logic behind each tool, work real tickets at simulated companies, and leave with a proof-of-work page for your resume.</p>
             <div className="row gap">
-              <a className="btn btn-primary btn-lg" {...link({ kind: 'sim', company: SIMS[0].slug })}>{simDone ? 'Back to your job' : 'Start your first job simulation'}</a>
-              <a className="btn btn-ghost btn-lg" {...link({ kind: 'track', slug: 'data-analyst' })}>See the curriculum</a>
+              <a className="btn btn-primary btn-lg" {...link({ kind: 'course', course: 'foundations' })}>Start learning free</a>
+              <a className="btn btn-secondary btn-lg" {...link({ kind: 'jobs' })}>{simDone ? 'Back to your job' : 'Try a job simulation'}</a>
             </div>
           </div>
           <TicketPreview />
         </div>
       </section>
 
-      <div className="ticker" aria-hidden>
-        <div className="ticker-track">
-          {[0, 1].flatMap((k) => ['System Design', 'SQL', 'Engineering Foundations', 'Caching', 'Queues', 'Window functions', 'Fetchly tickets', 'Paywise tickets', 'Sharding', 'First principles', 'Idempotency', 'Proof of work'].map((t) => <span key={k + t}>{t}</span>))}
-        </div>
-      </div>
+      <div className="page home-body">
+        {(resume !== null || solved > 0) && (
+          <section className="card continue">
+            <ProgressRing value={pct} />
+            <div className="grow">
+              <p className="muted small">Continue where you left off, SQL level {l.level}: {LEVELS[l.level]}</p>
+              <h2>{l.title}</h2>
+              <p className="muted small">{solved} of {TOTAL_EXERCISES} exercises solved, {lessonsDone} of {LESSONS.length} lessons complete</p>
+            </div>
+            <a className="btn btn-primary" {...link({ kind: 'lesson', index: next, tab: -1 })}>Resume</a>
+          </section>
+        )}
 
-      {(resume !== null || solved > 0) && (
-        <section className="card continue">
-          <ProgressRing value={pct} />
-          <div className="grow">
-            <p className="eyebrow">Continue where you left off, level {l.level}: {LEVELS[l.level]}</p>
-            <h2>{l.title}</h2>
-            <p className="muted">{solved} of {TOTAL_EXERCISES} exercises solved, {lessonsDone} of {LESSONS.length} lessons complete</p>
-          </div>
-          <a className="btn btn-primary" {...link({ kind: 'lesson', index: next, tab: -1 })}>Resume</a>
+        <section className="section">
+          <div className="section-head"><h2>Courses open now</h2><p className="muted">Every lesson explains why the idea exists, shows it in a narrated video, and makes you reason with it.</p></div>
+          <div className="course-grid">{live.map((c) => <CourseCard key={c.slug} c={c} />)}</div>
         </section>
-      )}
 
-      {!user && supabase && (
-        <section className="card signup-card">
-          <div className="grow">
-            <h2>Keep your progress everywhere</h2>
-            <p className="muted">Create a free account with GitHub or Google. {done.length > 0 ? 'Your progress and closed tickets will be saved to it.' : 'It takes one click.'}</p>
-          </div>
-          <a className="btn btn-primary" {...link({ kind: 'signin' })} onClickCapture={() => sessionStorage.setItem('signup', '1')}>Sign up free</a>
-          <a className="btn btn-ghost" {...link({ kind: 'signin' })}>Log in</a>
-        </section>
-      )}
-
-      <section className="section">
-        <div className="section-head"><h2>Start learning</h2><p className="muted">Three courses are open, each with narrated videos and reasoning challenges. Start from the base, or jump to what you need.</p></div>
-        <div className="course-feature">
-          {(['foundations', 'sql', 'system-design'] as const).map((slug) => {
-            const c = COURSES.find((x) => x.slug === slug)!
-            const n = slug === 'sql' ? LESSONS.length : LEARN[slug]?.length ?? 0
-            return (
-              <a key={slug} className={`card feature f-${slug}`} {...link({ kind: 'course', course: slug })}>
-                <span className="feature-count">{n} lessons</span>
-                <h3>{c.title}</h3>
-                <p>{c.tagline}</p>
-                <span className="btn btn-secondary">{slug === 'foundations' ? 'Start from the base' : 'Open the course'}</span>
+        <section className="section">
+          <div className="section-head row between"><div><h2>Job simulations</h2><p className="muted">Join a company, work vague tickets, catch the AI's mistakes, and put the result on your proof page.</p></div><a className="btn btn-secondary" {...link({ kind: 'jobs' })}>All simulations</a></div>
+          <div className="sim-row">
+            {SIMS.map((c) => (
+              <a key={c.slug} className="sim-mini" {...link({ kind: 'sim', company: c.slug })}>
+                <b>{c.name}</b><span className="muted small">{c.industry}. You join as {c.role}.</span>
+                <span className="small">{c.tickets.length} tickets</span>
               </a>
-            )
-          })}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
 
-      <section className="section">
-        <div className="section-head"><h2>The method</h2><p className="muted">AI can write the query. What it can't give you is judgement. Every module goes through the same six steps.</p></div>
-        <ol className="method">
-          {[
-            ['Why it exists', 'The problem people had before this idea was invented.'],
-            ['See it move', 'A short narrated animation of the mechanism, row by row.'],
-            ['Build intuition', 'Predict before you run. Choose between approaches and say why.'],
-            ['The real job', 'A stakeholder ticket where the concept is needed but never named.'],
-            ['Review the AI', 'An AI-written answer with a costly flaw. Catch it before it ships.'],
-            ['Leave with proof', 'Your memo, query and catches on a page recruiters can open.'],
-          ].map(([t, d], i) => <li key={t}><span className="how-num tnum">{i + 1}</span><b>{t}</b><span className="muted small">{d}</span></li>)}
-        </ol>
-      </section>
+        {!user && supabase && (
+          <section className="card signup-card">
+            <div className="grow">
+              <h2>Keep your progress everywhere</h2>
+              <p className="muted">Create a free account with GitHub or Google. {done.length > 0 ? 'Your progress and closed tickets will be saved to it.' : 'It takes one click.'}</p>
+            </div>
+            <a className="btn btn-primary" {...link({ kind: 'signin' })} onClickCapture={() => sessionStorage.setItem('signup', '1')}>Sign up free</a>
+            <a className="btn btn-secondary" {...link({ kind: 'signin' })}>Log in</a>
+          </section>
+        )}
 
-      <section className="section">
-        <div className="section-head"><h2>Pick the job you want</h2><p className="muted">Tracks are built around roles, not subjects. Each has its own curriculum. Data Analyst is open now.</p></div>
-        <div className="track-grid">
-          {TRACKS.map((t) => <TrackCard key={t.slug} t={t} />)}
-        </div>
-      </section>
+        <section className="section">
+          <div className="section-head"><h2>Pick the job you want</h2><p className="muted">Tracks are built around roles, not subjects. Each has its own curriculum. Data Analyst is open now.</p></div>
+          <div className="track-grid">{TRACKS.map((t) => <TrackCard key={t.slug} t={t} />)}</div>
+        </section>
 
+        <section className="section">
+          <div className="section-head"><h2>How every lesson works</h2><p className="muted">AI can write the code. What it can't give you is judgement.</p></div>
+          <ol className="method">
+            {[
+              ['Why it exists', 'The problem people had before this idea was invented.'],
+              ['See it move', 'A short narrated video of the mechanism.'],
+              ['Build intuition', 'Predict, choose between approaches, say why.'],
+              ['The real job', 'A ticket where the concept is needed but never named.'],
+              ['Review the AI', 'An AI answer with a costly flaw. Catch it.'],
+              ['Leave with proof', 'Your work on a page recruiters can open.'],
+            ].map(([t, d], i) => <li key={t}><span className="how-num tnum">{i + 1}</span><b>{t}</b><span className="muted small">{d}</span></li>)}
+          </ol>
+        </section>
+
+        <section className="section">
+          <div className="section-head"><h2>Coming next</h2></div>
+          <div className="course-grid">{soon.slice(0, 8).map((c) => <CourseCard key={c.slug} c={c} />)}</div>
+          <p><a {...link({ kind: 'track' })}>See all courses and tracks</a></p>
+        </section>
+      </div>
     </main>
   )
 }
