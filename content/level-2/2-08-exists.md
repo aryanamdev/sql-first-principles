@@ -78,6 +78,24 @@ reasoning:
         why: "Correct (5). The anti-join: keep drivers whose join found nothing."
     takeaway: |
       Never use `NOT IN (subquery)` on a column that can be NULL. Use **NOT EXISTS** (or the LEFT JOIN anti-join).
+video:
+  why:
+    - show: "Five drivers, zero rows"
+      say: "Remember our five new drivers with no trips? Let's ask for them in plain English. Drivers whose id is not in the trips table. You write exactly that. And you get nothing. Not five. Zero."
+    - show: "One blank ruins it"
+      say: "No error. It's just wrong. And the reason is one trip, somewhere, with no driver recorded. A single null. So the database checks: is driver nine different from every one of these? Different from this one, yes, this one, yes, this unknown one? Can't say. And can't say isn't yes, so the driver is dropped. All of them are."
+  how:
+    - show: "Ask a simpler question"
+      say: "Let's ask it a better way. For each driver, does at least one trip exist? That's all we want to know. Yes or no. Exists never gives you a don't know."
+      code: |
+        WHERE NOT EXISTS (
+          SELECT 1 FROM trips t
+          WHERE t.driver_id = d.id)
+    - show: "It stops at the first one"
+      say: "It's also a bit lazy, in the best way. If you want to know whether there's milk in the fridge, you don't count every carton. You open the door, see one, and close it. Exists does the same."
+  recap:
+    - show: "Make it a reflex"
+      say: "So here's a rule you can follow without thinking. Never write not in with a subquery. Write not exists. One day it'll save you from a very confident, very wrong report."
 ---
 ## Why
 

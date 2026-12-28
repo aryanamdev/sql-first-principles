@@ -64,6 +64,22 @@ reasoning:
         why: "Same leading-% problem, plus a function on the column. Still a full scan."
     takeaway: |
       Ordinary indexes help with **prefixes** (`'pen%'`). For "contains" search, use a trigram or full-text index.
+video:
+  why:
+    - show: "You remember part of it"
+      say: "You know that feeling when you can't recall a film's name, but you're sure it had the word moon in it? Search boxes live on that feeling. People type a piece of what they want, and expect you to find the rest."
+  how:
+    - show: "The percent sign means anything"
+      say: "Equals can't help here, because equals wants the whole thing. Like can. You write the piece you know, and use a percent sign for, anything can go here. Pen with a percent on both sides finds open, pencil, and spending."
+      code: |
+        WHERE name ILIKE '%pen%'
+    - show: "The i is for ignore case"
+      say: "Did you spot that extra i? Plain like cares about capital letters. I like doesn't. For anything a human typed, you almost always want the relaxed one."
+    - show: "Try finding a word that ends in g"
+      say: "Now, why is this slow on big tables? Take a dictionary, and find me every word that starts with g. Easy. Now find me every word that ends with g. You'd have to read the entire book. A percent sign at the front puts the database in the same spot."
+  recap:
+    - show: "Great for thousands, painful for millions"
+      say: "So on a small table, use it freely. On a huge one, starting with a percent sign means reading everything, and that's when people reach for a proper search tool."
 ---
 ## Why
 

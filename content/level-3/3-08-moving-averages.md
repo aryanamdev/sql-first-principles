@@ -100,6 +100,26 @@ reasoning:
         why: Missing rows don't exist to be averaged.
     takeaway: |
       **ROWS** = count of rows. **RANGE** = distance in value (time). Pick the one that matches the question.
+video:
+  why:
+    - show: "Too jumpy to read"
+      say: "Think of your favourite batter. Four runs, then ninety, then twelve, then sixty. Is she in form? You can't tell from any one match. But look at the average of her last few matches, and suddenly you can."
+  how:
+    - show: "Only the last few rows"
+      say: "A running total looks at everything before it. Here we want a shorter memory. Just this row, and the six before it. As we move down, the window moves with us. The newest day comes in, the oldest falls out."
+      code: |
+        avg(requests) OVER (
+          ORDER BY day
+          ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)
+    - show: "Why seven?"
+      say: "And why is it so often seven? Because then every window has exactly one Sunday in it. Weekends stop looking like disasters."
+    - show: "The first few days are shaky"
+      say: "Do be careful at the start. On day one, your seven day average is an average of one day. Some people just hide those first six points, and I think that's fair."
+    - show: "Rows aren't days"
+      say: "And it counts rows, not days. If a day is missing, your seven rows quietly stretch across eight days. Fill the gaps first."
+  recap:
+    - show: "Smooth it, but keep the original"
+      say: "A smoother line is easier to read, but it also hides sudden shocks. So show both. The jumpy line in the background, and the calm one on top."
 ---
 ## Why
 

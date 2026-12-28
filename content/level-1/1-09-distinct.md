@@ -63,6 +63,22 @@ reasoning:
         why: "The DISTINCT is inside the aggregate, so each customer id is counted once."
     takeaway: |
       Where DISTINCT sits changes the question: `SELECT DISTINCT …` de-duplicates output rows; `count(DISTINCT x)` counts different values of x.
+video:
+  why:
+    - show: "UPI, UPI, card, UPI, cash"
+      say: "Finance asks, which payment methods do our customers use? You run it, and you get more than a thousand rows. UPI, UPI, card, UPI. Technically correct. Completely useless."
+  how:
+    - show: "One of each, please"
+      say: "They want the short list. One of each. So you add a single word, distinct, and the repeats melt away."
+      code: |
+        SELECT DISTINCT method FROM payments;
+    - show: "It looks at the whole row"
+      say: "But watch what happens if you add a second column. Distinct doesn't look at just the first one. It compares the whole row. So distinct city and name gives you every different pair, not every different city."
+    - show: "Same to you, different to the computer"
+      say: "And it can't read your mind. To you, Mumbai with a capital M and mumbai without one are the same place. To the database, those are two different pieces of text. You'll meet that mess properly in a couple of lessons."
+  recap:
+    - show: "Don't use it as a bandage"
+      say: "One last warning. If a query gives you duplicates you didn't expect, don't just slap distinct on top. Find out why they're there. Distinct can hide a real mistake, and it'll hide it very well."
 ---
 ## Why
 
@@ -78,10 +94,13 @@ It happens at the `SELECT` step: FROM → WHERE → **SELECT DISTINCT** → ORDE
 type: steps
 steps:
   - caption: "SELECT city FROM customers: one row per customer, so cities repeat."
+    say: "One row for every customer, so naturally the cities repeat."
     tables: [{name: result, cols: [city], rows: [[Delhi], [Mumbai], [Delhi], [Pune], [Mumbai], [Delhi]]}]
   - caption: "DISTINCT lets only the first copy of each value through."
+    say: "Distinct lets the first Mumbai in, and then stops every other Mumbai at the door."
     tables: [{name: result, cols: [city], rows: [[Delhi], [Mumbai], [Delhi], [Pune], [Mumbai], [Delhi]], drop: [2, 4, 5]}]
   - caption: "3 rows left. (Careful: 'Mumbai' and 'mumbai ' would still count as different values.)"
+    say: "And we're down to three. But careful. If one of them had been typed differently, it would've slipped right past."
     tables: [{name: result, cols: [city], rows: [[Delhi], [Mumbai], [Pune]]}]
 ```
 

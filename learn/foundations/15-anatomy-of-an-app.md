@@ -23,6 +23,8 @@ reasoning:
       The frontend is for showing and collecting. Decisions about money, permissions and rules belong on the backend.
 video:
   why:
+    - show: "Front of the shop, back of the shop"
+      say: "Think of a sweet shop. There's the counter, with the lights and the display. There's the kitchen behind it, where the work's done. And there's the store room, where everything's kept. Apps are built just like that."
     - show: "Only the tip"
       say: "When people say the app, they mean what's on their screen. That's only the visible tip. Knowing what lives where matters whether you build it, analyse it, or secure it."
   how:
@@ -35,11 +37,15 @@ video:
         → 201 Created  {order_id: 1001}
     - show: "Never trust the frontend"
       say: "And here's the rule that matters most. Anything checked only in the browser can be changed by the user. Prices, permissions and money are always decided on the backend."
+    - show: "Changing the price tag"
+      say: "Why not trust the counter? Because the customer's standing at it. If the price only exists on a tag, somebody will swap the tag. So the person at the till looks up the real price. Always."
   recap:
     - show: "Frontend, backend, database"
-      say: "So remember. The frontend shows and collects. The backend decides. The database remembers."
+      say: "The frontend shows and collects. The backend decides. The database remembers."
     - show: "Decide on the server"
       say: "And anything that involves money or permission is enforced on the server, never only in the browser."
+    - show: "Play detective"
+      say: "Next time you use an app, try to guess. Which part of this is the counter, which is the kitchen, and what's sitting in the store room?"
 ---
 ## Why
 

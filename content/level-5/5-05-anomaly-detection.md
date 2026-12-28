@@ -93,6 +93,24 @@ reasoning:
         why: It works on any numbers.
     takeaway: |
       Keep anomalies **out of their own baseline**, and remember missing rows are zeros you have to create.
+video:
+  why:
+    - show: "Is that a lot?"
+      say: "It's three in the morning, and there were forty errors in the last hour. Should you wake somebody up? You can't say, can you? You'd need to know what's normal at three in the morning."
+    - show: "Three hundred numbers before breakfast"
+      say: "Nobody can look at hundreds of numbers every day and spot the odd one. We get bored. We miss things. So let's teach the database what normal looks like, and have it tap us on the shoulder."
+  how:
+    - show: "How far from usual?"
+      say: "We need two things. The usual level, that's the average. And how much it normally wobbles, that's the standard deviation. Then for each hour, ask: how many wobbles away from usual is this?"
+      code: |
+        (errors - avg(errors) OVER ()) / stddev(errors) OVER ()
+    - show: "Three wobbles is worth a look"
+      say: "One wobble away, that's just Tuesday. Three wobbles away, somebody should look at it. That number has a proper name, a z score, but it's really just asking, how weird is this?"
+    - show: "Total silence isn't in the data"
+      say: "But remember the hours that had no rows? If the site is completely down, there are no errors at all. And your clever detector sees nothing wrong. So fill in the empty hours first."
+  recap:
+    - show: "An alarm people trust"
+      say: "And be stingy with alarms. If it cries wolf every night, people will mute it, and then it isn't an alarm at all. It's just noise."
 ---
 ## Why
 

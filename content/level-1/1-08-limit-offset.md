@@ -68,6 +68,24 @@ reasoning:
         why: "Helps page 1, which was already fast. Deep pages stay slow."
     takeaway: |
       `OFFSET n` costs work proportional to **n**. For deep or infinite scrolling, paginate by a key: `WHERE key > last_seen ORDER BY key LIMIT k`.
+video:
+  why:
+    - show: "Nobody reads row nine hundred"
+      say: "Be honest, when did you last visit page seven of a search result? People want the top three. The first ten. They want a slice, not the whole cake."
+  how:
+    - show: "Sort, then cut"
+      say: "So you sort first, and then you cut. Order by price, highest first, limit three. And please, in your head, never separate those two. A limit without an order isn't the top three. It's three random rows."
+      code: |
+        ORDER BY price DESC LIMIT 3
+    - show: "Skip some, take some"
+      say: "For page two, you tell it how many to skip. That's offset. Skip ten, take ten. That's how a lot of product lists turn the page."
+    - show: "Third place, shared"
+      say: "Now imagine a race where two people tie for third, and you hand out only one medal. Limit does exactly that. It keeps one and drops the other, and doesn't tell you. If ties should count, there's a way to say with ties."
+      code: |
+        FETCH FIRST 3 ROWS WITH TIES
+  recap:
+    - show: "Ask about ties before you're asked"
+      say: "So when somebody says top three, ask back: what if two of them tie? It takes five seconds, and you'll sound like you've done this for years."
 ---
 ## Why
 
@@ -87,10 +105,13 @@ They run **last** on the assembly line: FROM → WHERE → SELECT → ORDER BY �
 type: steps
 steps:
   - caption: "ORDER BY price DESC sorts first: the most expensive product is on top."
+    say: "First we sort, with the most expensive on top."
     tables: [{name: products, cols: [name, price], rows: [[Smartwatch, 5999], [Mechanical Keyboard, 4599], [Running Shoes, 3999], [Bluetooth Speaker, 3499], [Cricket Bat, 3299], [Denim Jacket, 2999]]}]
   - caption: "LIMIT 3 keeps the first 3 rows of the sorted result."
+    say: "Then we cut. The first three stay, and the rest go home."
     tables: [{name: products, cols: [name, price], rows: [[Smartwatch, 5999], [Mechanical Keyboard, 4599], [Running Shoes, 3999], [Bluetooth Speaker, 3499], [Cricket Bat, 3299], [Denim Jacket, 2999]], highlight: [0, 1, 2], drop: [3, 4, 5]}]
   - caption: "OFFSET 3 LIMIT 3 skips the first page and keeps the next 3: page 2."
+    say: "And for the next page, we skip those three, and take the three after them."
     tables: [{name: products, cols: [name, price], rows: [[Smartwatch, 5999], [Mechanical Keyboard, 4599], [Running Shoes, 3999], [Bluetooth Speaker, 3499], [Cricket Bat, 3299], [Denim Jacket, 2999]], highlight: [3, 4, 5], drop: [0, 1, 2]}]
 ```
 

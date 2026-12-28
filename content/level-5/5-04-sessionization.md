@@ -95,6 +95,25 @@ reasoning:
         why: Speed is the same; the meaning changes.
     takeaway: |
       A session threshold **defines** the metric. Pick it deliberately and document it.
+video:
+  why:
+    - show: "When did you stop watching?"
+      say: "You're watching videos on your phone. You put it down, and go make tea. When did that visit end? You never said goodbye. The app has no idea. It just stops hearing from you."
+    - show: "Look at the silence"
+      say: "So how do we work out where one visit ends and the next begins? We look at the silences. If you were quiet for more than, let's say, thirty minutes, we'll call the next thing you do a new visit."
+  how:
+    - show: "One: how long was the pause?"
+      say: "It takes three small steps. First, for each action, look back at the one before it, and measure the gap. You know this one. It's lag."
+    - show: "Two: mark the new ones"
+      say: "Second, if the gap's too long, put down a one. Otherwise, a zero. And the very first action has nothing before it, so make sure that counts as a new visit too."
+    - show: "Three: add up the ones"
+      say: "And third, run a total over those ones and zeros. Every time you hit a one, the number goes up. And that number is your visit number. It's beautiful, isn't it?"
+      code: |
+        sum(is_new) OVER (
+          PARTITION BY user_id ORDER BY ts)
+  recap:
+    - show: "Thirty minutes is a choice"
+      say: "Now, nobody handed us thirty minutes from the heavens. We picked it. Choose ten, and people seem to visit more often, but stay for less time. So write your choice down, and don't change it quietly."
 ---
 ## Why
 
@@ -108,10 +127,13 @@ Rule: a new session starts when the gap since the user's previous request is mor
 type: steps
 steps:
   - caption: "One user's requests, with the gap since their previous request."
+    say: "Here's one person's activity, and how long they were quiet before each step."
     tables: [{name: requests, cols: [ts, gap], rows: [["09:00", "-"], ["09:05", 5 min], ["09:20", 15 min], ["13:10", 3 h 50], ["13:12", 2 min]]}]
   - caption: "Flag the rows that start a session: the first one, and any gap over 30 minutes."
+    say: "We put a one wherever a new visit begins. That's the very first row, and any time they were gone for more than thirty minutes."
     tables: [{name: requests, cols: [ts, gap, new_session], rows: [["09:00", "-", 1], ["09:05", 5 min, 0], ["09:20", 15 min, 0], ["13:10", 3 h 50, 1], ["13:12", 2 min, 0]], highlight: [0, 3]}]
   - caption: "A running sum of the flags numbers the sessions: 1, 1, 1, 2, 2."
+    say: "And then we add up those ones as we go down. And just like that, every row knows which visit it belongs to."
     tables: [{name: requests, cols: [ts, new_session, session], rows: [["09:00", 1, 1], ["09:05", 0, 1], ["09:20", 0, 1], ["13:10", 1, 2], ["13:12", 0, 2]], highlight: [3, 4]}]
 ```
 

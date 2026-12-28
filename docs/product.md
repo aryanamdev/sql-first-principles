@@ -40,7 +40,7 @@ The method is the brand. Subjects are just what we point it at.
 | Job simulation 2: **Paywise** (UPI payments), Risk & Data Analyst, 6 tickets | Live |
 | Proof-of-work page (private, or public at `/p/<name>`) | Live |
 | Accounts (GitHub, Google), progress sync | Live |
-| Role tracks page: Data Analyst (open), Backend Engineer and AI-era Product & Ops Analyst (coming soon) | Live |
+| Role tracks page: Data Analyst, Backend Engineer and AI-era Product & Ops Analyst, all open | Live |
 | More companies (travel, edtech) | Announced |
 | Pricing page, Razorpay checkout, Track Pass gating (switched off until Razorpay keys are set) | Built |
 | College dashboard, human/AI memo review | Not built |

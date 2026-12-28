@@ -79,6 +79,25 @@ reasoning:
         why: The comparison isn't the problem; the NULLs are.
     takeaway: |
       With outer joins, put **side-specific filters before the join**, never in the final WHERE.
+video:
+  why:
+    - show: "Two lists that should agree"
+      say: "Imagine you organise a trip, and you keep a list of who paid. Your friend keeps one too. At the end, you sit down together and compare. Who's on mine but not on yours? Who's on yours but not on mine?"
+    - show: "Both directions at once"
+      say: "A bank does this every month. One system says what customers asked for. Another says what money actually moved. They should agree, and somebody has to prove it. A left join only checks one direction. We need both."
+  how:
+    - show: "Keep everyone, from both sides"
+      say: "That's a full join. Nobody gets dropped. Matches sit side by side, and anyone without a partner still appears, with blanks on the other side."
+      code: |
+        FROM transfers t
+        FULL JOIN transactions x ON x.transfer_id = t.id
+    - show: "The blanks are the findings"
+      say: "And then you go straight for the blanks. Blank on the right means a transfer that never moved any money. Blank on the left means money moved that nobody asked for. Both of those deserve a phone call."
+    - show: "Don't filter away the evidence"
+      say: "One caution. If you then filter on a column from one side, the blank rows on that side fail the test, and your most interesting finding disappears. Filter each list before you join them."
+  recap:
+    - show: "For comparing, not for everyday"
+      say: "You won't use this one every day. But when two systems have to match, it's exactly the right tool."
 ---
 ## Why
 

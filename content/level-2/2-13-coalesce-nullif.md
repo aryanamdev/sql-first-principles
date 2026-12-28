@@ -76,6 +76,24 @@ reasoning:
         why: Invents traffic and reports a fake rate.
     takeaway: |
       Guard divisions with **nullif(divisor, 0)**: no crash, no invented numbers, no lost rows.
+video:
+  why:
+    - show: "Is that zero, or did something break?"
+      say: "Your report goes to finance, and one product shows revenue: null. And you get a message straight away. Is that zero? Is it missing? Did it break? One little blank, and nobody trusts the page any more."
+  how:
+    - show: "The first thing that isn't blank"
+      say: "So we use coalesce. A funny word for a simple idea. Give it a list, and it hands back the first thing that isn't null. Try the revenue. If there isn't any, use zero."
+      code: |
+        coalesce(revenue, 0)
+    - show: "And its opposite"
+      say: "It has a little cousin, null if, which goes the other way. It turns a certain value into null. Why would you want that? Because dividing by zero crashes your whole report, but dividing by null just gives null. One bad row, instead of no report."
+      code: |
+        sold / nullif(stock, 0)
+    - show: "Unknown is not zero"
+      say: "But please think before you fill in blanks. A driver nobody has rated yet doesn't have a rating of zero. If you turn those blanks into zeros and take an average, you've just punished every new driver."
+  recap:
+    - show: "What does the blank mean?"
+      say: "So ask what the blank is telling you. No sales? Zero is honest. Never measured? Then leave it alone, and say so."
 ---
 ## Why
 
@@ -104,10 +122,13 @@ Reports full of `NULL` confuse people: is it zero, missing, or a bug? Finance wa
 type: steps
 steps:
   - caption: "Some returns have no reason recorded: NULL."
+    say: "Some people returned a product and never told us why. So there's a null."
     tables: [{name: returns, cols: [id, reason], rows: [[1, damaged], [2, null], [3, wrong size], [4, null]], highlight: [1, 3]}]
   - caption: "coalesce(reason, 'not given') swaps each NULL for a readable label; real values pass through untouched."
+    say: "Coalesce steps in only where there's a gap. Everything else goes through untouched."
     tables: [{name: result, cols: [id, "coalesce(reason, 'not given')"], rows: [[1, damaged], [2, not given], [3, wrong size], [4, not given]], highlight: [1, 3]}]
   - caption: "nullif does the reverse: nullif(stock, 0) turns 0 into NULL, so dividing by it gives NULL instead of an error."
+    say: "And null if goes the other way. It turns the zero into a null, so the division gives us a blank instead of a crash."
     tables: [{name: products, cols: [name, sold, stock, "sold / nullif(stock, 0)"], rows: [[Yoga Mat, 400, 200, 2], [Sunglasses, 310, 0, null]], highlight: [1]}]
 ```
 

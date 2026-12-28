@@ -65,6 +65,23 @@ reasoning:
         why: price is numeric; the comparison works, it just applies to the wrong rows.
     takeaway: |
       Mixing AND and OR? **Always add parentheses**, and read the condition aloud.
+video:
+  why:
+    - show: "Real questions have more than one rule"
+      say: "Nobody asks, show me electronics. They ask, show me electronics, under two thousand rupees, that are in stock. That's three rules at once, and you have to say how they combine."
+    - show: "And narrows, or widens"
+      say: "It's simpler than it sounds. And makes things stricter, so you get fewer rows. Or makes things looser, so you get more. If you add an and, and your count goes up, something's off."
+  how:
+    - show: "And goes first"
+      say: "Here's where people get burned. If you mix and with or, the database does the and first. Always. So sports, or home and expensive, really means: all of sports, plus only the expensive home things. Probably not what you had in your head."
+    - show: "Brackets say what you mean"
+      say: "So use brackets. Always, when you mix the two. Not because the computer needs them, but because the next person reading it does. And that person is usually you, in three weeks."
+      code: |
+        WHERE (category = 'Sports' OR category = 'Home')
+          AND price > 2000
+  recap:
+    - show: "Read it out loud"
+      say: "Try this trick. Read your condition out loud, slowly, brackets and all. If it doesn't sound like what your manager asked for, it isn't."
 ---
 ## Why
 

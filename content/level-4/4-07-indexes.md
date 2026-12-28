@@ -96,6 +96,27 @@ reasoning:
         why: "They can, and very commonly are."
     takeaway: |
       Wrapping an indexed column in a function hides it from the index. Compare the **bare column**, or index the expression.
+video:
+  why:
+    - show: "The book without an index"
+      say: "I hand you a thousand page book, and ask you to find every mention of Kolkata. If there's no index at the back, you know what you have to do. Read every page. Now do it again tomorrow. That's your database, right now."
+  how:
+    - show: "A sorted list with page numbers"
+      say: "An index in a database is the same thing as in a book. A separate, sorted list that says, here's the value, and here's where to find it. Because it's sorted, you can jump straight to the right place."
+      code: |
+        CREATE INDEX ON requests (endpoint);
+    - show: "Ask it what it's planning"
+      say: "And you don't have to guess whether it's being used. Put the word explain in front of your query, and Postgres tells you its plan. If you see seq scan on a big table, it's reading the entire book."
+      code: |
+        EXPLAIN ANALYZE
+        SELECT * FROM requests WHERE endpoint = '/api/search';
+    - show: "Don't change the word"
+      say: "One thing breaks this again and again. If you wrap the column in a function, like lower, the index can't help. The list is sorted by the original words, not by your changed ones. So clean your data, or build an index on the changed version."
+    - show: "So why not index everything?"
+      say: "Because every index has to be kept up to date. Each time a row is added, every one of those lists needs a new entry. Fast to read, slower to write. You're paying for it, so choose."
+  recap:
+    - show: "Look, then fix, then look again"
+      say: "So the routine is: explain it, add the index, explain it again. If the plan didn't change, take the index out."
 ---
 ## Why
 
@@ -114,8 +135,10 @@ An **index** is a separate, sorted structure (a B-tree) mapping column values to
 type: steps
 steps:
   - caption: "Seq Scan: to find user 42, Postgres reads every row and checks it."
+    say: "With no index, it starts at the top, and checks every single row. Is it forty two? No. Is it forty two? No."
     tables: [{name: requests, cols: [id, user_id], rows: [[1, 17], [2, 42], [3, 903], [4, 8], [5, 42], [6, 311], [7, 42], [8, 56]], highlight: [0, 1, 2, 3, 4, 5, 6, 7]}]
   - caption: "Index: a separate list sorted by user_id. Postgres jumps straight to the 42s and reads only those rows."
+    say: "With an index, it goes straight to the forty twos, picks them up, and leaves. It never even looks at the rest."
     tables:
       - {name: "index on user_id", cols: [user_id, row], rows: [[8, 4], [17, 1], [42, 2], [42, 5], [42, 7], [56, 8], [311, 6], [903, 3]], highlight: [2, 3, 4], dim: [0, 1, 5, 6, 7]}
       - {name: requests, cols: [id, user_id], rows: [[2, 42], [5, 42], [7, 42]], highlight: [0, 1, 2]}

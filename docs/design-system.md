@@ -4,7 +4,7 @@
 
 ## Logo
 
-A zero with the day rising inside it (`public/logo.svg`, `src/ui/Logo.tsx`): green tile `#1d5c45`, white zero and horizon, sun `#f2c94c`. Used in the top bar, sign-in page and favicon. Keep it on its tile; never recolour, stretch or add effects.
+A programmer's slashed zero, with the slash climbing out of it (`public/logo.svg`, `src/ui/Logo.tsx`): violet tile `#5b2bd0` (`--accent`), white zero, pale yellow slash `#eceb98` (`--mark`). Used in the top bar, sign-in page and favicon. Keep it on its tile; never recolour, stretch or add effects.
 
 ## Principles
 

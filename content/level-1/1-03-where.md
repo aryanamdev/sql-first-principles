@@ -65,6 +65,22 @@ reasoning:
         why: Double quotes mean a column name. Single quotes are right for text.
     takeaway: |
       0 rows with no error usually means the condition is **too exact**: check case, spaces and spelling in the data.
+video:
+  why:
+    - show: "Fifteen hundred orders, and one job"
+      say: "The ops team wants to call back everyone whose order got cancelled. You've got fifteen hundred orders. Are you going to scroll? Please don't."
+    - show: "Keep only the rows that match"
+      say: "What you want is a doorman. Someone who stands at the entrance, looks at each row, and asks one question. Are you cancelled? Yes, come in. No, sorry. That doorman is called where."
+  how:
+    - show: "One rule, checked on every row"
+      say: "You write the rule after where. Status equals cancelled. Notice the single quotes, because cancelled is a piece of text."
+      code: |
+        SELECT * FROM orders WHERE status = 'cancelled';
+    - show: "It takes you literally"
+      say: "And the doorman is very, very literal. Ask for Cancelled with a capital C, and you get nothing. Zero rows, no error. Because in the data, it's written in small letters."
+  recap:
+    - show: "Zero rows is a clue"
+      say: "So here's a habit for life. When a filter gives you nothing, don't report that there's nothing. First go and look at what the values actually look like."
 ---
 ## Why
 

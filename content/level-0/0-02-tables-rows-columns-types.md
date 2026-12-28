@@ -65,9 +65,11 @@ video:
       code: "SELECT '1000' < '999', 1000 < 999;"
   recap:
     - show: "Every column has one type"
-      say: "Remember. Every column has a type, and the database checks it on every single write."
+      say: "Every column has a type, and the database checks it on every single write."
     - show: "Pick the type for what the value is"
       say: "Numbers as numbers, dates as dates, money as numeric. Get this right, and a whole class of bugs never happens."
+    - show: "Look around you"
+      say: "For practice, look at any list near you. A bill, an attendance sheet, a bus timetable. What would the columns be, and what type is each one?"
 ---
 ## Why
 
@@ -97,10 +99,13 @@ Common Postgres types you'll see here:
 type: steps
 steps:
   - caption: "A table holds one kind of thing. This one holds products."
+    say: "A table holds one kind of thing, and only one kind. This one holds products."
     tables: [{name: products, cols: ["id (integer)", "name (text)", "price (numeric)"], rows: [[1, Wireless Earbuds, 2499], [7, Cotton T-Shirt, 499], [16, Yoga Mat, 799]]}]
   - caption: "A row is one thing: one product."
+    say: "Go across, and you've got one row. That's one single product, and everything we know about it."
     tables: [{name: products, cols: ["id (integer)", "name (text)", "price (numeric)"], rows: [[1, Wireless Earbuds, 2499], [7, Cotton T-Shirt, 499], [16, Yoga Mat, 799]], highlight: [1]}]
   - caption: "Every value in a column has the column's type. Types decide behaviour: as numbers 9 < 10, but as text '10' sorts before '9'."
+    say: "Go down, and you've got one column. Every value in it is the same kind of thing, and the database makes sure it stays that way."
     tables:
       - {name: "sorted as numbers", cols: [value], rows: [[9], [10], [100]]}
       - {name: "sorted as text", cols: [value], rows: [["'10'"], ["'100'"], ["'9'"]], highlight: [0, 1, 2]}

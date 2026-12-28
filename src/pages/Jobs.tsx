@@ -1,7 +1,7 @@
 // Job simulations: the company list, a company's onboarding + ticket board, one ticket's workspace, and the proof page.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { marked } from 'marked'
-import { SIMS, STAGES, UPCOMING, stageKey, stageLabel, ticketDone, type Company, type Stage, type Ticket } from '../sims'
+import { SIMS, STAGES, stageKey, stageLabel, ticketDone, type Company, type Stage, type Ticket } from '../sims'
 import { useStore } from '../store'
 import { DATASETS } from '../datasets'
 import { pg, STOPPED } from '../engine/pg'
@@ -36,7 +36,7 @@ export function JobsHome() {
     <main className="page">
       <section className="page-head">
         <h1 className="display">Get the experience before the job.</h1>
-        <p className="lede">Join a company, take real requests from its team, work with its messy data, catch its AI's mistakes and write the memo. Every ticket you close goes into a proof-of-work page you can share with recruiters.</p>
+        <p className="lede">Join a company, take real requests from its team, work through its messy problems, catch its AI's mistakes and write the memo. Every ticket you close goes into a proof-of-work page you can share with recruiters.</p>
       </section>
       <div className="sim-grid">
         {SIMS.map((c) => {
@@ -52,14 +52,6 @@ export function JobsHome() {
           )
         })}
       </div>
-      <section className="section">
-        <div className="section-head"><h2>Opening next</h2></div>
-        <ul className="upcoming">
-          {UPCOMING.map((c) => (
-            <li key={c.name}><b>{c.name}</b><span className="muted">{c.industry}. You join as {c.role}. {c.tagline}</span></li>
-          ))}
-        </ul>
-      </section>
     </main>
   )
 }
@@ -91,7 +83,7 @@ export function CompanyPage({ slug }: { slug: string }) {
       </section>
 
       <section className="section">
-        <div className="section-head"><h2>Your tickets</h2><p className="muted">Work them in order. Each one: frame the problem, {c.tickets.some((x) => x.decisions) ? 'make the design decisions' : 'query it'}, review the AI's work, write the {c.tickets.some((x) => x.decisions) ? 'design note' : 'memo'}.</p></div>
+        <div className="section-head"><h2>Your tickets</h2><p className="muted">Work them in order. Each one: frame the problem, {c.tickets.some((x) => x.product) ? 'make the calls' : c.tickets.some((x) => x.decisions) ? 'make the design decisions' : 'query it'}, review the AI's work, write the {c.tickets.some((x) => x.decisions && !x.product) ? 'design note' : 'memo'}.</p></div>
         <ol className="ticket-list">
           {c.tickets.map((t, i) => {
             const stages = STAGES.filter((s) => done.includes(stageKey(c.slug, t.id, s))).length
@@ -159,7 +151,7 @@ export function TicketPage({ company, ticket }: { company: string; ticket: strin
         </nav>
   
         <section className="card stage-body">
-          {stage === 'frame' && <><StageIntro text={t.decisions ? 'Before drawing anything, decide what the problem really is.' : 'Before touching data, decide what the question really means.'} /><Think r={t.frame} ds={c.dataset ?? 'ecommerce'} solved={has('frame')} onSolved={() => finish('frame')} /></>}
+          {stage === 'frame' && <><StageIntro text={t.product ? 'Before proposing anything, decide what the problem really is.' : t.decisions ? 'Before drawing anything, decide what the problem really is.' : 'Before touching data, decide what the question really means.'} /><Think r={t.frame} ds={c.dataset ?? 'ecommerce'} solved={has('frame')} onSolved={() => finish('frame')} /></>}
           {stage === 'query' && (t.decisions ? <DesignStage c={c} t={t} solved={has('query')} onSolved={() => finish('query')} /> : <QueryStage c={c} t={t} solved={has('query')} onSolved={() => finish('query')} />)}
           {stage === 'review' && <><StageIntro text="The team's AI assistant already took a shot. Find what's wrong before anyone acts on it." /><Think r={t.review} ds={c.dataset ?? 'ecommerce'} solved={has('review')} onSolved={() => finish('review')} /></>}
           {stage === 'memo' && <MemoStage c={c} t={t} solved={has('memo')} onSolved={() => finish('memo')} />}
@@ -198,7 +190,7 @@ function DesignStage({ c, t, solved, onSolved }: { c: Company; t: Ticket; solved
   }
   return (
     <div className="design-stage">
-      <StageIntro text={`Make the design decisions in order. Each one has a cost; pick the option you would defend in a design review. ${ds.length} decisions.`} />
+      <StageIntro text={t.product ? `Make the calls in order. Pick the option you would defend in front of the team. ${ds.length} decisions.` : `Make the design decisions in order. Each one has a cost; pick the option you would defend in a design review. ${ds.length} decisions.`} />
       {ds.slice(0, upto).map((d, i) => (
         <section key={i} className="decision">
           <h3>Decision {i + 1} of {ds.length}</h3>
@@ -297,7 +289,7 @@ function MemoStage({ c, t, solved, onSolved }: { c: Company; t: Ticket; solved: 
       <button className="btn btn-primary" onClick={save} disabled={!ready}>{solved ? 'Update memo' : 'Send memo and close ticket'}</button>
       {sample && (
         <div className="callout key sample-memo">
-          <h4><Icon name="bookmark" size={16} /> How a senior {t.decisions ? 'engineer' : 'analyst'} answered</h4>
+          <h4><Icon name="bookmark" size={16} /> How a senior {t.product ? 'product person' : t.decisions ? 'engineer' : 'analyst'} answered</h4>
           <div className="prose" dangerouslySetInnerHTML={md(t.memo.sample)} />
         </div>
       )}
@@ -317,7 +309,7 @@ function EntryCard({ e }: { e: Entry }) {
       <p className="muted small">Requested by {e.ticket.from.name}, {e.ticket.from.role}. Closed {new Date(e.at).toLocaleDateString()}.</p>
       <h4>The memo</h4>
       <div className="prose memo" dangerouslySetInnerHTML={userMd(e.memo)} />
-      <details><summary>{e.ticket.decisions ? 'The design decisions' : 'The query'}</summary><pre><code>{e.query}</code></pre></details>
+      <details><summary>{e.ticket.product ? 'The decisions' : e.ticket.decisions ? 'The design decisions' : 'The query'}</summary><pre><code>{e.query}</code></pre></details>
       <details><summary>The AI mistake caught</summary><div className="prose small" dangerouslySetInnerHTML={md(correct.text)} /></details>
     </article>
   )

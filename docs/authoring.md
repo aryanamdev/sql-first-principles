@@ -63,7 +63,20 @@ video:
       say: "If a total looks a clean multiple too big, …"
 ```
 
-The animated scenes (the "what") play between `why` and `how`, narrated by their captions. Write `say` lines the way you'd explain it to a friend: short sentences, no symbols, numbers in words where it reads better.
+The animated scenes (the "what") play between `why` and `how`, narrated by their captions. ### How to write a lecture, not a transcript
+
+The learner can already read the lesson. The video is a teacher talking to one person.
+
+- **Open with a scene**, before any term: a queue, a kitchen, a phone call. The title card is silent, so the first `say` line is the first thing they hear.
+- **Ask, then pause.** "How many outfits is that? Twelve."
+- **Say it the way you'd say it.** Contractions, short sentences, "and" and "so" at the start. No symbols; numbers in words where that sounds better.
+- **Name the mistake people really make**, kindly.
+- **Close with something to do**, not a summary of the slide.
+- **Never read the screen.** `show` and `points` are what they see; `say` is what you'd add if you were standing next to it.
+- `points: ["…", "…"]` (optional) appear one by one while the line is spoken.
+- In a `steps` diagram, each step can have its own `say` next to its `caption`. The other diagram types already speak in this voice (`src/viz/compile.ts`).
+
+Three or four sentences per beat, seven to ten beats, about two minutes.
 
 Record narration after changing any line:
 
@@ -71,7 +84,7 @@ Record narration after changing any line:
 npm run voice:record
 ```
 
-It records only new or changed lines with Kokoro (local) into `public/voice/`. Commit that folder.
+It records only new or changed lines with Kokoro (local, full-precision model) into `public/voice/`. Commit that folder. If a word is mispronounced, add it to `SAY` in `scripts/kokoro.py` and delete its clip. To use your own cloned voice instead, see `npm run voice:elevenlabs`. On two cores, run it twice in parallel with `--keep --part 1/2` and `--keep --part 2/2`.
 
 ## 3. A reasoning exercise ("Think")
 
@@ -199,4 +212,4 @@ Courses like Engineering Foundations and System Design use reading lessons inste
 
 ## Design tickets (system design simulations)
 
-A company without a `dataset` (for example `sims/tixly`) uses design tickets. Instead of `task`, a ticket has `decisions`: two or three Think exercises the learner answers in order ("Design it"). The memo stage becomes "Write the design note". Set `track` in `company.md` (for example `backend`). Tests check every decision has exactly one correct choice.
+A company without a `dataset` (for example `sims/tixly`) uses design tickets. Instead of `task`, a ticket has `decisions`: two or three Think exercises the learner answers in order ("Design it"). The memo stage becomes "Write the design note". Set `track` in `company.md` (for example `backend`). With `track: ai-product` (for example `sims/learnly`) the wording changes from design to product decisions. Tests check every decision has exactly one correct choice.

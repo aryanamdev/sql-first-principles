@@ -50,7 +50,7 @@ export const COURSES: Course[] = [
     ],
   },
   {
-    slug: 'business', title: 'Metrics & Business Sense', icon: 'target', status: 'soon', hue: 28,
+    slug: 'business', title: 'Metrics & Business Sense', icon: 'target', status: 'live', hue: 28,
     tagline: 'How a business makes money, which numbers describe it, and how to turn a vague ask into one clear question.',
     why: 'A correct query that answers the wrong question is worthless. Analysts are paid for choosing what to measure.',
     syllabus: [
@@ -61,7 +61,7 @@ export const COURSES: Course[] = [
     ],
   },
   {
-    slug: 'spreadsheets', title: 'Spreadsheets for Analysis', icon: 'table', status: 'soon', hue: 140,
+    slug: 'spreadsheets', title: 'Spreadsheets for Analysis', icon: 'table', status: 'live', hue: 140,
     tagline: 'Excel and Google Sheets the way analysts use them: cleaning, lookups, pivots and quick models.',
     why: 'Nearly every team still shares numbers in a spreadsheet. It is the fastest way to check a result and the way most stakeholders read one.',
     syllabus: [
@@ -73,7 +73,7 @@ export const COURSES: Course[] = [
     ],
   },
   {
-    slug: 'statistics', title: 'Statistics You Actually Use', icon: 'chart', status: 'soon', hue: 300,
+    slug: 'statistics', title: 'Statistics You Actually Use', icon: 'chart', status: 'live', hue: 300,
     tagline: 'Averages, spread, samples and uncertainty: enough statistics to know when a number is real and when it is noise.',
     why: 'Data is a sample of a messy world. Statistics tells you how much to trust a difference before someone spends money on it.',
     syllabus: [
@@ -85,7 +85,7 @@ export const COURSES: Course[] = [
     ],
   },
   {
-    slug: 'storytelling', title: 'Dashboards & Data Storytelling', icon: 'film', status: 'soon', hue: 12,
+    slug: 'storytelling', title: 'Dashboards & Data Storytelling', icon: 'film', status: 'live', hue: 12,
     tagline: 'Choose the right chart, build a dashboard people open twice, and write a memo that ends in a decision.',
     why: 'An insight nobody acts on did not happen. The last step of analysis is making someone else understand it in one minute.',
     syllabus: [
@@ -96,7 +96,7 @@ export const COURSES: Course[] = [
     ],
   },
   {
-    slug: 'python', title: 'Python for Data', icon: 'code', status: 'soon', hue: 50,
+    slug: 'python', title: 'Python for Data', icon: 'code', status: 'live', hue: 50,
     tagline: 'Python and pandas for the jobs SQL and spreadsheets do badly: files, APIs, automation and quick statistics.',
     why: 'Some work is repetitive or too big for a sheet. A short script does it the same way every time.',
     syllabus: [
@@ -107,7 +107,7 @@ export const COURSES: Course[] = [
     ],
   },
   {
-    slug: 'dsa', title: 'Data Structures & Algorithms', icon: 'layers', status: 'soon', hue: 152,
+    slug: 'dsa', title: 'Data Structures & Algorithms', icon: 'layers', status: 'live', hue: 152,
     tagline: 'Arrays, hash maps, trees and graphs from the ground up: why each one exists and which problem it makes cheap.',
     why: 'Every program stores and finds things. The structure you choose decides whether that takes a millisecond or an hour.',
     syllabus: [
@@ -120,7 +120,7 @@ export const COURSES: Course[] = [
     ],
   },
   {
-    slug: 'networking', title: 'Networking & HTTP', icon: 'terminal', status: 'soon', hue: 205,
+    slug: 'networking', title: 'Networking & HTTP', icon: 'terminal', status: 'live', hue: 205,
     tagline: 'What happens between typing a URL and seeing a page: DNS, TCP, TLS, HTTP and CDNs.',
     why: 'Every backend is a program that talks over a network. Most production bugs are about that conversation.',
     syllabus: [
@@ -132,7 +132,7 @@ export const COURSES: Course[] = [
     ],
   },
   {
-    slug: 'apis', title: 'Building APIs', icon: 'code', status: 'soon', hue: 175,
+    slug: 'apis', title: 'Building APIs', icon: 'code', status: 'live', hue: 175,
     tagline: 'Design, build and test HTTP APIs that other teams can depend on.',
     why: 'An API is a promise to other programs. Breaking it, or making it ambiguous, breaks someone else\'s product.',
     syllabus: [
@@ -144,7 +144,7 @@ export const COURSES: Course[] = [
     ],
   },
   {
-    slug: 'security', title: 'Web Security', icon: 'lock', status: 'soon', hue: 0,
+    slug: 'security', title: 'Web Security', icon: 'lock', status: 'live', hue: 0,
     tagline: 'Auth, sessions, injection, XSS and secrets: how attacks work, so you can design them out.',
     why: 'Attackers read your code more carefully than your users do. Knowing how an attack works is the only way to prevent it by design.',
     syllabus: [
@@ -168,7 +168,7 @@ export const COURSES: Course[] = [
     ],
   },
   {
-    slug: 'distributed', title: 'Distributed Systems', icon: 'database', status: 'soon', hue: 45,
+    slug: 'distributed', title: 'Distributed Systems', icon: 'database', status: 'live', hue: 45,
     tagline: 'Consistency, consensus, retries and idempotency: why things break when there is more than one machine.',
     why: 'Networks drop messages and clocks disagree. Distributed systems is the study of staying correct anyway.',
     syllabus: [
@@ -180,7 +180,7 @@ export const COURSES: Course[] = [
     ],
   },
   {
-    slug: 'llms', title: 'How LLMs Work', icon: 'bolt', status: 'soon', hue: 268,
+    slug: 'llms', title: 'How LLMs Work', icon: 'bolt', status: 'live', hue: 268,
     tagline: 'Tokens, embeddings, attention and sampling, explained from first principles, so you know what the model can and cannot do.',
     why: 'You will work next to models every day. Knowing how they produce text tells you when to trust them.',
     syllabus: [
@@ -191,7 +191,7 @@ export const COURSES: Course[] = [
     ],
   },
   {
-    slug: 'ai-engineering', title: 'AI Engineering: RAG & Agents', icon: 'target', status: 'soon', hue: 190,
+    slug: 'ai-engineering', title: 'AI Engineering: RAG & Agents', icon: 'target', status: 'live', hue: 190,
     tagline: 'Retrieval, vector search, tool calling and evaluation: building reliable products on top of models.',
     why: 'A model alone does not know your data and cannot act. Products wrap it with retrieval, tools and checks.',
     syllabus: [
@@ -202,7 +202,7 @@ export const COURSES: Course[] = [
     ],
   },
   {
-    slug: 'experiments', title: 'Product Sense & Experiments', icon: 'bell', status: 'soon', hue: 330,
+    slug: 'experiments', title: 'Product Sense & Experiments', icon: 'bell', status: 'live', hue: 330,
     tagline: 'Understand users, decide what to build, and test whether it worked.',
     why: 'Most product ideas do not move the metric they were built for. Experiments are how teams find out cheaply.',
     syllabus: [
@@ -270,6 +270,7 @@ export const TRACKS: Track[] = [
         units: [
           { title: 'Fetchly: quick commerce', sim: 'fetchly', why: 'Deliveries, refunds, cancellations and a coupon that may not have worked.' },
           { title: 'Paywise: UPI payments', sim: 'paywise', why: 'Outages, success rates, chargebacks and a pricing change.' },
+          { title: 'Stayloop: hotel bookings', sim: 'stayloop', why: 'Occupancy, cancellations, discounts and what a booking is really worth.' },
         ],
       },
       {
@@ -283,7 +284,7 @@ export const TRACKS: Track[] = [
     capstone: 'A public proof-of-work page with at least 8 closed tickets: each with the question you framed, your query, the AI mistake you caught and your memo.',
   },
   {
-    slug: 'backend', title: 'Backend Engineer', status: 'soon', weeks: 24, hoursPerWeek: 10,
+    slug: 'backend', title: 'Backend Engineer', status: 'live', weeks: 24, hoursPerWeek: 10,
     pitch: 'Data structures as engineering decisions, APIs, and systems that stay up. Interview-ready at the end.',
     jobs: ['Backend Engineer (SDE-1)', 'Software Engineer', 'Platform Engineer (junior)'],
     outcomes: [
@@ -335,7 +336,7 @@ export const TRACKS: Track[] = [
     capstone: 'Six design tickets at Tixly, an event-ticketing company: survive a flash sale, stop double-sold seats and double charges, beat ticket bots, find a slow checkout, design reminders. Each ends in a design note on your proof page.',
   },
   {
-    slug: 'ai-product', title: 'AI-era Product & Ops Analyst', status: 'soon', weeks: 14, hoursPerWeek: 8,
+    slug: 'ai-product', title: 'AI-era Product & Ops Analyst', status: 'live', weeks: 14, hoursPerWeek: 8,
     pitch: 'Metrics, experiments and AI tools: judge what AI produces and turn it into decisions.',
     jobs: ['Product Analyst', 'Associate Product Manager', 'Business / Strategy Ops', 'AI Operations Analyst'],
     outcomes: [
@@ -378,8 +379,12 @@ export const TRACKS: Track[] = [
         title: 'Make it land', goal: 'Turn analysis into a decision.',
         units: [{ title: 'Dashboards & data storytelling', course: 'storytelling', why: 'Memos and one-pagers are how product decisions get made.' }],
       },
+      {
+        title: 'Work experience', goal: 'Do the job, with vague requests and an AI that is sometimes wrong.',
+        units: [{ title: 'Learnly: live classes', sim: 'learnly', why: 'A vague completion problem, an A/B test someone wants to stop early, an AI doubt-solver that needs a rubric, and a ship-or-kill call.' }],
+      },
     ],
-    capstone: 'Product tickets at a fictional company: size an opportunity, read an A/B test, write the eval rubric for an AI support bot, recommend ship or kill.',
+    capstone: 'Five product tickets at Learnly, a live-classes company: frame a completion problem, size an opportunity, read an A/B test, set the bar for an AI doubt-solver, and recommend ship or kill.',
   },
 ]
 

@@ -88,6 +88,23 @@ reasoning:
         why: That would make **every** cell blank, not some months.
     takeaway: |
       **count** of nothing is 0; **sum** of nothing is NULL. Coalesce pivot cells.
+video:
+  why:
+    - show: "Thirty six rows and a sigh"
+      say: "You send finance a perfectly correct result. Twelve months, three statuses, thirty six rows. And they sigh. They wanted a grid. Months going down, statuses going across. The way every spreadsheet they've ever used looks."
+  how:
+    - show: "One column, one condition"
+      say: "There's no magic button for it, but the trick is simple. One row per month. Then each column is a sum with its own little rule. This one only adds up the paid ones. This one only adds the void ones."
+      code: |
+        sum(amount) FILTER (WHERE status = 'paid') AS paid,
+        sum(amount) FILTER (WHERE status = 'void') AS void
+    - show: "Three buckets, one walk"
+      say: "Picture walking past a row of thirty six fruits with three buckets. You don't walk past three times. You walk once, and drop each fruit in the right bucket. That's what the database does here."
+    - show: "Blank means zero, probably"
+      say: "If a month had nothing in a status, a count says zero, but a sum says null. In a finance grid, a blank cell makes people nervous. So wrap it in coalesce, and let it say zero."
+  recap:
+    - show: "Long to work, wide to read"
+      say: "Keep your data long while you work with it. Turn it wide only at the very end, for the person who has to read it."
 ---
 ## Why
 
@@ -114,8 +131,10 @@ Finance's spreadsheet has months **down** the side and statuses **across** the t
 type: steps
 steps:
   - caption: "Long format: one row per (month, status). Good for storing, hard to read."
+    say: "This is the long version. One line for each month and status. Lovely to store, tiring to read."
     tables: [{name: long, cols: [month, status, n], rows: [[Jan, paid, 70], [Jan, open, 3], [Feb, paid, 72]]}]
   - caption: "GROUP BY month makes the rows; each count(*) FILTER (WHERE status = …) makes one column."
+    say: "And now each month gets one line, and each status gets its own column. This is the one you send to finance."
     tables:
       - {name: long, cols: [month, status, n], rows: [[Jan, paid, 70], [Jan, open, 3], [Feb, paid, 72]], dim: [0, 1, 2]}
       - {name: wide, cols: [month, paid, open], rows: [[Jan, 70, 3], [Feb, 72, 0]], highlight: [0, 1]}

@@ -90,6 +90,25 @@ reasoning:
         why: The range covers the whole day; those hours simply had no rows.
     takeaway: |
       GROUP BY **can't show empty buckets**. Build the full timeline with generate_series and LEFT JOIN.
+video:
+  why:
+    - show: "The outage nobody saw"
+      say: "A chart shows requests per hour for one day. It looks healthy. Someone happens to count the bars, and there are twenty one. A day has twenty four hours. So where did the other three go?"
+    - show: "The worst hours made no rows"
+      say: "The site was down. No requests came in, so there were no rows. No rows, no group. No group, no bar. The chart was hiding the most important thing that happened all day."
+  how:
+    - show: "Make the empty shelves first"
+      say: "So flip it around. Don't start from the data. Start from the clock. Build a list of all twenty four hours, like empty shelves, and then put the data on them."
+      code: |
+        generate_series('2024-03-10 00:00'::timestamp,
+                        '2024-03-10 23:00', interval '1 hour')
+    - show: "Then left join the data"
+      say: "Left join your counts onto that list, and turn the blanks into zeros. Now the three dead hours are right there on the chart, sitting at zero, impossible to miss."
+    - show: "Whose midnight?"
+      say: "And if it's by day, remember our friend from earlier. A day in India starts at half past six in the evening on a server running universal time. Convert first, then cut."
+  recap:
+    - show: "Start from time, not from data"
+      say: "Whenever you chart something over time, build the timeline first. What's missing is often the whole story."
 ---
 ## Why
 
@@ -116,8 +135,10 @@ count(r.id)                               → 0 for empty hours
 type: steps
 steps:
   - caption: "GROUP BY date_trunc('hour', ts) only produces hours that had rows: 01:00 to 03:00 are simply missing."
+    say: "Look at the hours on the left. It goes from midnight straight to four in the morning. Those three hours have simply vanished."
     tables: [{name: grouped, cols: [hour, requests], rows: [["00:00", 25], ["04:00", 78], ["05:00", 91]]}]
   - caption: "generate_series builds every hour, then LEFT JOIN attaches the counts. The gap now shows as zeros."
+    say: "So we build every hour ourselves, and then attach the counts. And there they are. Three zeros, plain as day."
     tables: [{name: filled, cols: [hour, requests], rows: [["00:00", 25], ["01:00", 0], ["02:00", 0], ["03:00", 0], ["04:00", 78], ["05:00", 91]], highlight: [1, 2, 3]}]
 ```
 

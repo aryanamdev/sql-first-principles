@@ -23,6 +23,8 @@ reasoning:
       When something is slow, ask how many steps it takes per item. Changing the recipe beats buying hardware.
 video:
   why:
+    - show: "The guessing game"
+      say: "I'm thinking of a number between one and a hundred. You could guess one, then two, then three. Or you could say fifty, and I tell you higher or lower. Which of us goes home first?"
     - show: "Computers are fast, so why wait"
       say: "Computers do billions of steps a second. So why does anything take hours? Because some recipes do far more work than others, and the gap explodes as the data grows."
   how:
@@ -36,11 +38,15 @@ video:
         O(n²)      1,000,000,000,000
     - show: "Count the loops"
       say: "A quick check: count the loops. A loop inside a loop over the same data is the shape to be suspicious of. Changing the recipe beats buying a faster computer."
+    - show: "Small data hides everything"
+      say: "And this is why it's sneaky. With ten items, both ways feel instant. Your slow version works beautifully on your laptop, and on demo day. Then a real customer shows up with half a million rows."
   recap:
     - show: "A precise recipe"
-      say: "So remember. An algorithm is a precise recipe, and recipes differ hugely in cost."
+      say: "An algorithm is a precise recipe, and recipes differ hugely in cost."
     - show: "Ask how it grows"
       say: "And ask how the work grows as the data grows. That's what decides whether it survives real scale."
+    - show: "Imagine ten times more"
+      say: "So for anything you build, imagine ten times the data. Does it take ten times longer? Fine. A hundred times longer? You've got some thinking to do."
 ---
 ## Why
 

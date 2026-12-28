@@ -86,6 +86,23 @@ reasoning:
           Right answer, wasteful route: it groups **every** trip by driver and status, then throws most buckets away. A filter that's about single rows belongs in WHERE.
     takeaway: |
       Filter rows in **WHERE** (early, cheap), filter buckets in **HAVING** (only for conditions on aggregates).
+video:
+  why:
+    - show: "Only the big piles"
+      say: "You've counted the trips for every driver. Now the ops manager says, lovely, but just show me the ones with sixty or more. So you write where count is at least sixty. And you get an error."
+    - show: "The doorman came too early"
+      say: "Think about when things happen. Where stands at the door, checking rows one at a time as they walk in. At that moment, nobody's been counted yet. You're asking the doorman about something that doesn't exist."
+  how:
+    - show: "A second check, at the exit"
+      say: "So there's a second check, after the piles are made. It's called having. It looks at each finished pile, and decides whether that pile stays."
+      code: |
+        GROUP BY driver_id
+        HAVING count(*) >= 60
+    - show: "Throw out early what you can"
+      say: "You'll sometimes see people put everything in having. It can work, but it's wasteful. It's like cooking food for guests you already knew weren't coming. If a rule is about a single row, check it in where, before the work."
+  recap:
+    - show: "Rows, then piles"
+      say: "Where is for rows. Having is for piles. If your condition has a count or a sum in it, it belongs in having."
 ---
 ## Why
 

@@ -98,7 +98,7 @@ export function Home() {
         )}
 
         <section className="section">
-          <div className="section-head"><h2>Pick the job you want</h2><p className="muted">Tracks are built around roles, not subjects. Each has its own curriculum. Data Analyst is open now.</p></div>
+          <div className="section-head"><h2>Pick the job you want</h2><p className="muted">Tracks are built around roles, not subjects. Each has its own curriculum. All three are open.</p></div>
           <div className="track-grid">{TRACKS.map((t) => <TrackCard key={t.slug} t={t} />)}</div>
         </section>
 
@@ -116,11 +116,11 @@ export function Home() {
           </ol>
         </section>
 
-        <section className="section">
+        {soon.length > 0 && <section className="section">
           <div className="section-head"><h2>Coming next</h2></div>
           <div className="course-grid">{soon.slice(0, 8).map((c) => <CourseCard key={c.slug} c={c} />)}</div>
           <p><a {...link({ kind: 'track' })}>See all courses and tracks</a></p>
-        </section>
+        </section>}
       </div>
     </main>
   )

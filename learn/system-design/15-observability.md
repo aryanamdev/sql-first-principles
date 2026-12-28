@@ -23,6 +23,8 @@ reasoning:
       Averages hide pain. Watch percentiles and errors, and use traces to find where the time went.
 video:
   why:
+    - show: "The doctor can't open you up"
+      say: "When you feel ill, the doctor doesn't open you up to have a look. She takes your temperature, listens to your chest, and asks when it started. She works from signs. In production, that's all you get, too."
     - show: "No debugger in production"
       say: "In production you can't pause the program and look around. When something breaks at two in the morning, all you have is what the system recorded."
     - show: "So record the right things"
@@ -36,11 +38,15 @@ video:
       say: "Watch latency as percentiles, not averages. If three percent of checkouts take three seconds, the average still looks healthy. The ninety-ninth percentile doesn't."
     - show: "Alert on what users feel"
       say: "And alert on symptoms users feel, like error rate and slow requests. Too many alerts teach people to ignore the one that matters."
+    - show: "Write logs for a tired person"
+      say: "When you write a log line, think of someone reading it at two in the morning. Something went wrong isn't any help. Payment failed, for this order, because the bank didn't answer in time. Now they can do something."
   recap:
     - show: "See it from outside"
-      say: "So remember. You can't fix what you can't see."
+      say: "You can't fix what you can't see."
     - show: "Percentiles and traces"
       say: "Watch percentiles and errors, give every request an id, and use traces to find where the time went."
+    - show: "Before you ship"
+      say: "Before you ship something, ask, if this breaks tonight, how will I know? And if the answer is, a customer will tell me, you're not finished."
 ---
 ## Why
 

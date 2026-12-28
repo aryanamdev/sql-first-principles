@@ -109,6 +109,25 @@ reasoning:
         why: "`date - integer` is valid in Postgres and gives a date."
     takeaway: |
       Gaps-and-islands needs **one row per step**. Deduplicate before numbering.
+video:
+  why:
+    - show: "Day nine of your streak"
+      say: "You know those apps that say, nine day streak, don't break it now? Somebody has to work that number out. And the login table doesn't know anything about streaks. It just has dates."
+    - show: "Each row only knows itself"
+      say: "Nothing in a row says, I'm day four of nine. So how do you get the rows to discover that they belong together? The answer is one of my favourite tricks in all of SQL."
+  how:
+    - show: "Two people climbing stairs"
+      say: "Imagine two people climbing stairs side by side. One goes up a step for every date. The other goes up a step for every row. As long as the days are consecutive, they climb together, and the distance between them never changes. Miss a day, and one jumps ahead."
+    - show: "The gap is the name of the streak"
+      say: "So subtract the row number from the date. For every day in the same streak, you get exactly the same answer. That answer means nothing by itself. It's just a label. But now you can group by it."
+      code: |
+        login_day - row_number() OVER (
+          PARTITION BY user_id ORDER BY login_day)::int
+    - show: "One row per day"
+      say: "It only works if there's one row for each day. If someone logs in twice on Monday, the two climbers fall out of step. So make the days distinct first."
+  recap:
+    - show: "Watch it once more"
+      say: "If that felt like a magic trick, that's normal. Play the animation again, slowly, and do the subtraction yourself on paper. It clicks, and then you never forget it."
 ---
 ## Why
 
@@ -122,12 +141,16 @@ On consecutive days, the date and the row number both go up by exactly 1. So the
 type: steps
 steps:
   - caption: "Login days for one user."
+    say: "These are the days one person logged in."
     tables: [{name: days, cols: [day], rows: [[Jan 5], [Jan 6], [Jan 7], [Jan 10], [Jan 11]]}]
   - caption: "Number them in order with row_number()."
+    say: "We number them, in order. One, two, three."
     tables: [{name: days, cols: [day, rn], rows: [[Jan 5, 1], [Jan 6, 2], [Jan 7, 3], [Jan 10, 4], [Jan 11, 5]]}]
   - caption: "Subtract: on consecutive days the result stays constant (Jan 4), then jumps when a day is skipped (Jan 6). That value names the island."
+    say: "Now take the number away from the date. As long as the days run together, the answer stays the same. Skip a day, and it jumps."
     tables: [{name: days, cols: [day, rn, day − rn], rows: [[Jan 5, 1, Jan 4], [Jan 6, 2, Jan 4], [Jan 7, 3, Jan 4], [Jan 10, 4, Jan 6], [Jan 11, 5, Jan 6]], highlight: [0, 1, 2]}]
   - caption: "GROUP BY that value: two streaks, 3 days and 2 days."
+    say: "So we group by that answer, and there you go. One streak of three days, and one of two."
     tables: [{name: streaks, cols: [start, finish, days], rows: [[Jan 5, Jan 7, 3], [Jan 10, Jan 11, 2]], highlight: [0]}]
 ```
 

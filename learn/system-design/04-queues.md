@@ -23,6 +23,8 @@ reasoning:
       Do in the request only what the user must wait for. Everything else goes on a queue.
 video:
   why:
+    - show: "The coffee shop trick"
+      say: "You order a coffee. They take your money, write your name on a cup, and say, next please. They don't make you stand at the till while the milk heats up. That cup, sitting in a line of cups, is a queue."
     - show: "Not everything needs waiting for"
       say: "After an order, the app sends an SMS, makes an invoice, and notifies the restaurant. If all of that happens while the user waits, checkout is slow. And when the SMS provider is down, checkout fails."
   how:
@@ -32,11 +34,15 @@ video:
       say: "Queues also absorb spikes. Ten thousand orders in a minute? The queue fills up, and workers drain it at their own pace, instead of the system falling over."
     - show: "Safe to repeat"
       say: "But a task can run twice, after a retry or a crash. Sending an SMS twice is annoying. Refunding twice is a disaster. So workers must be idempotent: check whether it was already done."
+    - show: "A line that only grows"
+      say: "And keep an eye on the length of that line. If cups arrive faster than drinks go out, the line doesn't just get long. It never stops growing. So watch it, and add another pair of hands before people get upset."
   recap:
     - show: "Only what the user waits for"
-      say: "So remember. Do in the request only what the user must wait for. Everything else goes on a queue."
+      say: "Do in the request only what the user must wait for. Everything else goes on a queue."
     - show: "Make workers idempotent"
       say: "And assume every task can run more than once."
+    - show: "Must they wait for this?"
+      say: "So look at anything slow that you've built, and for each step ask, does the person really have to stand here for this?"
 ---
 ## Why
 

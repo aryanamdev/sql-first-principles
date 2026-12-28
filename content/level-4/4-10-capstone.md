@@ -84,6 +84,18 @@ reasoning:
         why: That detects the damage after it's done; it doesn't prevent it.
     takeaway: |
       Rules that must **always** hold belong in **constraints**, where no client can skip them.
+video:
+  why:
+    - show: "The app launches next week"
+      say: "Ledgerly's mobile app goes live next week. Real people, real money. And today, four teams have sent you their worries. This isn't about finding answers any more. It's about making sure bad things can't happen."
+  how:
+    - show: "Try to break it"
+      say: "So think like someone who's having a bad day. What if I send a negative amount? What if I press it twice? What if I press it at the same time as someone else? For each one, ask yourself what stops it."
+    - show: "Don't lock out the good ones"
+      say: "But a rule that blocks everything isn't safe, it's just broken. So test both sides. The bad write has to fail. And the good one still has to go through."
+  recap:
+    - show: "Let the database hold the line"
+      say: "When you finish, imagine you're on holiday, and somebody new writes the next bit of code. If your rules still protect the money, you did it right."
 ---
 ## The scenario
 

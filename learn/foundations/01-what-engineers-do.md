@@ -24,6 +24,8 @@ reasoning:
       Engineers are paid to solve problems, not to write code. Watching the problem is often the most valuable engineering you do.
 video:
   why:
+    - show: "The canteen queue"
+      say: "Your college canteen has a terrible queue at lunch. And your first idea, because you're a computer person, is an app. Order ahead, pay online, skip the line. Three months of work. Hold that thought."
     - show: "Ask a student what engineers do"
       say: "Ask most students what an engineer does, and they'll say: writes code. Then they start their first job, and spend the first month asking questions and reading old documents."
     - show: "That is the job"
@@ -35,11 +37,15 @@ video:
       say: "So the loop goes like this. Understand the problem. Find the constraints. List at least two options. Choose one, and say out loud what you gave up."
     - show: "Then build the smallest test"
       say: "Then build the smallest thing that tests the idea, measure it, and learn. Watching the canteen counter for two days can beat two weeks of coding."
+    - show: "Back to the canteen"
+      say: "So, that queue. You stand there for two days and count. And it turns out people aren't waiting for food at all. They're waiting for change. Put up a payment code, and the queue is gone by Friday. No app."
   recap:
     - show: "Problems first, code last"
-      say: "So remember. Engineers are paid to solve problems, and code is the last step."
+      say: "Engineers are paid to solve problems, and code is the last step."
     - show: "Best means best for what"
       say: "And there's no best design in general. Only best for this problem, under these constraints."
+    - show: "Try it this week"
+      say: "So here's something small to do this week. Find one annoying thing around you, and before you think of a fix, spend ten minutes just watching it."
 ---
 ## Why
 

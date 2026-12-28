@@ -103,6 +103,20 @@ reasoning:
         why: "Top 3 overall, not per city, and ties are cut arbitrarily."
     takeaway: |
       Read the request: exactly N rows → `row_number`; top N **with ties** → `rank`; top N **values** → `dense_rank`.
+video:
+  why:
+    - show: "The driver who missed an award"
+      say: "ZipRide gives an award to its top five drivers. Two people are tied for fifth, with twelve trips each. Your query picks one. The next morning, the other one is standing at your desk. What do you tell him?"
+  how:
+    - show: "Same score, same rank"
+      say: "Rank would have saved you. It gives equal scores equal places. Like in a race: if two people share second place, both get silver, and the next person is fourth. Nobody's third."
+    - show: "No gaps, please"
+      say: "Dense rank is nearly the same, except it doesn't leave a hole. Two people in second, and the next one is third. Which one do you want? It depends what you're counting. People, or scores."
+    - show: "So, listen to the request"
+      say: "Exactly five rows, no matter what? Use row number. The top five, and be fair about ties? Use rank. The three highest scores, however many people got them? Use dense rank. The English tells you, if you listen."
+  recap:
+    - show: "The second highest salary"
+      say: "And that famous interview question, the second highest salary? They're really checking if you'll ask about ties. If two people share the highest, then the second highest is the next different number. Dense rank, equals two."
 ---
 ## Why
 

@@ -21,12 +21,12 @@ Every track is a curriculum for a job, not a bundle of subjects. The source of t
 | Get the data | Answer any question the database can answer, correctly | SQL levels 0 to 2; SQL levels 3 and 5 (advanced analytics) |
 | Trust the numbers | Separate signal from noise | Statistics you actually use |
 | Make it land | Get a decision out of analysis | Dashboards & data storytelling |
-| Work experience | Do the job | Fetchly, Paywise job simulations |
+| Work experience | Do the job | Fetchly, Paywise, Stayloop job simulations |
 | Stretch | Stand out once the core is solid | Python for data |
 
 Why this shape: entry-level posts consistently ask for SQL, spreadsheets, one BI tool, basic statistics and communication, with Python as a differentiator; hiring managers increasingly test framing the right question and checking outputs, which is why business sense comes first and simulations close the track. Google's Data Analytics certificate follows a similar ask, prepare, process, analyse, share, act arc.
 
-### Backend Engineer (coming soon) · 24 weeks at ~10 h/week
+### Backend Engineer (open) · 24 weeks at ~10 h/week
 
 | Phase | Goal | Units |
 |---|---|---|
@@ -38,7 +38,7 @@ Why this shape: entry-level posts consistently ask for SQL, spreadsheets, one BI
 
 Why: backend roadmaps (roadmap.sh and 2026 guides) agree on the internet and HTTP, one language, relational databases, APIs, auth, caching, security, testing, observability, queues and scaling. Interviews in India for SDE-1 still lead with DSA, so it comes first.
 
-### AI-era Product & Ops Analyst (coming soon) · 14 weeks at ~8 h/week
+### AI-era Product & Ops Analyst (open) · 14 weeks at ~8 h/week
 
 | Phase | Goal | Units |
 |---|---|---|
@@ -46,6 +46,7 @@ Why: backend roadmaps (roadmap.sh and 2026 guides) agree on the internet and HTT
 | Self-serve data | Answer your own questions | SQL levels 0 to 2; Statistics you actually use |
 | Working with AI | Use models well and catch them when wrong | How LLMs work; AI engineering: RAG, agents and evals |
 | Make it land | Turn analysis into a decision | Dashboards & data storytelling |
+| Work experience | Do the job | Learnly job simulation |
 
 Why: posts for product and AI-ops roles put core craft (metrics, prioritisation, communication) first, then LLM fluency and evaluation, then SQL and analytics. Evaluation (rubrics, golden datasets, LLM-as-judge, error analysis) is described as the bottleneck for teams shipping AI features, so it is a unit of its own.
 
@@ -54,22 +55,22 @@ Why: posts for product and AI-ops roles put core craft (metrics, prioritisation,
 | Course | Status | Used by |
 |---|---|---|
 | SQL from First Principles | Live | All three tracks, different levels |
-| Metrics & Business Sense | Soon | Data Analyst, Product |
-| Spreadsheets for Analysis | Soon | Data Analyst |
-| Statistics You Actually Use | Soon | Data Analyst, Product |
-| Dashboards & Data Storytelling | Soon | Data Analyst, Product |
-| Python for Data | Soon | Data Analyst (stretch) |
-| Data Structures & Algorithms | Soon | Backend |
-| Networking & HTTP | Soon | Backend |
-| Building APIs | Soon | Backend |
-| Web Security | Soon | Backend |
-| System Design | Soon | Backend |
-| Distributed Systems | Soon | Backend |
-| How LLMs Work | Soon | Product |
-| AI Engineering: RAG & Agents | Soon | Product |
-| Product Sense & Experiments | Soon | Product |
+| Metrics & Business Sense | Live | Data Analyst, Product |
+| Spreadsheets for Analysis | Live | Data Analyst |
+| Statistics You Actually Use | Live | Data Analyst, Product |
+| Dashboards & Data Storytelling | Live | Data Analyst, Product |
+| Python for Data | Live | Data Analyst (stretch) |
+| Data Structures & Algorithms | Live | Backend |
+| Networking & HTTP | Live | Backend |
+| Building APIs | Live | Backend |
+| Web Security | Live | Backend |
+| System Design | Live | Backend |
+| Distributed Systems | Live | Backend |
+| How LLMs Work | Live | Product |
+| AI Engineering: RAG & Agents | Live | Product |
+| Product Sense & Experiments | Live | Product |
 
-Build order follows the open track: Metrics & business sense and Statistics are next, because the Data Analyst track has the biggest gaps there.
+Every course is open. The newer ones have one lesson per module, covering all of the module's topics; Engineering Foundations and System Design have about one lesson per topic. Splitting the newer modules into one lesson per topic is the next step, starting with Statistics and Metrics & Business Sense.
 
 ## Sources
 

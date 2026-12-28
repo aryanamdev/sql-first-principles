@@ -101,6 +101,26 @@ reasoning:
         why: That's exactly what ON CONFLICT is for; it would update it.
     takeaway: |
       Upsert input must have **one row per key**. Deduplicate before you upsert.
+video:
+  why:
+    - show: "Ten thousand products, every night"
+      say: "Every night a supplier sends you a list of ten thousand products. Some are new. Some you already have, with a new price. For each one, you have to decide. Add it, or update it?"
+    - show: "Look, then leap"
+      say: "The obvious way is to check first. Is it there? No? Then add it. But suppose two of these jobs run at the same moment. Both look. Both see nothing. Both add it. Now you've got two."
+  how:
+    - show: "Say it all in one breath"
+      say: "So don't look first. Just say what you want, in one sentence. Insert this. And if it's already there, update it instead. The database does both parts together, with no gap for anyone to slip into."
+      code: |
+        INSERT INTO products (sku, price) VALUES ('A1', 499)
+        ON CONFLICT (sku)
+        DO UPDATE SET price = EXCLUDED.price;
+    - show: "Already there, according to what?"
+      say: "It needs to know what already there means. So it relies on a unique rule, like one row per product code. Without that rule, nothing ever conflicts, and Postgres will tell you so."
+    - show: "Excluded is the new one"
+      say: "And that odd word, excluded? It's just the row that tried to get in and couldn't. The new price is waiting outside in the excluded row, and you're bringing it in."
+  recap:
+    - show: "Safe to run twice"
+      say: "The lovely part is what happens if the job crashes halfway. You just run it again. Same input, same result, no harm done."
 ---
 ## Why
 
@@ -122,10 +142,12 @@ In `DO UPDATE`, `EXCLUDED.col` means the value from the incoming row.
 type: steps
 steps:
   - caption: "A supplier feed arrives. Id 1 already exists; id 25 is new."
+    say: "Two products arrive from the supplier. One of them we already have. The other's new."
     tables:
       - {name: feed, cols: [id, name, stock], rows: [[1, Wireless Earbuds, 150], [25, Smart Plug, 300]]}
       - {name: products, cols: [id, name, stock], rows: [[1, Wireless Earbuds, 120], [4, Bluetooth Speaker, 0]]}
   - caption: "ON CONFLICT (id) DO UPDATE: the existing row is updated from EXCLUDED, the new one is inserted. One statement, no race."
+    say: "And one statement deals with both. The old one gets its new price, and the new one gets added."
     tables:
       - {name: feed, cols: [id, name, stock], rows: [[1, Wireless Earbuds, 150], [25, Smart Plug, 300]], dim: [0, 1]}
       - {name: products, cols: [id, name, stock], rows: [[1, Wireless Earbuds, 150], [4, Bluetooth Speaker, 0], [25, Smart Plug, 300]], highlight: [0, 2]}

@@ -62,6 +62,22 @@ reasoning:
         why: You can't add text, and it sorts wrongly.
     takeaway: |
       Money is **numeric**, never float.
+video:
+  why:
+    - show: "A conversion rate of zero"
+      say: "Somebody builds a dashboard. Visits, orders, and a conversion rate. And the conversion rate says zero percent. Every single day. The team panics. But the shop is doing just fine."
+    - show: "Whole numbers make whole answers"
+      say: "What happened? They divided two whole numbers. And when Postgres divides a whole number by a whole number, it gives you a whole number, and drops everything after the point. One divided by three? Zero."
+  how:
+    - show: "Bring in a decimal"
+      say: "The fix is to make one of them a decimal before you divide. Multiply by one hundred point zero first, and now everything after it keeps its decimals."
+      code: |
+        round(100.0 * orders / visits, 1)
+    - show: "Order matters here too"
+      say: "And it has to happen before the division, not after. If you divide first and then multiply by a hundred, you get zero times a hundred. Still zero. You can't rescue what's already been thrown away."
+  recap:
+    - show: "Round at the very end"
+      say: "One more thing. Keep full precision while you calculate, and round only when you show it to someone. If you round in the middle, those little errors add up, and your total won't match the invoice."
 ---
 ## Why
 
@@ -86,8 +102,10 @@ Invoices need GST-inclusive prices rounded to the rupee. Dashboards show percent
 type: steps
 steps:
   - caption: "Number functions change how a value is shown or counted."
+    say: "These little functions change how a number is shown, or how it's counted."
     tables: [{name: expressions, cols: [expression, result], rows: [["round(2.345, 2)", 2.35], ["ceil(4.1)", 5], ["floor(4.9)", 4], ["abs(-7)", 7]]}]
   - caption: "The classic trap: integer ÷ integer throws the remainder away. Make one side a decimal to keep it."
+    say: "And here's the trap we talked about. Whole number, divided by whole number, and the rest is thrown away. Make one of them a decimal, and it comes back."
     tables: [{name: expressions, cols: [expression, result], rows: [["7 / 2", 3], ["7 / 2.0", 3.5], ["7::numeric / 2", 3.5]], highlight: [0]}]
 ```
 

@@ -23,6 +23,8 @@ reasoning:
       Fan-out cost depends on follower count. Treat the rare huge accounts differently.
 video:
   why:
+    - show: "The notice board and the postman"
+      say: "A college can put news up in two ways. Pin it to the board, and everyone walks over to read it. Or have someone slip a copy under every door. Which is better? How many doors have you got?"
     - show: "Every product has a feed"
       say: "Instagram, LinkedIn, even a college notice board. They all have a feed. Designing one teaches the key choice in read-heavy systems: do the work when data is written, or when it's read?"
   how:
@@ -32,11 +34,15 @@ video:
       say: "Push breaks for famous accounts. One post from someone with two million followers means two million writes, and the whole system falls behind."
     - show: "The hybrid"
       say: "So real systems mix them. Push for normal accounts, pull for the few huge ones, merge at read time, then rank and cache."
+    - show: "Nobody's in a hurry"
+      say: "And here's the bit that makes it all possible. If your cousin's photo appears ten seconds late, nobody will ever know. Feeds are allowed to be a little behind. Use that. It's a gift."
   recap:
     - show: "Cost follows followers"
-      say: "So remember. Fan-out cost depends on follower count."
+      say: "Fan-out cost depends on follower count."
     - show: "Treat the rare giants differently"
       say: "And store post ids in feeds, not copies, so edits and deletes still work."
+    - show: "Find the famous one"
+      say: "In any system, go looking for the famous user. The biggest customer, the largest group. Design for everybody else, and then handle that one separately."
 ---
 ## Why
 

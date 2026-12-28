@@ -23,6 +23,8 @@ reasoning:
       Small changes are easier to understand, test, review and undo. That's most of what good engineering process is about.
 video:
   why:
+    - show: "Saving your game"
+      say: "Before a big fight in a video game, what do you do? You save. If it goes badly, you go back. Now imagine working for years without a save button. That's writing software without version control."
     - show: "Changing software while people use it"
       say: "Software is changed constantly, by many people, while real customers use it. Without discipline, every change risks breaking something that worked yesterday."
   how:
@@ -35,11 +37,15 @@ video:
         assert delivery_fee(499) == 0
     - show: "Ship small and often"
       say: "And continuous integration runs every test on every change, then ships it automatically. Small changes are easy to review, easy to test, and easy to undo."
+    - show: "Why small is kind"
+      say: "Someone sends you two thousand changed lines to check. You scroll, you sigh, you say, looks good. Someone sends you twenty lines, and you actually read them. Small changes aren't only safer. They're kinder."
   recap:
     - show: "History, tests, automation"
-      say: "So remember. Git gives you history, tests give you safety, and automation makes shipping routine."
+      say: "Git gives you history, tests give you safety, and automation makes shipping routine."
     - show: "Small is safe"
       say: "And small, frequent changes are much safer than big, rare ones."
+    - show: "Write to your future self"
+      say: "And write a proper message when you save. Not, fixed stuff. Say why. In six months, the person reading it will be you, and you'll have no memory of today."
 ---
 ## Why
 

@@ -106,6 +106,20 @@ reasoning:
         why: That's arithmetic on the top price, not a price anyone has.
     takeaway: |
       Interviewers test **edge cases** (ties, NULLs, N > count). Name them before writing the query.
+video:
+  why:
+    - show: "You've seen this before"
+      say: "You're in an interview. They tell you a story about hotels, or films, or cricket scores. Your heart's going a bit fast. But listen underneath the story, because there are only about six questions in there, and you know them all."
+  how:
+    - show: "Listen for the shape"
+      say: "Top something per something? Number the rows in each group. Days in a row? The staircase trick. Compared to last time? Lag. Never did a thing? Not exists. Once you hear the shape, the story stops mattering."
+    - show: "Talk before you type"
+      say: "And don't start typing straight away. Say it back to them. So you want one row per customer? What if two of them tie? Can this be empty? It buys you time, and it's exactly what they're hoping to hear."
+    - show: "Ties and blanks"
+      say: "Most people who fail don't get stuck. They write something that looks right, and trips over a tie, or over a null. So mention those before they do. It's the easiest way to stand out."
+  recap:
+    - show: "Think out loud"
+      say: "If you freeze, say what you're thinking anyway. They can't help a silent person. And they're not looking for a perfect query. They're trying to picture working next to you."
 ---
 ## Why
 

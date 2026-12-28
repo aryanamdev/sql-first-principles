@@ -81,6 +81,26 @@ reasoning:
         why: "Gets one id per order but loses the other columns unless you join back. It also keeps the latest copy, when finance usually wants the original."
     takeaway: |
       Dedupe = **define the key, choose the survivor, keep #1**. DISTINCT only helps when rows are identical in every column.
+video:
+  why:
+    - show: "Charged twice, one second apart"
+      say: "A customer calls. She's been charged twice for one order. You look, and there they are. Two payments, same order, same amount, one second apart. And she isn't the only one."
+    - show: "Distinct can't help you"
+      say: "So, distinct, right? It doesn't work. Each payment has its own id, and its own time. To the computer, no two rows are the same. To you, they obviously are. So first you have to tell it what same means."
+  how:
+    - show: "Decide what makes them the same"
+      say: "Say it in words. Same order, same amount, within a minute. That's a decision about the business, not about SQL, and it's worth checking with someone."
+    - show: "Number the copies"
+      say: "Then use the trick you already know. Put the copies in one group, number them from oldest to newest, and keep number one. Everything else is a repeat."
+      code: |
+        row_number() OVER (
+          PARTITION BY order_id, amount
+          ORDER BY paid_at, id) AS copy
+    - show: "Look before you delete"
+      say: "And please, before you delete anything, run it as a select. Count them. Look at ten with your own eyes. Deleting is the one thing you can't argue your way out of later."
+  recap:
+    - show: "Clean it, then stop it"
+      say: "And once it's clean, ask how they got in. If nothing's stopping them, they'll be back next week."
 ---
 ## Why
 

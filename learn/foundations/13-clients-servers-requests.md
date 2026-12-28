@@ -23,6 +23,8 @@ reasoning:
       Status codes tell you which side to investigate. 4xx: the request was wrong. 5xx: the server failed.
 video:
   why:
+    - show: "You, the waiter, the kitchen"
+      say: "You sit in a restaurant. You don't walk into the kitchen. You tell the waiter, the waiter goes in, and comes back with food. Or comes back and says, sorry, we're out of that. That's the whole web, honestly."
     - show: "When it breaks"
       say: "Almost every product talks over a network. And when it breaks, the app is slow, the payment failed, you need to know what that conversation looks like. Or you're guessing."
   how:
@@ -35,11 +37,15 @@ video:
         → 200 OK  {"status": "delivered"}
     - show: "Status codes point the way"
       say: "The status code tells you whose problem it is. Four hundreds mean the request was wrong: not found, not allowed. Five hundreds mean the server failed."
+    - show: "It doesn't remember you"
+      say: "And here's a funny thing. The waiter forgets you every single time. Each request starts from nothing. That's why your app sends a little badge along each time, saying, it's me again."
   recap:
     - show: "Request and response"
-      say: "So remember. The web is clients sending requests, and servers sending responses."
+      say: "The web is clients sending requests, and servers sending responses."
     - show: "Four hundreds and five hundreds"
       say: "And status codes tell you which side to investigate. Four hundred, the request. Five hundred, the server."
+    - show: "Open the network tab"
+      say: "Do this today. Open any website, open the developer tools, and click on network. Then reload. You'll see every one of those conversations, one line each. It's quite a moment."
 ---
 ## Why
 

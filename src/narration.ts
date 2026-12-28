@@ -5,24 +5,24 @@ import type { Beat, VideoScript } from './content'
 
 type LessonLike = { level: number; title: string; body: string; keyidea: string[]; predict?: { question: string }; video?: VideoScript }
 
-const beat = (kicker: string) => (b: Beat): Frame => ({ caption: b.say, say: b.say, tables: [], text: { kicker, title: b.show, code: b.code } })
+const beat = (kicker: string) => (b: Beat): Frame => ({ caption: b.say, say: b.say, tables: [], text: { kicker, title: b.show, code: b.code, lines: b.points, reveal: true } })
 
-export const plain = (s: string) => s.replace(/\*\*|`|\*|_/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+export const plain = (s: string) => s.replace(/\*\*|`|\*|(?<!\w)_|_(?!\w)/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
 
 const firstSentence = (md: string) =>
   plain(md.split(/\n\s*\n/).find((p) => p.trim() && !p.startsWith('#') && !p.startsWith('```')) ?? '').split(/(?<=[.?!])\s/)[0]
 
 /** Title card: the lesson's "why" in one sentence. */
 export function introFrames(l: LessonLike, levelName: string): Frame[] {
-  const card: Frame = { caption: l.title, tables: [], text: { kicker: `Level ${l.level} · ${levelName}`, title: l.title } }
-  if (l.video) return [{ ...card, say: `Level ${l.level}, ${levelName}. ${l.title}.` }, ...l.video.why.map(beat('Why'))]
+  const card: Frame = { caption: '', tables: [], text: { kicker: `Level ${l.level} · ${levelName}`, title: l.title } }
+  if (l.video) return [{ ...card, say: '' }, ...l.video.why.map(beat('Why'))]
   const why = l.body.split(/^## /m).find((s) => s.startsWith('Why') || s.startsWith('The scenario'))?.replace(/^.*\n/, '') ?? ''
   return [{ caption: firstSentence(why) || l.title, tables: [], text: { kicker: `Level ${l.level} · ${levelName}`, title: l.title } }]
 }
 
-/** Title card for a concept-course lesson, then its "why" beats. */
-export function conceptIntro(l: { title: string; video?: VideoScript }, course: string, module: number, moduleTitle: string): Frame[] {
-  const card: Frame = { caption: l.title, say: `${course}, module ${module + 1}, ${moduleTitle}. ${l.title}.`, tables: [], text: { kicker: `${course}, module ${module + 1}`, title: l.title } }
+/** Title card (held for a moment, silent: the lecture opens on its first real line) for a concept-course lesson, then its "why" beats. */
+export function conceptIntro(l: { title: string; video?: VideoScript }, course: string, module: number): Frame[] {
+  const card: Frame = { caption: '', say: '', tables: [], text: { kicker: `${course}, module ${module + 1}`, title: l.title } }
   return [card, ...(l.video?.why ?? []).map(beat('Why'))]
 }
 
@@ -34,7 +34,10 @@ export function outroFrames(l: Pick<LessonLike, 'keyidea' | 'video'>): Frame[] {
   return [...how, ...ideas.map((idea, i) => ({ caption: idea, tables: [], text: { kicker: 'Remember', title: 'Key ideas', lines: ideas.slice(0, i + 1) } }))]
 }
 
-export const checkpointPrompt = (question: string) => `Your turn. ${plain(question)} Make your prediction, check it, then continue.`
+export const checkpointPrompt = (question: string) => `Okay, your turn. ${plain(question)} Take a second, make your guess, and then check it.`
+
+/** Rough running time in minutes, from the words actually spoken. */
+export const videoMinutes = (frames: Frame[]) => Math.max(1, Math.round(frames.reduce((n, f) => n + narrationLine(f).split(/\s+/).length, 0) / 150))
 
 /** The exact line spoken for a frame (clips are keyed by this text). */
 export const narrationLine = (f: Frame) =>

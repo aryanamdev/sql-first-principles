@@ -23,6 +23,8 @@ reasoning:
       Latency is distance times round trips. Shorten the distance (CDN) or cut the round trips (fewer files, caching).
 video:
   why:
+    - show: "Calling a friend of a friend"
+      say: "You want to call someone, but you only know her name. So first you ask for her number. Then you call. Then you both say hello, can you hear me? And only then do you actually talk. Your browser does all of that, every time."
     - show: "The classic question"
       say: "What happens when you type a web address and press enter? It's one of the most common interview questions, because answering it well shows you understand how all the layers fit together."
   how:
@@ -34,11 +36,15 @@ video:
       say: "Every step needs round trips, and a round trip from India to North America takes about two hundred milliseconds. A page that needs many of them multiplies the wait."
     - show: "Attack one link"
       say: "So speed-ups attack one link at a time. A content delivery network puts files near the user. Caching avoids repeat downloads. Fewer files means fewer trips."
+    - show: "Tell it like a story"
+      say: "If you're asked this in an interview, don't recite a list. Tell it like a story. First it doesn't know the address, so it has to ask. Then it can connect. Each step happens because of the one before it."
   recap:
     - show: "A chain of steps"
-      say: "So remember. Opening a page is a chain, and every link adds waiting."
+      say: "Opening a page is a chain, and every link adds waiting."
     - show: "Measure first"
       say: "And before fixing a slow page, measure. It's usually one huge image or one slow call, not everything."
+    - show: "Practise it once, out loud"
+      say: "Say it out loud once tonight, to a friend, or to the wall. You'll find the exact spot where you get stuck, and that's the bit to read again."
 ---
 ## Why
 

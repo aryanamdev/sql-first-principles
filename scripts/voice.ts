@@ -32,7 +32,7 @@ for (const course of readdirSync(new URL('learn/', root))) {
     const fm = readFileSync(new URL(`learn/${course}/${f}`, root), 'utf8').match(/^---\n([\s\S]*?)\n---\n/)
     const l = parse(fm![1])
     if (!l.video) continue
-    conceptIntro(l, c.title, l.module, c.syllabus[l.module]?.title ?? '').forEach((fr) => add(narrationLine(fr)))
+    conceptIntro(l, c.title, l.module).forEach((fr) => add(narrationLine(fr)))
     outroFrames(l).forEach((fr) => add(narrationLine(fr)))
   }
 }

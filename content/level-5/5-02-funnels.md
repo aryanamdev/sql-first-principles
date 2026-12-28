@@ -99,6 +99,22 @@ reasoning:
         why: Repeat logins are real events, not duplicates.
     takeaway: |
       Funnels count **people** (`count(DISTINCT user_id)`), not events.
+video:
+  why:
+    - show: "The queue at the canteen"
+      say: "Two hundred people walk into a canteen. A hundred and fifty join the queue. Sixty actually eat. If you wanted to help, where would you look first? Not at the food. At the queue."
+    - show: "Where do they give up?"
+      say: "That's a funnel. People sign up, they create something, they invite a friend. And at each step, some of them drift away. Somebody's paying for all those signups. So you want to know exactly where they're lost."
+  how:
+    - show: "One row per person"
+      say: "Start with one row for each person, and tick the boxes. Did they create a project? Yes or no. Did they invite someone? Then you just count the ticks."
+    - show: "Count people, not clicks"
+      say: "And count people. Please. One keen user who makes forty projects isn't forty successes. It's one very happy person. Count the events, and your funnel will look wonderful, and be completely wrong."
+    - show: "Give everyone the same time"
+      say: "And be fair. Someone who joined in January has had months to invite a friend. Someone from last week has had days. So give everybody the same window, say fourteen days, or you're comparing two different things."
+  recap:
+    - show: "Find the biggest leak"
+      say: "You don't need to fix every step. Find the one that loses the most people, and tell the team about that one."
 ---
 ## Why
 
@@ -127,8 +143,10 @@ Write these down before writing SQL.
 type: steps
 steps:
   - caption: "One row per user with the first time they reached each step."
+    say: "One line for each person, with the first time they reached each step."
     tables: [{name: firsts, cols: [user, signed_up, project, invite], rows: [[u1, "Mon 09:00", "Mon 10:00", "Tue 12:00"], [u2, "Mon 11:00", "Fri 09:00", null], [u3, "Tue 08:00", null, null], [u4, "Wed 14:00", "Wed 15:00", null]]}]
   - caption: "Count users whose step happened within 7 days: every step is a subset of the one before."
+    say: "And now we count who got there within a week. Each step can only be as big as the one before it."
     tables: [{name: funnel, cols: [step, users, conversion], rows: [[signup, 4, "100%"], [create_project, 3, "75%"], [invite_teammate, 1, "33%"]], highlight: [0, 1, 2]}]
 ```
 

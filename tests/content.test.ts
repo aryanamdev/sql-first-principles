@@ -133,7 +133,8 @@ test('live hints catch common mistakes and leave correct SQL alone', () => {
 })
 
 test('narration reads SQL symbols as words and keys lines stably', () => {
-  expect(speakable("count(*) of rows where city <> 'Mumbai' → 3")).toBe('count star of rows where city not equal to Mumbai , then 3')
+  expect(speakable("count(*) of rows where city <> 'Mumbai' → 3")).toBe('count star of rows where city not equal to Mumbai, then 3')
+  expect(speakable("it's the column's type, so that's 'text'")).toBe("it's the column's type, so that's text") // apostrophes survive, quotes don't
   expect(clipKey('Hello')).toBe(clipKey('Hello'))
   expect(clipKey('Hello')).not.toBe(clipKey('Hello there'))
 })
@@ -184,4 +185,12 @@ describe.each(lessons.map((l) => [l.id, l] as const))('%s', (_, l) => {
     if (!ex.check) expect(g.got.rows.length).toBeGreaterThan(0)
     expect((await grade(db(), ex, 'SELECT 1').catch(() => ({ ok: false }))).ok).toBe(false)
   })
+})
+
+test('every SQL lesson has its own lecture script', () => {
+  for (const l of lessons) {
+    expect(l.video?.why?.length, l.id).toBeGreaterThan(0)
+    expect(l.video?.how?.length, l.id).toBeGreaterThan(0)
+    expect(l.video?.recap?.length, l.id).toBeGreaterThan(0)
+  }
 })

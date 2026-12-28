@@ -23,6 +23,8 @@ reasoning:
       A limit is only as real as the counter behind it. Shared limits need shared state.
 video:
   why:
+    - show: "The free samples table"
+      say: "There's a table at the mall with free samples. One each, please. But there's always somebody who comes back eleven times. You don't want to close the table. You just want to slow him down."
     - show: "Every API gets abused"
       say: "Every public API gets abused eventually. Scrapers, password guessing, a partner's script stuck in a retry loop. A rate limiter is the bouncer at the door."
   how:
@@ -35,11 +37,15 @@ video:
         = 1,000/min in practice
     - show: "When the limiter fails"
       say: "And decide what happens if Redis is down. For login, fail closed and block. For browsing, fail open and allow, because blocking every customer is worse."
+    - show: "Tell them when to come back"
+      say: "And be polite about it. Don't just say no. Say, try again in twenty seconds. Well behaved programs will read that and wait, and you've saved everyone a lot of banging on the door."
   recap:
     - show: "Shared limits need shared state"
-      say: "So remember. A limit is only as real as the counter behind it."
+      say: "A limit is only as real as the counter behind it."
     - show: "Limit people, not just IPs"
       say: "And limit by user or API key where you can. A whole hostel can share one IP address."
+    - show: "Who gets hurt?"
+      say: "So before you choose a number, picture two people. The one attacking you, and the honest one on a bad day. Your limit has to stop the first, without punishing the second."
 ---
 ## Why
 

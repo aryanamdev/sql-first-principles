@@ -60,6 +60,24 @@ reasoning:
         why: It's fully supported and great for exploring. The concern is production code.
     takeaway: |
       `SELECT *` for **exploring**; named columns for **anything that ships**.
+video:
+  why:
+    - show: "Just names and cities, please"
+      say: "Picture your first week. Marketing messages you: can you send me our customers' names and cities? So you type select star, export everything, and hit send. And you've just emailed two hundred email addresses to people who never asked for them."
+    - show: "Ask for what the question needs"
+      say: "It's such a small habit, but it matters. Pull only the columns the question needs. It's faster, it's easier to read, and nobody's private details end up in the wrong inbox."
+  how:
+    - show: "Select is your shopping list"
+      say: "So think of select as a shopping list. You write down the columns you want, separated by commas, in the order you want to see them. Same rows, fewer columns."
+      code: |
+        SELECT name, city FROM customers;
+    - show: "Rename things for humans"
+      say: "And you can rename a column on the way out, using as. Because, honestly, nobody outside your team knows what created at means. Signed up on? Everyone gets that."
+    - show: "Two kinds of quotes"
+      say: "One thing that trips up nearly everybody. Single quotes mean a piece of text, like Mumbai. Double quotes mean a name, like a column title. Mix them up and Postgres gets very confused, and the error won't be kind about it."
+  recap:
+    - show: "Star is for exploring"
+      say: "So use select star when you're poking around, getting to know a table. The moment somebody else will read the result, name your columns."
 ---
 ## Why
 
@@ -78,8 +96,10 @@ The `SELECT` list says **which columns** to return and **in what order**.
 type: steps
 steps:
   - caption: "SELECT * returns every column of every row."
+    say: "Here's select star. Every row, and every single column."
     tables: [{name: products, cols: [id, name, category, price, cost, stock], rows: [[1, Wireless Earbuds, Electronics, 2499, 1400, 120], [7, Cotton T-Shirt, Fashion, 499, 180, 500], [16, Yoga Mat, Sports, 799, 290, 200]]}]
   - caption: "SELECT name, price cuts the table vertically: same rows, only the columns you asked for, in the order you listed them."
+    say: "And here we ask for just two columns. Notice, we haven't lost any rows. We've only cut away what we didn't need."
     tables: [{name: "SELECT name, price", cols: [name, price], rows: [[Wireless Earbuds, 2499], [Cotton T-Shirt, 499], [Yoga Mat, 799]], highlight: [0, 1, 2]}]
 ```
 

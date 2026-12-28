@@ -23,6 +23,8 @@ reasoning:
       Whenever two things change the same data at the same time, ask what happens if their steps interleave. This exact bug appears in databases and payment systems too.
 video:
   why:
+    - show: "Eight cooks, a hundred orders"
+      say: "Picture a kitchen with eight cooks and a hundred orders. Nobody has a cook to themselves. But everybody's food is moving, because the cooks keep switching. A little stirring here, a bit of chopping there."
     - show: "Dozens of apps, eight cores"
       say: "Your laptop runs a browser, a music app, an editor and dozens of background tasks, on maybe eight processor cores. How does that work, without everything crashing into everything else?"
   how:
@@ -37,11 +39,15 @@ video:
       code: |
         thread A: read 5 → add → write 6
         thread B: read 5 → add → write 6
+    - show: "Two people, one notebook"
+      say: "That lost addition is just two people sharing one notebook. You both read five. You both write six. Neither of you did anything wrong. You simply didn't take turns."
   recap:
     - show: "Processes are isolated"
-      say: "So remember. Processes are kept apart by the operating system. Threads inside a process share everything."
+      say: "Processes are kept apart by the operating system. Threads inside a process share everything."
     - show: "Shared changes need care"
       say: "And whenever two things change the same data at once, ask what happens if their steps interleave. The fix is a lock, or an atomic update."
+    - show: "When it only fails sometimes"
+      say: "So if a bug shows up one time in a hundred, and disappears whenever you look at it, think about turns. It's nearly always about turns."
 ---
 ## Why
 

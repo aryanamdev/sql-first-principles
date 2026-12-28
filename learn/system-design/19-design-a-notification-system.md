@@ -23,6 +23,8 @@ reasoning:
       Not all messages are equal. Separate critical traffic so bulk traffic can never block it.
 video:
   why:
+    - show: "The code that came too late"
+      say: "You're trying to log in, and you're waiting for the code. A minute. Two minutes. You ask for another. Then three arrive together, and you've no idea which one works. Somebody designed that. Let's do better."
     - show: "Every team sends messages"
       say: "Order updates, one-time passwords, receipts, promotions. When every team calls SMS and email providers directly, you get duplicates, ignored preferences, and no idea what was sent."
   how:
@@ -35,11 +37,15 @@ video:
         sms.bulk       ← campaigns
     - show: "Retries without spam"
       say: "Workers retry with backoff, and fail over to a second provider. But check status before resending, or a timeout after a real send becomes a duplicate SMS."
+    - show: "Would you want this one?"
+      say: "And before sending anything at all, ask if you'd want it yourself. If people turn off your notifications because of the offers, they won't see the one that says their card was used in another city."
   recap:
     - show: "Separate critical traffic"
-      say: "So remember. Critical messages get their own queue, so bulk traffic can never block them."
+      say: "Critical messages get their own queue, so bulk traffic can never block them."
     - show: "Respect preferences, avoid repeats"
       say: "And respect preferences, and make sending safe to retry."
+    - show: "Late is wrong"
+      say: "A login code that arrives after five minutes isn't late. It's useless. So for each kind of message, decide how long it's worth anything, and after that, don't send it."
 ---
 ## Why
 

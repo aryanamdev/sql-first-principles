@@ -99,6 +99,25 @@ reasoning:
         why: The MRR difference is expansion; the account still didn't churn.
     takeaway: |
       Define metrics by the **business entity** (the customer), not by whatever rows change.
+video:
+  why:
+    - show: "The first question in every board meeting"
+      say: "If you ever sit in a board meeting for a subscription company, these are the first two questions. How much money comes in every month? And how much of it did we lose?"
+    - show: "Like rent"
+      say: "Monthly recurring revenue is a bit like rent. If you've got ten flats, you know roughly what's coming in next month. It's not every rupee you got. It's what you can count on, if nothing changes."
+  how:
+    - show: "Take a photo on one day"
+      say: "So pick one day, like the first of the month. Which subscriptions are live on that day? Add up their monthly price. That's your number. Do it for each month, and you have a line."
+      code: |
+        WHERE started_on <= d
+          AND (ended_on IS NULL OR ended_on > d)
+    - show: "An upgrade isn't a goodbye"
+      say: "Here's the mistake I see most. A customer moves to a bigger plan. Their old subscription ends, and a new one begins. If you only look at endings, you'll report a happy customer as lost."
+    - show: "Is the last day in or out?"
+      say: "And decide what the end date means. Is it the last day they had it, or the first day they didn't? Either's fine. But choose one, write it down, and use it everywhere."
+  recap:
+    - show: "Definitions first"
+      say: "These numbers are easy to calculate and very hard to agree on. So agree first, in one written sentence. Then open the editor."
 ---
 ## Why
 
@@ -123,8 +142,10 @@ account 9: starter ├────────────────┤       
 type: steps
 steps:
   - caption: "Subscriptions are time intervals. Account 9 upgrades; account 12 churns."
+    say: "Think of each subscription as a line with a start and an end. Account nine moves up a plan. Account twelve really does leave."
     tables: [{name: subscriptions, cols: [account, plan, mrr, started_on, ended_on], rows: [[9, starter, 49, "2024-01-10", "2024-04-02"], [9, pro, 149, "2024-04-02", null], [12, starter, 49, "2024-02-01", "2024-05-20"]]}]
   - caption: "MRR on a date = the sum of every interval covering it. Account 9 ending on 2 April is an upgrade, not churn: a new interval starts the same day."
+    say: "Now pick a date, and add up every line that crosses it. Account nine ends one line and starts another on the same day. So that's an upgrade, not a goodbye."
     tables: [{name: mrr, cols: [month_start, mrr], rows: [["2024-02-01", 98], ["2024-03-01", 98], ["2024-05-01", 198], ["2024-06-01", 149]], highlight: [2, 3]}]
 ```
 

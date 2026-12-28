@@ -5,6 +5,7 @@ import bank from './bank.sql?raw'
 import logs from './logs.sql?raw'
 import qcommerce from './qcommerce.sql?raw'
 import payments from './payments.sql?raw'
+import hotels from './hotels.sql?raw'
 
 export type Dataset = { name: string; about: string; starter: string; sql: string }
 
@@ -37,5 +38,9 @@ export const DATASETS: Record<string, Dataset> = {
   payments: {
     name: 'Paywise', sql: payments, starter: 'SELECT * FROM payments LIMIT 10;',
     about: 'A UPI payment gateway, Jan–Mar 2024: merchants, payers, banks, payments (one row per attempt), chargebacks, pricing. Timestamps in UTC; the business runs on India time.',
+  },
+  hotels: {
+    name: 'Stayloop', sql: hotels, starter: 'SELECT * FROM bookings LIMIT 10;',
+    about: 'A small Indian hotel chain, stays from Jan–Jun 2024: hotels, bookings (one room each), channels (with commission), promotions.',
   },
 }

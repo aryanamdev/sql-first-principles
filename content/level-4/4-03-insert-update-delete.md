@@ -73,6 +73,27 @@ reasoning:
         why: More steps, more risk, and it breaks anything referencing those rows.
     takeaway: |
       **SELECT first, then write**, inside a transaction, and check the row count before COMMIT.
+video:
+  why:
+    - show: "Every price in the shop"
+      say: "There's a story that happens somewhere every year. Someone wants to raise one product's price by ten percent. They highlight the first line of their query, forget the second, and press run. The whole catalogue just got ten percent more expensive."
+    - show: "Reading is safe. Writing isn't."
+      say: "Up to now, the worst you could do was get a wrong answer. From here on, you can change things. So we're going to learn a calm, slightly boring routine, and use it every time."
+  how:
+    - show: "Look first"
+      say: "Step one. Write it as a select. Same where, same rows. Look at what comes back, and count it. Is that what you expected?"
+      code: |
+        SELECT id, price FROM products WHERE id = 7;
+    - show: "Then change it"
+      say: "Step two. Turn it into an update, with exactly the same where. And read the message it gives you. Update one. If it says update two hundred, you want to know that right now."
+      code: |
+        UPDATE products SET price = price * 1.1
+        WHERE id = 7 RETURNING *;
+    - show: "Leave yourself a way back"
+      say: "And step three, for anything that scares you. Say begin first. Then nothing is final until you say commit. If it looks wrong, roll back, breathe, and nobody ever needs to know."
+  recap:
+    - show: "Slow is fine here"
+      say: "Good engineers aren't the ones who type fast. They're the ones who pause before pressing enter on an update."
 ---
 ## Why
 
@@ -97,12 +118,16 @@ Three statements change data:
 type: steps
 steps:
   - caption: "The starting table."
+    say: "Here's where we begin."
     tables: [{name: products, cols: [id, name, price], rows: [[7, Cotton T-Shirt, 499], [8, Denim Jacket, 2999], [26, Old Poster, 99]]}]
   - caption: "INSERT adds a row."
+    say: "Insert adds one new row at the end."
     tables: [{name: products, cols: [id, name, price], rows: [[7, Cotton T-Shirt, 499], [8, Denim Jacket, 2999], [26, Old Poster, 99], [27, Smart Bulb, 899]], highlight: [3]}]
   - caption: "UPDATE … SET price = round(price * 1.10, 2) WHERE category = 'Fashion' changes only the matching rows."
+    say: "Update changes a price, but only where it says Fashion. Everything else is left alone."
     tables: [{name: products, cols: [id, name, price], rows: [[7, Cotton T-Shirt, 548.9], [8, Denim Jacket, 3298.9], [26, Old Poster, 99], [27, Smart Bulb, 899]], highlight: [0, 1]}]
   - caption: "DELETE … WHERE id = 26 removes one row. Without the WHERE, it would remove them all."
+    say: "And delete removes one row. Just one. Now imagine we'd forgotten to say which one."
     tables: [{name: products, cols: [id, name, price], rows: [[7, Cotton T-Shirt, 548.9], [8, Denim Jacket, 3298.9], [26, Old Poster, 99], [27, Smart Bulb, 899]], drop: [2]}]
 ```
 

@@ -23,6 +23,8 @@ reasoning:
       CAP isn't chosen once for a whole system. Decide for each kind of data what's worse, a stale answer or no answer.
 video:
   why:
+    - show: "Two branches, one phone line"
+      say: "Two bank branches share one account book, over the telephone. Then the line goes dead. A customer walks in and wants to take out everything she has. Do you say yes, and hope? Or do you say, sorry, come back later?"
     - show: "When copies cannot talk"
       say: "With one database, everyone reads the same data. But when copies live in different places and the network between them breaks, the system faces a hard choice."
   how:
@@ -32,11 +34,15 @@ video:
       say: "So decide per kind of data. Selling the last concert seat twice is a disaster, so inventory chooses consistency. A like count that's off by a few is fine, so it stays available and catches up later."
     - show: "Eventual consistency"
       say: "That catching up is called eventual consistency. Copies may disagree for a while, then converge. Usually in milliseconds, but design for the slow case too."
+    - show: "Most of the time, there's no split"
+      say: "And don't imagine you're making this choice all day long. Most of the time, the phone line works fine. This is about deciding, calmly and in advance, what to do on the day that it doesn't."
   recap:
     - show: "Stale or silent"
-      say: "So remember. For each kind of data, ask what's worse. A stale answer, or no answer."
+      say: "For each kind of data, ask what's worse. A stale answer, or no answer."
     - show: "Money leans consistent"
       say: "And money and stock lean to consistency, while feeds and counters lean to availability."
+    - show: "What would the user forgive?"
+      say: "When you're unsure, think about the person. Would she forgive an old number? Or would she rather be asked to wait?"
 ---
 ## Why
 

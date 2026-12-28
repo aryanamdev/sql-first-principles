@@ -112,6 +112,27 @@ reasoning:
         why: Huge transactions hold locks for ages and block others. Keep them as small as the invariant allows.
     takeaway: |
       A transaction should cover **exactly one invariant**: everything that must never be half-done, and nothing more.
+video:
+  why:
+    - show: "The money that vanished"
+      say: "You send your friend five hundred rupees. The bank takes it out of your account. And right then, before it reaches hers, the power goes. Where's the money? It's not with you. It's not with her."
+    - show: "Two steps that must be one"
+      say: "The trouble is that a transfer is really two changes. And between any two changes, something can go wrong. We need a way to say, these two belong together. Do both, or do neither."
+  how:
+    - show: "Begin, then commit"
+      say: "That's a transaction. Say begin, make your changes, and say commit. Until commit, nobody else sees any of it. And if anything breaks on the way, it's as if you never started."
+      code: |
+        BEGIN;
+        UPDATE account_balances SET balance = balance - 500 WHERE account_id = 1;
+        UPDATE account_balances SET balance = balance + 500 WHERE account_id = 2;
+        COMMIT;
+    - show: "Changed your mind? Roll back"
+      say: "If you spot a problem before the end, say rollback, and everything goes back to how it was. It's undo, but for a bank."
+    - show: "What it doesn't protect you from"
+      say: "Be clear about one thing, though. This protects you from half finished work. It doesn't protect you from two people doing the same thing at the same moment. That's a different problem, and it's next."
+  recap:
+    - show: "What belongs together?"
+      say: "So whenever you're writing more than one change, ask: if we stopped halfway, would that be a mess? If yes, wrap them up together."
 ---
 ## Why
 

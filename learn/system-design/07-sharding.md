@@ -23,6 +23,8 @@ reasoning:
       Choose the shard key from your most important query, and check that it spreads load evenly.
 video:
   why:
+    - show: "The exam hall"
+      say: "Five thousand students can't sit in one hall. So you split them. Roll numbers up to a thousand in this hall, the next thousand in that one. And everyone can work out where to go, without asking anybody."
     - show: "Replicas are not enough"
       say: "Replicas multiply reads, but every replica still holds all the data, and every write still goes through one primary. When that's too much, you split the data itself."
   how:
@@ -34,11 +36,15 @@ video:
       say: "Choose the key from your most important query. Messages in one conversation? Shard by conversation id, so that query touches exactly one machine. Shard by date, and today's shard takes every write."
     - show: "What gets harder"
       say: "The price: totals and joins across shards get slow, and uniqueness gets hard. So it's a one-way door."
+    - show: "One hall overflows"
+      say: "But suppose you'd split them by first letter instead. The hall for A is bursting, and the hall for Q has one person in it. How you split is everything. Pick badly, and you've got one busy machine and nine bored ones."
   recap:
     - show: "Splits writes and storage"
-      say: "So remember. Sharding scales writes and storage, which replicas can't."
+      say: "Sharding scales writes and storage, which replicas can't."
     - show: "Shard last"
       say: "And it adds lasting complexity. Try indexes, caching, replicas and archiving first."
+    - show: "Put it off"
+      say: "And truly, put it off as long as you can. It's much easier to split tomorrow than to put it back together."
 ---
 ## Why
 

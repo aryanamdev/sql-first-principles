@@ -75,6 +75,24 @@ reasoning:
         why: "Event properties differ per event type; a column for each would be mostly NULL and need a migration per release."
     takeaway: |
       Hot, stable fields → **columns**. Varying, occasional details → **JSONB**.
+video:
+  why:
+    - show: "Every event is a bit different"
+      say: "A login event wants to remember the device. A new project wants to remember its template. An invite wants to remember who sent it. And the mobile team invents a new one every release. Do you add a new column every time?"
+    - show: "A pocket for odd things"
+      say: "You'd end up with sixty columns, nearly all of them empty. So Postgres gives you a sort of pocket. One column, where each row can keep its own little set of labels and values."
+  how:
+    - show: "Reaching into the pocket"
+      say: "To get something out, you use an arrow. And there are two of them. The one with two heads gives you plain text, and that's nearly always the one you want."
+      code: |
+        SELECT properties->>'device' FROM events;
+    - show: "The arrow that bites"
+      say: "The one with a single head gives you back a piece of JSON, still in its wrapping. If you compare that with ordinary text, it fails. So if a comparison looks right and won't work, count the arrow heads."
+    - show: "Don't put everything in there"
+      say: "It's tempting to throw everything in. Please don't. Inside the pocket, nobody checks your spelling, or your types, or whether it's even there. All those guards from a few lessons ago can't see in."
+  recap:
+    - show: "If you always need it, give it a column"
+      say: "So here's my rule. If you filter on it every day, or every row has it, it's earned a real column. The pocket is for the odds and ends."
 ---
 ## Why
 
@@ -104,8 +122,10 @@ Operators:
 type: steps
 steps:
   - caption: "Each event carries a JSON document whose shape depends on the event."
+    say: "Every event has its own little bundle of details, and each bundle looks different."
     tables: [{name: events, cols: [id, event_name, properties], rows: [[1, login, '{"device":"ios","app_version":"3.2.1"}'], [2, login, '{"device":"web"}'], [3, create_project, '{"template":"kanban","private":true}']]}]
   - caption: "properties->>'device' pulls one key out as text. A missing key gives NULL."
+    say: "We reach in and pull out the device. If an event doesn't have one, that's fine. We just get a null."
     tables: [{name: result, cols: [id, "properties->>'device'"], rows: [[1, ios], [2, web], [3, null]], highlight: [0, 1]}]
 ```
 

@@ -91,6 +91,20 @@ reasoning:
         why: That hands the analysis back to the CEO.
     takeaway: |
       Start from the **decision**, choose a few well-defined metrics, and state the definitions.
+video:
+  why:
+    - show: "The night before the board meeting"
+      say: "This is it, the last one. Tomorrow, the board meets. Four people each need one number from you. And someone will hire, or not hire, because of what you say. That's a real responsibility, and you've earned it."
+  how:
+    - show: "Write the definition first"
+      say: "Start with a sentence, not a query. An active account is an account that did this, in this time. If you can't finish that sentence, you're not ready to write any SQL, and that's fine. Go and ask."
+    - show: "Check it a second way"
+      say: "Then get the number twice, by two different roads. If they agree, you can sleep. If they don't, you've just found something important, and you've found it before the board did."
+    - show: "Say what you left out"
+      say: "And be honest about the edges. This excludes trials. This is up to the end of last month. One line like that is worth more than a second chart."
+  recap:
+    - show: "Look how far you've come"
+      say: "You started this course asking what a table was. Now you can tell a room full of people what's true, and show them how you know. Well done. Really. Now go and do it on something that matters to you."
 ---
 ## The scenario
 

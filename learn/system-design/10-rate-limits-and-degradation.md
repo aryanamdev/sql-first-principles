@@ -23,6 +23,8 @@ reasoning:
       Decide in advance which features are core and which are optional, and make optional ones fail quietly.
 video:
   why:
+    - show: "The lift that takes eight people"
+      say: "There's a sign in the lift. Eight people. Why not nine? It'd probably be fine. But the sign isn't there for probably. It's there so that when it's busy, it still works for the eight."
     - show: "How systems fall over"
       say: "Systems rarely fail all at once. They fail because demand outgrows capacity, or because one slow part drags everything else down with it."
   how:
@@ -32,11 +34,15 @@ video:
       say: "Under overload, reject some requests quickly, rather than serving every request slowly. Fast failure beats everyone timing out."
     - show: "Degrade gracefully"
       say: "And decide in advance what's core and what's optional. If recommendations are slow, hide them. Keep price, stock and the buy button working."
+    - show: "Candles, not darkness"
+      say: "And when the power goes at home, you don't sit in the dark. You light a candle. It's not as good, but dinner continues. Decide now what your candles are. Which parts can go dim, so the important ones stay lit?"
   recap:
     - show: "Protect the system"
-      say: "So remember. Limits and load shedding protect the system from more demand than it can handle."
+      say: "Limits and load shedding protect the system from more demand than it can handle."
     - show: "Keep the core alive"
       say: "And when a part fails, the core should keep working without it."
+    - show: "Say no early"
+      say: "Saying no quickly is a kindness. A fast sorry, try again in a minute, is much better than thirty seconds of spinning, and then an error."
 ---
 ## Why
 

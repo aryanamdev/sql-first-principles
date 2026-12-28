@@ -67,6 +67,24 @@ reasoning:
         why: "The opposite: WHERE runs before SELECT, on full rows, so every column is available."
     takeaway: |
       Whenever a column can be NULL, ask *"what should happen to the unknown rows?"* `x <> value` silently drops them.
+video:
+  why:
+    - show: "What do you write when you don't know?"
+      say: "You're filling in a form for a friend, and it asks for her blood group. You don't know it. Would you write zero? Of course not. You'd leave it blank. That blank is what a database calls null."
+    - show: "Not zero. Not empty. Unknown."
+      say: "And that's the thing to really take in. Null isn't zero, and it isn't an empty text. It means, we don't know."
+  how:
+    - show: "Is unknown equal to unknown?"
+      say: "So let me ask you something odd. I don't know your friend's city. I don't know mine either. Are they the same city? You can't say yes. You can't say no. You can only say, I don't know. And that's exactly how the database answers."
+    - show: "That's why equals never finds a null"
+      say: "Which is why asking for email equals null gives you nothing, every time, without a single complaint. You have to ask it differently. Email is null."
+      code: |
+        WHERE email IS NULL
+    - show: "The rows that slip away"
+      say: "And there's a quieter version. Ask for everyone who's not in Mumbai, and people with no city at all vanish too. The database can't promise they're not in Mumbai, so it leaves them out."
+  recap:
+    - show: "Always ask, can this be empty?"
+      say: "So before you trust any filter, ask one question about the column. Can this be empty? If yes, decide what should happen to those people. Don't let the database decide for you."
 ---
 ## Why
 

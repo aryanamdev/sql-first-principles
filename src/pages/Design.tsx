@@ -48,7 +48,7 @@ export function DesignSystem() {
       <section className="section">
         <h2>Logo</h2>
         <div className="row gap ds-logo"><Logo size={96} /><Logo size={48} /><Logo size={24} /><Logo size={16} /><span className="brand-name" style={{ fontSize: 28 }}>Day Zero</span></div>
-        <p className="muted">A zero with the day rising inside it: the day before your first day at work. Green tile, white zero and horizon, a warm sun. Keep it on its tile; don't recolour, stretch or add effects. The file is <code>/logo.svg</code>.</p>
+        <p className="muted">A programmer's slashed zero, with the slash climbing up and out of it: day zero, going somewhere. Violet tile, white zero, pale yellow slash, the same colours as the rest of the site. Keep it on its tile; don't recolour, stretch or add effects.</p>
       </section>
 
       <section className="section">

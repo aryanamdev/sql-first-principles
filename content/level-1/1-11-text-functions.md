@@ -62,6 +62,22 @@ reasoning:
         why: Cleans both problems (case and spaces) and still demands an exact match. 24 customers.
     takeaway: |
       For messy text, **normalise then compare exactly** (`lower(trim(x)) = …`), and better still, clean the data at the source.
+video:
+  why:
+    - show: "Mumbai, mumbai, MUMBAI"
+      say: "You make a neat little sales report by city, and Mumbai shows up three times. Once normal, once in small letters, once shouting with a stray space at the end. Same city. Three rows. And three wrong numbers."
+    - show: "Humans typed this"
+      say: "And don't blame anyone. People type on phones, on trains, in a hurry. Real data is always a bit messy. Your job isn't to complain about it. Your job is to clean it as you read it."
+  how:
+    - show: "Trim, then lower"
+      say: "You need two small tools here. Trim cuts off the spaces at the ends. Lower turns everything into small letters. Put one inside the other, and all three Mumbais become one."
+      code: |
+        SELECT lower(trim(city)) FROM customers;
+    - show: "One blank spoils the label"
+      say: "Here's a sneaky one, though. If you glue text together, and one piece is null, the whole thing turns into null. An entire label, gone, because one city was missing. The concat function is more forgiving. It just skips the gap."
+  recap:
+    - show: "Clean it before you count it"
+      say: "So get into the habit. Before you group or compare any text a human typed, trim it and lower it. It costs you ten seconds, and saves you an awkward meeting."
 ---
 ## Why
 
@@ -89,10 +105,13 @@ Functions **nest**: the inner one runs first: `initcap(trim(city))`.
 type: steps
 steps:
   - caption: "Three spellings of one city. To =, they are three different values."
+    say: "The same city, written three ways. You and I can see that. The computer can't."
     tables: [{name: customers, cols: [id, city], rows: [[1, Mumbai], [11, mumbai], [13, "MUMBAI "]]}]
   - caption: "trim(city) removes the stray space at the end."
+    say: "Trim takes care of that stray space hiding at the end."
     tables: [{name: customers, cols: [id, "trim(city)"], rows: [[1, Mumbai], [11, mumbai], [13, MUMBAI]], highlight: [2]}]
   - caption: "lower(trim(city)): now all three are identical, so = 'mumbai' finds every one."
+    say: "And lower makes everything small. Look at that. All three are finally the same."
     tables: [{name: customers, cols: [id, "lower(trim(city))"], rows: [[1, mumbai], [11, mumbai], [13, mumbai]], highlight: [0, 1, 2]}]
 ```
 

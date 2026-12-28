@@ -87,6 +87,8 @@ reasoning:
       If a total is a clean multiple too big, suspect **fan-out**: a join to a second child table repeated the rows. Aggregate before you join.
 video:
   why:
+    - show: "The bill that came to double"
+      say: "You go out to eat with friends, and somehow the bill's exactly double what you had. You don't say, oh well. You check it. That's what I want you to do when a total looks too neat."
     - show: "Revenue doubled. Nobody sold more."
       say: "Finance runs the revenue report, and some orders show double the money. No error, no warning. The numbers are just bigger than reality."
     - show: "The most common silent bug in SQL"
@@ -103,9 +105,11 @@ video:
               FROM order_items GROUP BY order_id) i ON i.order_id = o.id
         JOIN (SELECT order_id, sum(amount) AS paid
               FROM payments GROUP BY order_id) p ON p.order_id = o.id;
+    - show: "Not distinct. Please."
+      say: "You'll be tempted to fix it by adding distinct inside the sum. Don't. If two different items cost the same, it'll drop one of them, and now you're wrong in the other direction."
   recap:
     - show: "Two children multiply"
-      say: "Remember. Joining a parent to two child tables multiplies the rows."
+      say: "Joining a parent to two child tables multiplies the rows."
     - show: "Aggregate before you join"
       say: "If a total looks a clean multiple too big, suspect fan out, and aggregate before you join."
 ---

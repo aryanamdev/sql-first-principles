@@ -23,6 +23,8 @@ reasoning:
       Unique ids come cheapest from something that never repeats, like a counter, encoded compactly.
 video:
   why:
+    - show: "A link too long to read out"
+      say: "Have you ever tried to read a web address aloud to someone over the phone? Slash, question mark, percent, two, zero. You both give up. So someone made a small website, that turns long addresses into short ones."
     - show: "The hello world of design"
       say: "The URL shortener is the hello world of system design. Small enough to finish, but it touches requirements, estimation, storage, caching and unique ids."
   how:
@@ -36,11 +38,15 @@ video:
       say: "For codes, take the next number from a counter, and write it in base sixty two. Seven characters cover trillions of links, and a counter never repeats, so there are no collisions."
     - show: "Cache the reads"
       say: "And since reads dominate, put a cache in front. Popular links stay in memory, and most redirects never touch the database."
+    - show: "What would you leave out?"
+      say: "And notice what we didn't build. No analytics, no custom names, no expiry. They're good ideas. In an interview, mention them, and then say, I'd leave these for later. That's not laziness. That's judgement."
   recap:
     - show: "Let the numbers decide"
-      say: "So remember. The ratio of reads to writes drove every decision."
+      say: "The ratio of reads to writes drove every decision."
     - show: "Unique ids, cheaply"
       say: "And unique ids come cheapest from something that never repeats, encoded compactly."
+    - show: "Now redraw it"
+      say: "Close this, take a blank page, and draw it from memory. One box at a time, and say why each box is there."
 ---
 ## Why
 

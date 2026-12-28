@@ -8,7 +8,7 @@ import { Icon } from '../ui/Icon'
 import { Think } from './Think'
 import { Watch } from '../viz/Viz'
 import { Landing } from '../ui/Landing'
-import { conceptIntro, outroFrames } from '../narration'
+import { conceptIntro, outroFrames, videoMinutes } from '../narration'
 
 const md = (s: string) => ({ __html: marked.parse(s, { async: false }) })
 
@@ -25,7 +25,7 @@ export function ConceptCourse({ course }: { course: Course }) {
     const ls = lessons.filter((l) => l.module === i)
     return {
       title: `${i + 1}. ${m.title}`,
-      meta: `${ls.length} lessons · ${ls.reduce((n, l) => n + (l.minutes ?? 8), 0)} min`,
+      meta: `${ls.length} ${ls.length === 1 ? 'lesson' : 'lessons'} · ${ls.reduce((n, l) => n + (l.minutes ?? 8), 0)} min`,
       items: ls.map((l) => ({ title: l.title, done: readDone(l, done), icon: l.video ? 'play' as const : 'book' as const, meta: `${l.minutes ?? 8} min`, href: link({ kind: 'read', course: course.slug, lesson: l.id }) })),
     }
   })
@@ -33,7 +33,7 @@ export function ConceptCourse({ course }: { course: Course }) {
     <Landing
       course={course}
       crumb={<><a {...link({ kind: 'track' })}>Courses</a> <Icon name="chevronRight" size={12} /> {course.title}</>}
-      facts={[`${lessons.length} lessons`, `${Math.round(mins / 60 * 10) / 10} hours of reading`, `${videos} narrated videos`, `${challenges} reasoning challenges`]}
+      facts={[`${lessons.length} ${lessons.length === 1 ? 'lesson' : 'lessons'}`, `${Math.round(mins / 60 * 10) / 10} hours of reading`, `${videos} narrated videos`, `${challenges} reasoning challenges`]}
       learn={course.syllabus.flatMap((m) => m.topics).slice(0, 10)}
       sections={sections}
       side={<>
@@ -64,7 +64,8 @@ export function ReadPage({ course: slug, lesson: id }: { course: string; lesson:
   const read = done.includes(readKey(l))
   const [watching, setWatching] = useState(false)
   const v = l.video
-  const beats = v ? 1 + v.why.length + (v.how?.length ?? 0) + (v.recap?.length ?? 0) : 0
+  const beats = v ? v.why.length + (v.how?.length ?? 0) + (v.recap?.length ?? 0) : 0
+  const videoMins = v ? videoMinutes([...conceptIntro(l, course.title, l.module), ...outroFrames(l)]) : 0
 
   return (
     <main className="page read read-layout">
@@ -80,7 +81,7 @@ export function ReadPage({ course: slug, lesson: id }: { course: string; lesson:
         {v && (
           <button className="watch-cta" onClick={() => setWatching(true)}>
             <span className="watch-cta-icon"><Icon name="play" size={18} /></span>
-            <span><b>Watch this lesson</b><small>{beats} narrated scenes, about {Math.max(1, Math.round(beats * 0.25))} min</small></span>
+            <span><b>Watch this lesson</b><small>{beats} narrated scenes, about {videoMins} min</small></span>
           </button>
         )}
         <div className="prose" dangerouslySetInnerHTML={md(l.body)} />
@@ -123,7 +124,7 @@ export function ReadPage({ course: slug, lesson: id }: { course: string; lesson:
           </div>
         ))}
       </aside>
-      {watching && <Watch title={l.title} sources={[]} before={conceptIntro(l, course.title, l.module, course.syllabus[l.module]?.title ?? '')} after={outroFrames(l)} onClose={() => setWatching(false)} />}
+      {watching && <Watch title={l.title} sources={[]} before={conceptIntro(l, course.title, l.module)} after={outroFrames(l)} onClose={() => setWatching(false)} />}
     </main>
   )
 }

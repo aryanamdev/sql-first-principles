@@ -13,6 +13,7 @@ export type Ticket = {
   free?: boolean
   frame: Reasoning // pick the right metric / definition
   task?: { prompt: string; solution: string; ordered?: boolean; hints?: string[]; explain?: string } // data tickets: a graded SQL query
+  product?: boolean // product tickets: decisions made by an analyst or PM, not an engineer (only the wording differs)
   decisions?: Reasoning[] // design tickets: the design choices, made in order (replaces the query stage)
   review: Reasoning // an AI-written query or conclusion with a costly flaw
   memo: { prompt: string; rubric: string[]; sample: string }
@@ -38,7 +39,8 @@ export const STAGE_LABEL: Record<Stage, string> = { frame: 'Frame it', query: 'Q
 
 /** Stage names depend on the ticket: design tickets are designed, not queried. */
 export const stageLabel = (t: Ticket, s: Stage) =>
-  t.decisions ? ({ frame: 'Frame it', query: 'Design it', review: 'Review the AI', memo: 'Write the design note' } as const)[s] : STAGE_LABEL[s]
+  t.product ? ({ frame: 'Frame it', query: 'Make the call', review: 'Review the AI', memo: 'Write the memo' } as const)[s]
+    : t.decisions ? ({ frame: 'Frame it', query: 'Design it', review: 'Review the AI', memo: 'Write the design note' } as const)[s] : STAGE_LABEL[s]
 
 export const stageKey = (c: string, t: string, s: Stage) => `sim/${c}/${t}#${s}`
 export const ticketDone = (c: string, t: string, done: string[]) => STAGES.every((s) => done.includes(stageKey(c, t, s)))
@@ -59,16 +61,10 @@ export function loadSims(files: Record<string, string>): Company[] {
     const [meta, welcome] = split(f.company)
     const tickets = Object.keys(f).filter((k) => k !== 'company').sort().map((id) => {
       const [t, notes] = split(f[id])
-      return { id, ...t, notes } as Ticket
+      return { id, product: meta.track === 'ai-product', ...t, notes } as Ticket
     })
     return { slug, status: 'live', track: 'data-analyst', ...meta, welcome, tickets } as Company
   })
 }
 
 export const SIMS = loadSims(import.meta.glob('/sims/**/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>)
-
-/** Companies announced but not built yet: the engine takes any business with a dataset and tickets. */
-export const UPCOMING: Pick<Company, 'name' | 'tagline' | 'industry' | 'role'>[] = [
-  { name: 'Stayloop', industry: 'Travel, hotel bookings', role: 'Revenue Analyst', tagline: 'Pricing, cancellations and occupancy across seasons.' },
-  { name: 'Learnly', industry: 'Edtech, live classes', role: 'Product Analyst', tagline: 'Funnels, completion and what makes students pay.' },
-]

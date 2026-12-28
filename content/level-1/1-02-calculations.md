@@ -62,6 +62,22 @@ reasoning:
         why: round can't recover a remainder that integer division already threw away.
     takeaway: |
       Dividing integers? Multiply by **100.0** (or cast) first, or the remainder is gone.
+video:
+  why:
+    - show: "Where's the margin column?"
+      say: "Finance asks you, what's our margin on each product? You open the products table, and there's a price, and there's a cost, but no margin. Did somebody forget it?"
+    - show: "Store facts, compute the rest"
+      say: "No, and here's why. If margin were stored, then every time a price changed, somebody would have to remember to change the margin too. And one busy Friday, they'd forget. Now your own table disagrees with itself. So we store the facts, and work out the rest when we need it."
+  how:
+    - show: "Do the maths in select"
+      say: "You can write arithmetic right there in your select. Price minus cost, give it a name, done. The database does it for every row."
+      code: |
+        SELECT name, price - cost AS margin FROM products;
+    - show: "Mind the brackets"
+      say: "Now, the classic slip. Multiplication and division happen before plus and minus, same as in school. So if you want the margin as a percentage, put brackets around price minus cost. Without them, the query still runs, and still gives you a number. It's just the wrong number."
+  recap:
+    - show: "A wrong number looks just like a right one"
+      say: "That's the scary part of this work. Nothing turns red. So whenever you write a formula, pick one row, do it on your phone's calculator, and check that they agree."
 ---
 ## Why
 
@@ -82,8 +98,10 @@ Operators: `+`, `-`, `*`, `/`, and `||` to glue text together (`name || ' (' || 
 type: steps
 steps:
   - caption: "Each product has a price and a cost."
+    say: "Each product comes with a price and a cost. That's all we've stored."
     tables: [{name: products, cols: [name, price, cost], rows: [[Wireless Earbuds, 2499, 1400], [Cotton T-Shirt, 499, 180], [Sunglasses, 1499, 420]]}]
   - caption: "price - cost AS margin is worked out for each row, using that row's own values, like dragging a spreadsheet formula down."
+    say: "And now each row works out its own margin, from its own two numbers. If you've ever dragged a formula down a spreadsheet, this is exactly that."
     tables: [{name: result, cols: [name, price, cost, margin], rows: [[Wireless Earbuds, 2499, 1400, 1099], [Cotton T-Shirt, 499, 180, 319], [Sunglasses, 1499, 420, 1079]], highlight: [0, 1, 2]}]
 ```
 

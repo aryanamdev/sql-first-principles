@@ -88,6 +88,29 @@ reasoning:
         why: "Still 40 seconds each time, and now the business logic lives in many places that drift apart."
     takeaway: |
       **View** = a named query (always fresh, no speed-up). **Materialized view** = a stored result (fast, refresh when the data changes).
+video:
+  why:
+    - show: "Four reports, four answers"
+      say: "Paid revenue per account. Finance has a query for it. The CEO's dashboard has one too. So does the churn model. They were all copied from the same place, two years ago. And today, they give different numbers."
+  how:
+    - show: "Save the question"
+      say: "So instead of copying the query, save it under a name. That's a view. It isn't a copy of the data. It's a saved question. Every time someone uses it, it's asked again, fresh."
+      code: |
+        CREATE VIEW paid_revenue AS
+        SELECT account_id, sum(amount) AS revenue
+        FROM invoices WHERE status = 'paid'
+        GROUP BY account_id;
+    - show: "Save the answer"
+      say: "Sometimes the question is expensive, and fifty people ask it every morning. Then you can save the answer instead. That's a materialized view. Like a photo. Very quick to look at, but it shows the moment it was taken."
+      code: |
+        REFRESH MATERIALIZED VIEW daily_revenue;
+    - show: "How old is this photo?"
+      say: "So with a photo, you have to decide how often to take a new one. And tell people. A dashboard that says, updated at six this morning, never gets anybody in trouble."
+    - show: "Views on views on views"
+      say: "Be a little careful about stacking them up. A view on a view on a view looks tiny, and then takes a full minute, because it's secretly doing all of that work underneath."
+  recap:
+    - show: "One definition, one place"
+      say: "If two reports need to agree, they should share a definition. Not a copy of it. The same one."
 ---
 ## Why
 

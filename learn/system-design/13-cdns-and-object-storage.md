@@ -23,6 +23,8 @@ reasoning:
       Files go to object storage, references go to the database, and a CDN serves the bytes close to users.
 video:
   why:
+    - show: "Carrying boxes through the front door"
+      say: "Imagine every parcel for the whole building had to go through your living room. That's what you're doing when you send every photo through your app server. It's a nice living room. Don't use it as a warehouse."
     - show: "Most bytes are files"
       say: "Images, videos and app files are most of the bytes a product sends. Serving them from your own app servers wastes their power, ties files to one machine, and makes far-away users wait."
   how:
@@ -32,11 +34,15 @@ video:
       say: "For uploads, the backend hands the app a short-lived signed link, and the app uploads directly to storage. Your servers never touch the bytes."
     - show: "A CDN near every user"
       say: "Then a content delivery network keeps copies in many cities. A user in Pune downloads from a server nearby, and only a cache miss goes back to the origin."
+    - show: "When the picture changes"
+      say: "And if someone changes their photo? Don't overwrite the old one, because copies of it are sitting in cities all over the world. Give the new one a new name. Then there's nothing to clear up."
   recap:
     - show: "Files, keys, copies"
-      say: "So remember. Files go to object storage, keys go to the database, and a CDN serves the bytes close to users."
+      say: "Files go to object storage, keys go to the database, and a CDN serves the bytes close to users."
     - show: "Private by default"
       say: "And keep buckets private. Open buckets have leaked millions of documents."
+    - show: "Look at the address"
+      say: "Right click on a picture on any big website, and look at where it comes from. It's almost never the website itself."
 ---
 ## Why
 

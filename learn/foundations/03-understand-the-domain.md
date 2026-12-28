@@ -23,6 +23,8 @@ reasoning:
       Before you count anything, ask what the word means in this business. "Order", "user" and "active" have different definitions in every company.
 video:
   why:
+    - show: "What is an order?"
+      say: "Let me ask you something that sounds silly. What's an order? If someone pays, and then cancels a minute later, was that an order? Ask sales, and it's yes. Ask finance, and it's no. Now, which one did you just put in your dashboard?"
     - show: "Perfect code, wrong thing"
       say: "You can write perfect code and still build the wrong thing. A delivery dashboard that counts cancelled orders as sales. A payment app that rounds money the wrong way."
     - show: "These are domain errors"
@@ -34,11 +36,15 @@ video:
       say: "What can go wrong, and what does it cost? What words do people use, and what do they mean? And what changed recently? Changes explain most surprises in data."
     - show: "Say it back"
       say: "Then, before any query or feature, say the request back in the business's own words. So you want delivered orders, in Mumbai, by week, in India time? Half of all bugs die in that one sentence."
+    - show: "Ask the person nearest the problem"
+      say: "And talk to the person who's closest to it. Not the manager's manager. The person who packs the boxes knows things that aren't written down anywhere."
   recap:
     - show: "Words have local meanings"
-      say: "So remember. Order, user and active mean something different in every company. Ask before you count."
+      say: "Order, user and active mean something different in every company. Ask before you count."
     - show: "Domain bugs are the costly ones"
       say: "And most expensive bugs aren't coding mistakes. They're misunderstood rules of the business."
+    - show: "Be the one who asks"
+      say: "You're allowed to ask basic questions in your first month. After a year, it gets embarrassing. So use it while you've got it."
 ---
 ## Why
 

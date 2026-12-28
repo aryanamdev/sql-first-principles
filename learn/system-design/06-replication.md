@@ -23,6 +23,8 @@ reasoning:
       Replicas trade freshness for scale. Decide which reads can be slightly stale and which must see the latest write.
 video:
   why:
+    - show: "One copy of your notes"
+      say: "It's the night before the exam, and there's one copy of the good notes. Forty people want to read them. What do you do? You go to the photocopy shop. That's replication."
     - show: "The heart of the system"
       say: "The database is the heart of most systems. Too many reads can overwhelm it, and if its one machine dies, everything stops. Both have the same answer: more than one copy."
   how:
@@ -32,11 +34,15 @@ video:
       say: "Copying takes time. Update your profile photo, reload, and you might read from a replica that hasn't caught up yet. You see the old photo."
     - show: "Choose which reads can be stale"
       say: "So decide which reads can be a little stale, like a product page, and which can't, like did my payment go through. Send those to the primary."
+    - show: "And someone fixes a mistake"
+      say: "Now someone corrects an answer in the original. The photocopies are still wrong until somebody updates them. That little delay is where most of the odd behaviour comes from."
   recap:
     - show: "Copies for scale and survival"
-      say: "So remember. Replication gives you read scale and survival."
+      say: "Replication gives you read scale and survival."
     - show: "Not a backup"
       say: "But it copies mistakes too. Delete a table by accident, and every replica deletes it. You still need backups."
+    - show: "Read your own writing"
+      say: "So here's a good rule to begin with. When someone has just changed something, show them the original. Everyone else can have the photocopy."
 ---
 ## Why
 

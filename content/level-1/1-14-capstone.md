@@ -76,6 +76,18 @@ reasoning:
         why: Stakeholders speak business; translating is the analyst's job.
     takeaway: |
       **Translate, explore, then build.** The query is the last step, not the first.
+video:
+  why:
+    - show: "Monday morning, four messages"
+      say: "Alright, take a sip of your chai. It's Monday at ShopKart, and four teams have already messaged you before standup. No lesson today. No hints. Just you and the questions, exactly like a real morning."
+  how:
+    - show: "Don't touch the keyboard yet"
+      say: "I want you to do something that'll feel slow. Read the request twice. Then say, in plain words, which table, which rows, which columns, and in what order. Only then start typing. People who skip this step type more, not less."
+    - show: "There's a trap in every one"
+      say: "And I'll be fair with you. Each of these hides something from this level. Messy text. A missing value. A date that isn't quite what it seems. If your first answer comes easily, be a little suspicious of it."
+  recap:
+    - show: "Getting stuck is the lesson"
+      say: "And if you get stuck, good. That's the moment the learning actually happens. Go back to one lesson, find the piece you need, and come back. That's not cheating. That's the job."
 ---
 ## The scenario
 

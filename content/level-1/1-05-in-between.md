@@ -69,6 +69,27 @@ reasoning:
           Gives the right rows, but converts every row's timestamp before comparing, so an index on `ordered_at` can't be used. On a big table that's a full scan for every report.
     takeaway: |
       For time ranges use **start inclusive, end exclusive** on the raw column: `>= start AND < next_start`. It's correct for timestamps and fast.
+video:
+  why:
+    - show: "Three ors is two too many"
+      say: "Pending, or shipped, or returned. You could write that as three separate conditions joined with or. It works. It's also long, boring, and one missing bracket away from being wrong."
+    - show: "The case of the missing day"
+      say: "And for ranges there's between, which looks friendly. Orders between the first of March and the thirty first of March. Lovely. Except you've just lost almost the entire last day."
+  how:
+    - show: "In is a list"
+      say: "So SQL gives you a shorthand. Status in, and then a list. It reads just like you'd say it."
+      code: |
+        WHERE status IN ('pending', 'shipped', 'returned')
+    - show: "Midnight is the culprit"
+      say: "Why? Because these are timestamps, and when you write just a date, the database reads it as midnight. So your range stops at the very first second of the thirty first. Every order that day, gone."
+    - show: "Start here, stop before there"
+      say: "The fix is a habit worth learning by heart. From the first of March, up to but not including the first of April. No gaps, no overlaps, and you never have to remember how many days a month has."
+      code: |
+        WHERE ordered_at >= '2024-03-01'
+          AND ordered_at <  '2024-04-01'
+  recap:
+    - show: "Between for whole numbers, half open for time"
+      say: "So between is fine for prices and quantities. For anything with a clock in it, include the start, exclude the end."
 ---
 ## Why
 

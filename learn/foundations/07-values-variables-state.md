@@ -29,6 +29,8 @@ reasoning:
       To trace a bug, follow the state: write down the value of each variable after every step. The wrong step shows itself.
 video:
   why:
+    - show: "Follow the money"
+      say: "You had five hundred rupees this morning, and now you've got eighty. Where did it go? You don't panic. You walk through your day. Tea, auto, lunch. That's all debugging is, really."
     - show: "Follow the state"
       say: "A program is a machine that changes data, step by step. To understand it, or to find out why it went wrong, you need to know exactly what it's holding at each moment."
   how:
@@ -41,11 +43,15 @@ video:
         balance = balance - 300   # 700
     - show: "Trace it on paper"
       say: "The most useful debugging skill there is: trace. Go line by line, and write down every variable after each step. Slow, and it always works. When your table and the program disagree, you've found the bug."
+    - show: "Two names, one thing"
+      say: "Here's one that surprises people. Sometimes two names point at the same thing. Like two people with a key to the same flat. If one of them moves the sofa, the other one comes home to a surprise."
   recap:
     - show: "State is what it remembers"
-      say: "So remember. State is everything a program remembers right now."
+      say: "State is everything a program remembers right now."
     - show: "Most bugs are surprise changes"
       say: "And most bugs are state that changed when you didn't expect it. Trace it, and the wrong step shows itself."
+    - show: "Pencil and paper"
+      say: "It feels a bit childish, writing down each step by hand. Every good engineer I can think of still does it when they're stuck."
 ---
 ## Why
 

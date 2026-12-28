@@ -81,6 +81,25 @@ reasoning:
         why: Works too, as long as you only need the mean. For a median or histogram you still need the per-rider stage.
     takeaway: |
       An aggregate of an aggregate needs **two stages**: per-group numbers, then a summary of them.
+video:
+  why:
+    - show: "How many trips does a typical rider take?"
+      say: "Growth asks you this, and it sounds like one question. Listen closely, though. First you have to count the trips for each rider. Then you have to average those counts. That's two steps."
+    - show: "You can't average a pile you haven't made"
+      say: "And if you try to do both in one go, average of count, Postgres says no. It can't average the piles while it's still making them."
+  how:
+    - show: "Cook the first dish, then use it"
+      say: "So we do it like a kitchen would. Make the first dish, put it on the counter, and use it in the second one. The first query gives us a little table, one row per rider. Then we query that table, as if it had always been there."
+      code: |
+        SELECT avg(n) FROM (
+          SELECT count(*) AS n
+          FROM trips GROUP BY rider_id
+        ) per_rider
+    - show: "Name what's on the counter"
+      say: "And label it. If you don't give that count a name, you'll be stuck guessing what the database called it. A short, honest name makes the outer query easy to read."
+  recap:
+    - show: "Count the steps in the question"
+      say: "So when a request feels tricky, don't look for a clever function. Ask, how many steps are really in this sentence? Then do them one at a time."
 ---
 ## Why
 
@@ -101,12 +120,15 @@ The outer query treats `per_rider` like any other table: filter it, group it, jo
 type: steps
 steps:
   - caption: "Stage 1 starts from raw trips…"
+    say: "We start with the raw trips."
     tables: [{name: trips, cols: [id, rider_id], rows: [[1, 7], [2, 9], [3, 7], [4, 7], [5, 9], [6, 12]]}]
   - caption: "…and the inner query turns them into a small table: one row per rider with their count n."
+    say: "The inner query boils them down to one line per rider, with a count."
     tables:
       - {name: trips, cols: [id, rider_id], rows: [[1, 7], [2, 9], [3, 7], [4, 7], [5, 9], [6, 12]], dim: [0, 1, 2, 3, 4, 5]}
       - {name: per_rider, cols: [rider_id, n], rows: [[7, 3], [9, 2], [12, 1]], highlight: [0, 1, 2]}
   - caption: "Stage 2, the outer query, aggregates that table: avg(n) = 2."
+    say: "And the outer query takes the average of those counts. A typical rider takes two trips."
     tables:
       - {name: per_rider, cols: [rider_id, n], rows: [[7, 3], [9, 2], [12, 1]]}
       - {name: result, cols: ["avg(n)"], rows: [[2]], highlight: [0]}

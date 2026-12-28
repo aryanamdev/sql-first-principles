@@ -91,9 +91,11 @@ video:
         JOIN customers c ON c.id = o.customer_id;
     - show: "Wrong columns, no error"
       say: "Careful though. If you join on the wrong columns, say order id equals customer id, Postgres won't complain. You'll get confident nonsense. Always read the on clause out loud, and check it makes sense."
+    - show: "Guess the count"
+      say: "And get into this habit from day one. Before you run a join, guess how many rows you'll get. If you're far off, you've either found a mistake, or learned something about the data. Both are good."
   recap:
     - show: "Facts are stored once"
-      say: "Remember. Facts are stored once, and linked with ids."
+      say: "Facts are stored once, and linked with ids."
     - show: "JOIN puts them back together"
       say: "A join pairs matching rows, and an inner join keeps only the rows that found a partner."
 ---

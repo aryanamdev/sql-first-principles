@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { useStore } from '../store'
 import { PASS, PAYMENTS_ON, buy } from '../payments'
+import { COURSES } from '../catalog'
 import { SIMS } from '../sims'
 import { Icon } from '../ui/Icon'
 
@@ -49,7 +50,7 @@ export function Pricing() {
           <h3>Free</h3>
           <p className="price">₹0</p>
           <ul className="checklist">
-            <li><Icon name="check" size={16} />The full SQL course: 64 lessons, videos, exercises, reasoning challenges</li>
+            <li><Icon name="check" size={16} />All {COURSES.length} courses, including the full SQL course: lessons, videos, exercises, reasoning challenges</li>
             <li><Icon name="check" size={16} />Notes, cheat sheet, gotchas, patterns</li>
             <li><Icon name="check" size={16} />The first 2 tickets of every job simulation ({free} tickets)</li>
             <li><Icon name="check" size={16} />Your proof-of-work page</li>

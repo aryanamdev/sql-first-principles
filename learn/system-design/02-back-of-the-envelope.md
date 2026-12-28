@@ -23,6 +23,8 @@ reasoning:
       Write the arithmetic down. A thirty-second estimate tells you whether you need one server or a hundred.
 video:
   why:
+    - show: "How many piano tuners?"
+      say: "How many cups of tea are sold in Mumbai every day? You don't know. I don't know. But we could work it out. Roughly how many people, how many cups each, how many at home. In two minutes, we'd have something useful."
     - show: "You need numbers"
       say: "One server or a hundred? Do we need a cache? You can't answer without numbers, and you'll never have exact ones. So engineers estimate, on the back of an envelope."
   how:
@@ -35,11 +37,15 @@ video:
       say: "For storage, multiply the size of one record by records per day by days you keep it. A million orders a day at one kilobyte each is about a hundred and eighty gigabytes a year."
     - show: "Orders of magnitude"
       say: "Rough is fine. If the numbers are off by two times, the design usually doesn't change. What you're looking for is the order of magnitude, and which side, reads or writes, carries the load."
+    - show: "Round everything"
+      say: "And please round. A day has eighty six thousand four hundred seconds. Call it a hundred thousand. Nobody's going to build a different system because of the difference, and now you can do it in your head."
   recap:
     - show: "Write the arithmetic down"
-      say: "So remember. Write the arithmetic down. Thirty seconds of maths tells you whether you need one server or a hundred."
+      say: "Write the arithmetic down. Thirty seconds of maths tells you whether you need one server or a hundred."
     - show: "Design for the peak"
       say: "And always estimate the peak, because systems fail at the worst possible moment."
+    - show: "Say your guesses out loud"
+      say: "Say the guess out loud, too. I'm assuming ten orders a day. Then if you're wrong, somebody can correct a number, rather than arguing with your whole design."
 ---
 ## Why
 

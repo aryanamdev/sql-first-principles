@@ -81,9 +81,11 @@ video:
       say: "Now, the twist. You write select first, but the database runs from first. It finds the table, filters the rows, and only then picks columns. Keep that run order in your head, and most confusing errors start making sense."
   recap:
     - show: "Translate before you type"
-      say: "Remember. Translate the question first: table, rows, columns, order, how many."
+      say: "Translate the question first: table, rows, columns, order, how many."
     - show: "FROM, WHERE, SELECT, ORDER BY, LIMIT"
       say: "And the database runs from, then where, then select, then order by, then limit."
+    - show: "Practise on your friends"
+      say: "Next time a friend asks you to recommend a film, translate it. Which table, which rows, sorted by what, how many? It's a silly game, and it works."
 ---
 ## Why
 

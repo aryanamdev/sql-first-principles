@@ -36,6 +36,8 @@ reasoning:
       Never store money in floating point. Use integers in the smallest unit, or an exact decimal type.
 video:
   why:
+    - show: "Holding a torch"
+      say: "Imagine you're across a field from your friend at night, and all you've got is a torch. You can turn it on, or off. That's all. Could you still send her your name? You could, if the two of you agreed on a code first."
     - show: "Why only zero and one"
       say: "Why do computers use zero and one, instead of the ten digits we use? Because a computer is billions of tiny switches. And a switch is most reliable when it only has to tell two states apart. On, or off."
     - show: "Everything is built on that"
@@ -52,11 +54,15 @@ video:
       say: "And every box has a size. One byte holds two hundred and fifty six values. Add one to the top, and it wraps to zero. And decimals like point one can't be stored exactly, which is why money is stored in paise, as whole numbers."
       code: |
         0.1 + 0.2  →  0.30000000000000004
+    - show: "When the agreement breaks"
+      say: "You've seen this go wrong. You open a message, and instead of someone's name there's a row of strange symbols. Nothing was lost. One side wrote in one code, and the other side read it in another."
   recap:
     - show: "Bits plus an agreement"
-      say: "So remember. Everything is bits, and an encoding tells you how to read them."
+      say: "Everything is bits, and an encoding tells you how to read them."
     - show: "Sizes set limits"
       say: "And every value has a size. Choose it on purpose, and never store money as a floating point number."
+    - show: "It's all torches"
+      say: "So a film, a song, this voice you're listening to. Underneath, it's only a very fast torch, and a very good agreement."
 ---
 ## Why
 

@@ -37,6 +37,8 @@ reasoning:
       Every cache needs an answer to: "when this data changes, how does the copy find out?"
 video:
   why:
+    - show: "Your mother's phone number"
+      say: "What's seven times eight? You didn't calculate that. You remembered it. Now, what's seventeen times twenty three? That one you'd have to work out. Remembering is a cache. And it's a lot quicker."
     - show: "The fastest work"
       say: "The fastest work is work you don't do. If a thousand people ask for the same menu, building it a thousand times is waste."
   how:
@@ -51,11 +53,15 @@ video:
       say: "It works because traffic is skewed. A few popular items get most of the requests. Cache those, and most requests become fast."
     - show: "Staleness is the hard part"
       say: "The hard part is staleness. An expiry time limits how old a copy can get. And when the real data changes, you delete the copy. Forget that, and users see their old address for an hour."
+    - show: "When the crowd arrives together"
+      say: "One thing to watch for. A popular copy expires, and in that same second a thousand people ask for it. All of them miss, and all of them run to the database at once. So let one person go and fetch it, while the others wait."
   recap:
     - show: "Read often, change rarely"
-      say: "So remember. Cache what is read far more often than it changes."
+      say: "Cache what is read far more often than it changes."
     - show: "Plan for change"
       say: "And every cache needs an answer to one question. When the data changes, how does the copy find out?"
+    - show: "Ask how old is okay"
+      say: "The most useful question here isn't technical. It's, how old can this be before somebody minds? For a menu, five minutes. For a bank balance, not at all."
 ---
 ## Why
 

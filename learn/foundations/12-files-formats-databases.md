@@ -23,6 +23,8 @@ reasoning:
       Files are fine for moving data around. Shared data that many people change belongs in a database.
 video:
   why:
+    - show: "Final, final two, really final"
+      say: "We've all got a folder with report final, report final two, and report really final. And which one's the right one? Now imagine that, but it's everyone's bank balance."
     - show: "Programs end, data must not"
       say: "Programs end and computers restart, but the data has to survive. And people on different machines need the same data. So it gets written down, in a file, or a database."
   how:
@@ -35,11 +37,15 @@ video:
       say: "Now picture two staff members editing the same file. Both load it, both change their part, both save the whole file. The second save quietly erases the first."
     - show: "What a database adds"
       say: "A database owns the data. It enforces rules, handles many writers safely with transactions, answers questions fast, and recovers after a crash. And relational databases are asked questions in SQL."
+    - show: "When a plain file is perfect"
+      say: "I don't want you to think files are bad. If you're sending someone a list, a simple file is perfect. Everyone can open it. You don't need a database to share a shopping list."
   recap:
     - show: "Files move data"
-      say: "So remember. Files are fine for moving data around."
+      say: "Files are fine for moving data around."
     - show: "Databases protect shared data"
       say: "But data that many people change belongs in a database, which protects it and answers questions about it."
+    - show: "How many hands?"
+      say: "So ask how many hands will touch it. One pair? A file's fine. Lots of hands, all day long? Then let a database look after it."
 ---
 ## Why
 

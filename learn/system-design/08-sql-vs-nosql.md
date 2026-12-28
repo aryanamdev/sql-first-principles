@@ -23,6 +23,8 @@ reasoning:
       When correctness across related records matters, reach for a relational database first.
 video:
   why:
+    - show: "A drawer full of knives"
+      say: "Which knife is best? Well, are you cutting bread, or peeling a potato? Nobody has a favourite knife for everything. But people will argue about databases as if there's one winner."
     - show: "Not one choice"
       say: "SQL or NoSQL? It's asked like a choice between two things. It isn't. NoSQL is a label for many different databases, each built for a different job."
   how:
@@ -32,11 +34,15 @@ video:
       say: "Key-value stores like Redis are fast lookups by one key. Document stores keep nested records together. Wide-column stores take huge write volumes. Graph databases follow relationships. Search engines search text."
     - show: "Most systems use several"
       say: "Real systems combine them. Postgres as the source of truth, Redis as a cache, a search index for the search box. Each does the job it's good at."
+    - show: "Boring is a compliment"
+      say: "If you're not sure, choose the boring one. A relational database can do nearly everything reasonably well, and a million people have already hit your problem and written down the answer."
   recap:
     - show: "Choose by access pattern"
-      say: "So remember. Choose by your queries and the guarantees you need, not by fashion."
+      say: "Choose by your queries and the guarantees you need, not by fashion."
     - show: "Money wants transactions"
       say: "And when correctness across related records matters, like money, start with a relational database."
+    - show: "Finish this sentence"
+      say: "Before you add a new kind of database, finish this sentence. We need it because the one we have can't. If you can't finish it, you don't need it yet."
 ---
 ## Why
 

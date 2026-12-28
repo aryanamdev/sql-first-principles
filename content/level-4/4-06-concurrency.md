@@ -95,6 +95,28 @@ reasoning:
         why: "The lost update is silent; nobody gets an error to retry."
     takeaway: |
       "Read, compute in the app, write back" is a **lost update** waiting to happen. Compute in the UPDATE itself, or lock with SELECT … FOR UPDATE.
+video:
+  why:
+    - show: "Two taps at the same time"
+      say: "There's fifty thousand in an account. A customer taps withdraw on her phone, and at the same second, on her laptop. Both ask, how much is there? Both hear, fifty thousand. Both take some out. And both write down their own answer."
+    - show: "The second one wins"
+      say: "Whoever writes last, wins. The first withdrawal is simply forgotten. The bank handed out money twice, and recorded it once. Nobody wrote bad code, exactly. Each half looks perfectly fine on its own."
+  how:
+    - show: "Don't calculate it yourself"
+      say: "The safest fix is also the shortest. Don't read the balance, do the maths in your app, and write it back. Tell the database what to do. Take away five hundred, but only if there's enough. It does that in one move."
+      code: |
+        UPDATE account_balances SET balance = balance - 500
+        WHERE account_id = 1 AND balance >= 500;
+    - show: "Or take the key with you"
+      say: "Sometimes you really do have to look first and think. Then lock the row while you do. It's like a changing room. You go in, you lock the door, and the next person waits a moment."
+      code: |
+        SELECT balance FROM account_balances
+        WHERE account_id = 1 FOR UPDATE;
+    - show: "Your tests won't catch it"
+      say: "And you'll never see this on your own laptop, because you only tap one button at a time. It shows up on your busiest day, with real people's money. So you have to spot it by reading."
+  recap:
+    - show: "Read, think, write"
+      say: "Look for that shape in your code. Read a value, think about it, write it back. Any time you see it, ask what happens if two people do it at once."
 ---
 ## Why
 

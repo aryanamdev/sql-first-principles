@@ -68,6 +68,22 @@ reasoning:
           There is no insertion order guarantee. Without ORDER BY, Postgres returns rows in whatever order is cheapest, which changes as data and plans change.
     takeaway: |
       Any ORDER BY that feeds pagination, top-N or "first per group" needs a **unique tie-breaker** (usually the id).
+video:
+  why:
+    - show: "It was sorted yesterday"
+      say: "Here's a true to life disaster. A report goes out every morning, neatly sorted. Nobody ever wrote order by, it just happened to come out that way. Then one day somebody adds an index, and the order changes. Everyone thinks the data is broken."
+    - show: "A table has no order"
+      say: "It was never sorted at all. It got lucky. A table is like a bag of marbles. There's no first marble. If you want an order, you have to ask for it, every single time."
+  how:
+    - show: "Say what to sort by"
+      say: "So you add order by, and the column. Add descending if you want the biggest on top. And you can sort by a second column, which only matters when the first one ties."
+      code: |
+        ORDER BY price DESC, name
+    - show: "Ties are decided by nobody"
+      say: "And ties are the bit people forget. Two products, both at five ninety nine. Which comes first? Whichever the database feels like today. So finish with something unique, like the id, and the order is settled for good."
+  recap:
+    - show: "No order by, no promise"
+      say: "Remember it like this. If the order matters to a human, write it down. If you didn't write it down, you weren't promised anything."
 ---
 ## Why
 
@@ -85,17 +101,20 @@ A table is a **set** of rows. Sets have no order. If you don't ask for an order,
 type: steps
 steps:
   - caption: "Without ORDER BY: rows come back in whatever order Postgres finds cheapest."
+    say: "We didn't ask for any order here, so we get whatever was easiest for the database."
     tables:
       - name: products
         cols: [name, price]
         rows: [[Yoga Mat, 799], [Steel Water Bottle, 599], [Table Lamp, 999], [SQL for Humans, 599], [Mystery Box, 999]]
   - caption: "ORDER BY price: cheapest first. But two rows tie at 599 and two at 999, so their order is still a coin toss."
+    say: "Now we sort by price. Better. But look, some of these cost the same, and between those, it's still a coin toss."
     tables:
       - name: products
         cols: [name, price]
         rows: [[Steel Water Bottle, 599], [SQL for Humans, 599], [Yoga Mat, 799], [Table Lamp, 999], [Mystery Box, 999]]
         highlight: [0, 1, 3, 4]
   - caption: "ORDER BY price, name: name breaks the ties, so the order is the same every time."
+    say: "So we add the name as a second rule. Now every tie is settled, and you'll get the same list every time."
     tables:
       - name: products
         cols: [name, price]

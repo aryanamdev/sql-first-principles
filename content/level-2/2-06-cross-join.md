@@ -79,6 +79,23 @@ reasoning:
         why: They are allowed, which is why the mistake is silent.
     takeaway: |
       Suddenly huge, slow results? Look for a **missing join condition**.
+video:
+  why:
+    - show: "The hole in the chart"
+      say: "You make a chart of trips for every zone and every type of vehicle. And there's a gap. Nobody took a sedan in one zone, so there's no bar at all. Not a zero. Just nothing, and your reader wonders if the chart is broken."
+    - show: "You can't count what isn't there"
+      say: "Group by can only build a pile if there's at least one row to put in it. No trips, no pile. So first we need a list of every combination that could exist, whether or not anything happened there."
+  how:
+    - show: "Every shirt with every pair of trousers"
+      say: "And that's a cross join. Think of three shirts and four pairs of trousers. How many outfits? Twelve. Every one with every other. Make that full list first, then left join the real trips onto it, and the empty ones show up as zero."
+      code: |
+        FROM surge_zones z
+        CROSS JOIN (VALUES ('bike'), ('auto'), ('sedan')) v(vehicle)
+    - show: "When it happens by accident"
+      say: "Now, multiplication gets out of hand fast. Four thousand trips crossed with two thousand ratings is roughly eight million rows. And you can do that by accident, just by forgetting the on condition. If a query suddenly takes forever, that's the first thing to check."
+  recap:
+    - show: "Zero is information"
+      say: "So remember why we did this. A zero on a chart tells a story. A missing bar just confuses people."
 ---
 ## Why
 

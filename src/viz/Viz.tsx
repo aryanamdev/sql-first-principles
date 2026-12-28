@@ -2,12 +2,20 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { parse } from 'yaml'
 import { compile, type Frame, type VTable, type Val } from './compile'
 import { Icon } from '../ui/Icon'
-import { canSpeak, narratorName, speak, stopSpeaking } from './voice'
+import { canSpeak, narratorName, preload, speak, stopSpeaking } from './voice'
 import { narrationLine } from '../narration'
 import { startMusic, stopMusic } from './music'
 
 // How long a frame stays on screen: enough time to read its caption.
-const frameMs = (f: Frame, speed: number) => Math.min(5200, Math.max(1500, 900 + f.caption.length * 38)) / speed
+const frameMs = (f: Frame, speed: number) => (f.say === '' ? 1800 : f.caption === f.say ? 900 + f.caption.length * 60 : Math.min(5200, Math.max(1500, 900 + f.caption.length * 38))) / speed
+
+/** Lecture lines are several sentences long: show the one being spoken, not the whole script. */
+function subtitleAt(f: Frame, progress: number) {
+  if (f.caption !== f.say) return f.caption // a diagram's caption: always shown in full
+  const parts = f.caption.match(/[^.?!]+(?:[.?!]+["')]*(?=\s|$)|$|[.?!])+\s*/g) ?? [f.caption]
+  let left = progress * f.caption.length
+  return (parts.find((p) => (left -= p.length) < 0) ?? parts[parts.length - 1]).trim()
+}
 
 export function useFrames(source: string) {
   return useMemo(() => {
@@ -62,12 +70,15 @@ export function Watch({ title, sources, before = [], after = [], checkpoint, onC
   const [playing, setPlaying] = useState(true)
   const [speed, setSpeed] = useState(1)
   const [voiceOn, setVoiceOn] = useState(() => canSpeak() && localStorage.getItem('voice') !== '0')
+  const [subs, setSubs] = useState(() => localStorage.getItem('subs') !== '0')
+  const [progress, setProgress] = useState(0) // 0..1 through the current line
   const dialog = useRef<HTMLDivElement>(null)
   const last = flat.length - 1
   const [narrator, setNarrator] = useState<string | null | undefined>(undefined)
   useEffect(() => { narratorName().then(setNarrator) }, [])
 
   useEffect(() => localStorage.setItem('voice', voiceOn ? '1' : '0'), [voiceOn])
+  useEffect(() => localStorage.setItem('subs', subs ? '1' : '0'), [subs])
   const [musicOn, setMusicOn] = useState(() => localStorage.getItem('music') !== '0')
   useEffect(() => {
     localStorage.setItem('music', musicOn ? '1' : '0')
@@ -81,14 +92,21 @@ export function Watch({ title, sources, before = [], after = [], checkpoint, onC
     const f = flat[i].f
     let alive = true
     let timer: ReturnType<typeof setTimeout> | undefined
+    let tick: ReturnType<typeof setInterval> | undefined
     const next = () => { if (alive && playing && !f.checkpoint) { if (i < last) setI(i + 1); else setPlaying(false) } }
-    if (voiceOn && playing) {
-      const line = narrationLine(f)
-      speak(line, speed).then(() => { if (alive) timer = setTimeout(next, 450 / speed) })
-    } else if (playing) timer = setTimeout(next, frameMs(f, speed))
-    else stopSpeaking()
-    return () => { alive = false; clearTimeout(timer) }
+    const line = narrationLine(f)
+    if (voiceOn && playing && line) {
+      speak(line, speed, (p) => { if (alive) setProgress(p) }).then(() => { if (alive) timer = setTimeout(next, (f.say === f.caption ? 700 : 450) / speed) })
+      if (flat[i + 1]) void preload(narrationLine(flat[i + 1].f))
+    } else if (playing) {
+      stopSpeaking()
+      const ms = frameMs(f, speed), t0 = Date.now()
+      tick = setInterval(() => setProgress(Math.min(1, (Date.now() - t0) / ms)), 250)
+      timer = setTimeout(next, ms)
+    } else stopSpeaking()
+    return () => { alive = false; clearTimeout(timer); clearInterval(tick) }
   }, [i, playing, voiceOn, speed, flat, last])
+  useEffect(() => setProgress(0), [i])
   useEffect(() => () => stopSpeaking(), [])
 
   useEffect(() => {
@@ -129,8 +147,8 @@ export function Watch({ title, sources, before = [], after = [], checkpoint, onC
             </div>
           ) : (
             <>
-              <Stage frame={cur.f} />
-              <p className="subtitle" aria-live="polite">{cur.f.caption}</p>
+              <Stage frame={cur.f} progress={progress} />
+              <p className="subtitle">{subs || cur.f.say !== cur.f.caption ? subtitleAt(cur.f, progress) : ''}</p>
             </>
           )}
         </div>
@@ -152,6 +170,7 @@ export function Watch({ title, sources, before = [], after = [], checkpoint, onC
               <Icon name={voiceOn ? 'volume' : 'mute'} />
             </button>
           )}
+          <button className={`icon-btn cc ${subs ? 'on' : ''}`} onClick={() => setSubs(!subs)} aria-pressed={subs} aria-label={subs ? 'Turn subtitles off' : 'Turn subtitles on'} title={subs ? 'Subtitles on' : 'Subtitles off'}>CC</button>
           <button className={`icon-btn ${musicOn ? 'on' : ''}`} onClick={() => setMusicOn(!musicOn)} aria-pressed={musicOn} aria-label={musicOn ? 'Turn background music off' : 'Turn background music on'} title={musicOn ? 'Music on' : 'Music off'}>
             <Icon name="music" />
           </button>
@@ -164,13 +183,13 @@ export function Watch({ title, sources, before = [], after = [], checkpoint, onC
 
 const show = (v: Val) => (v === null ? 'NULL' : String(v))
 
-export function Stage({ frame }: { frame: Frame }) {
+export function Stage({ frame, progress = 1 }: { frame: Frame; progress?: number }) {
   if (frame.text) return (
     <div className="title-card" key={frame.text.title}>
       {frame.text.kicker && <span className="eyebrow">{frame.text.kicker}</span>}
       <h2>{frame.text.title}</h2>
       {frame.text.code && <pre className="card-code"><code>{frame.text.code.trim()}</code></pre>}
-      {frame.text.lines && <ul>{frame.text.lines.map((l, i) => <li key={i} style={{ animationDelay: `${i === frame.text!.lines!.length - 1 ? 0.15 : 0}s` }}>{l}</li>)}</ul>}
+      {frame.text.lines && <ul>{frame.text.lines.map((l, i) => <li key={i} className={frame.text!.reveal && progress < (i + 0.4) / (frame.text!.lines!.length + 0.6) ? 'wait' : ''}>{l}</li>)}</ul>}
     </div>
   )
   return <div className="viz-stage">{frame.tables.map((t) => <VizTable key={t.title} t={t} />)}</div>

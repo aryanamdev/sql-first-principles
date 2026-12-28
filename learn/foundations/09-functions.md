@@ -23,6 +23,8 @@ reasoning:
       If a rule exists in two places, it will one day exist in two different versions. Give it one home: a function.
 video:
   why:
+    - show: "The recipe card"
+      say: "Your family has a recipe for a particular masala. Nobody explains it each time. They just say, add the masala. One word, and everyone knows what it means. That's a function."
     - show: "Too many rules to hold"
       say: "Real programs have thousands of rules. Nobody can hold all of them in their head. Functions are how engineers cope."
   how:
@@ -37,11 +39,15 @@ video:
       say: "If the same rule is copied into three pages, one day it will exist in three different versions. Give it one home, and every page agrees."
     - show: "Easy to test"
       say: "And a function that only depends on its inputs can be tested on its own. Delivery fee of four ninety eight should be thirty. If anyone breaks it, the test says so."
+    - show: "A good name tells the truth"
+      say: "And the name is a promise. If something's called get user, and it quietly sends an email as well, that's a lie. Someone will call it in a loop one day, and ten thousand people will get mail."
   recap:
     - show: "Think in names"
-      say: "So remember. Functions let you think in names, instead of details."
+      say: "Functions let you think in names, instead of details."
     - show: "One job, honest name"
       say: "And good functions do one job, have an honest name, and don't quietly change anything else."
+    - show: "If you can't name it"
+      say: "If you're finding it hard to name one, that's a hint. It's probably doing two jobs. Split it, and the names will come easily."
 ---
 ## Why
 

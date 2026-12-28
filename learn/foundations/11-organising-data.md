@@ -24,6 +24,8 @@ reasoning:
       Start from the question you must answer most often, then pick the structure that makes that question cheap.
 video:
   why:
+    - show: "The coat check"
+      say: "You leave your coat at a wedding hall, and they give you a tag. Number forty one. When you come back, nobody goes through every coat. They walk straight to hook forty one. Remember that, because it's the best idea in this lesson."
     - show: "A pile of receipts"
       say: "A pile of a million receipts is useless until it's organised. And how you organise it decides which questions are quick, and which are painful."
   how:
@@ -37,11 +39,15 @@ video:
       say: "How? It runs the key through a hash function that turns it into a number, and uses that number as the position. Same key, same spot. No searching."
     - show: "Start from the question"
       say: "So start from the question you'll ask most often. Find by key? A map. Have I seen this before? A set. Everything in a date range? Something sorted."
+    - show: "What do you give up?"
+      say: "Nothing's free, though. Hooks are wonderful if you've got the number. But if you say, show me all the coats, shortest to longest, the hooks are no help at all. You'd want a sorted rail for that."
   recap:
     - show: "Structure decides cost"
-      say: "So remember. Choosing a data structure is choosing which questions will be cheap."
+      say: "Choosing a data structure is choosing which questions will be cheap."
     - show: "Sometimes keep two"
       say: "And real systems often keep the same data in two structures, each good at a different question."
+    - show: "What will they ask for?"
+      say: "So don't start with, which structure is best? Start with, what's the question I'll be asked a thousand times a day? Then make that one easy."
 ---
 ## Why
 

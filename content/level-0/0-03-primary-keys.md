@@ -69,9 +69,11 @@ video:
       say: "Here's the counterintuitive part. The best key usually means nothing. A plain number the database hands out. Because it means nothing, there's never a reason to change it."
   recap:
     - show: "Unique, never empty, never changes"
-      say: "Remember. A primary key is unique, never empty, and never changes."
+      say: "A primary key is unique, never empty, and never changes."
     - show: "Other tables point to it"
       say: "And because it's stable, other tables can safely point to it. That's how tables connect, which is coming up next."
+    - show: "Think of your roll number"
+      say: "If you ever forget why this matters, think of your roll number. There might be three people with your name, but there's only one with your number."
 ---
 ## Why
 
@@ -96,10 +98,13 @@ Other tables *reference* keys: `orders.customer_id` holds a `customers.id`. Open
 type: steps
 steps:
   - caption: "Two customers with the same name. Which Asha placed order 101?"
+    say: "Two customers, same name. So, which Asha placed this order?"
     tables: [{name: customers, cols: [id, name, city], rows: [[5, Asha Patel, Pune], [7, Asha Patel, Delhi], [9, Dev Rao, Mumbai]], highlight: [0, 1]}]
   - caption: "The primary key settles it: id is unique and never NULL, so each row has exactly one identity."
+    say: "This is what the key is for. Every customer gets their own number, never blank and never repeated. Now there's no confusion."
     tables: [{name: customers, cols: [id, name, city], rows: [[5, Asha Patel, Pune], [7, Asha Patel, Delhi], [9, Dev Rao, Mumbai]], highlight: [1]}]
   - caption: "Other tables point at that key. orders.customer_id = 7 means the Delhi Asha, without copying her details."
+    say: "And other tables can simply point to that number. The order says seven, and seven is the Asha in Delhi."
     tables:
       - {name: orders, cols: [id, customer_id], rows: [[101, 7], [102, 9]], highlight: [0]}
       - {name: customers, cols: [id, name, city], rows: [[5, Asha Patel, Pune], [7, Asha Patel, Delhi], [9, Dev Rao, Mumbai]], highlight: [1]}

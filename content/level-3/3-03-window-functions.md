@@ -80,6 +80,24 @@ reasoning:
         why: "Joining every trip to every trip in its zone multiplies rows (thousands × thousands) before averaging. Slow and easy to get wrong."
     takeaway: |
       Need the detail rows **and** a group number next to them? That's a **window function**. Need one row per group? GROUP BY.
+video:
+  why:
+    - show: "You, next to your class average"
+      say: "Remember getting your marks back at school? Your own score alone doesn't say much. Sixty two. Is that good? You want to see it next to the class average."
+    - show: "Group by hides the students"
+      say: "Group by can give you the class average. But it does it by squashing the whole class into one line. You're gone. What we want is every student still there, each with the average written beside them."
+  how:
+    - show: "Look through the window"
+      say: "That's a window function. Each row looks out at a group of related rows, does a calculation, and writes the answer down next to itself. Nobody gets squashed."
+      code: |
+        avg(fare) OVER (PARTITION BY zone_id)
+    - show: "Over is the magic word"
+      say: "The word to spot is over. An average on its own squashes. An average with over, doesn't. And partition by simply says who's in my class."
+    - show: "You can't filter on it yet"
+      say: "One thing will catch you out. You can't use it in where, because where runs earlier, before the window has been worked out. So do it in one step, name that step, and filter in the next."
+  recap:
+    - show: "Keep the detail, add the context"
+      say: "So any time someone says, show me each one, compared to its group, you now know what to reach for."
 ---
 ## Why
 

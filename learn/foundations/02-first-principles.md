@@ -23,6 +23,8 @@ reasoning:
       First principles starts with measurement: break the problem into parts you can see, then fix the part that matters.
 video:
   why:
+    - show: "Grandmother's fish"
+      say: "There's an old story about a woman who always cut the ends off a fish before cooking it. Her mother did it. Her grandmother did it. One day she asked her grandmother why. And the answer was, my pan was too small."
     - show: "Most decisions are copied"
       say: "Most decisions are copied. That's how it's always done. Google does it this way. And copying is fast, and often fine."
     - show: "Copying fails when it matters"
@@ -34,11 +36,15 @@ video:
       say: "Is our server bill too high? By analogy: other startups pay two lakh a month. From first principles: five thousand users, ten pages a day, fifty milliseconds each. That's about forty minutes of work a day. One small server is plenty."
     - show: "Ask why until you can measure"
       say: "The routine is simple. State the goal precisely. Write down your assumptions. Ask, is that true, until you reach something you can measure. Then rebuild from what survived."
+    - show: "Not everything needs this"
+      say: "Now, don't do this for everything. You'd never leave the house. Copy for the small things, and save this kind of thinking for the decisions that are expensive to get wrong."
   recap:
     - show: "Facts, not habits"
-      say: "So remember. Build your answer from facts you can check, not from what everyone else does."
+      say: "Build your answer from facts you can check, not from what everyone else does."
     - show: "Know why it works"
       say: "And use existing solutions, but know why they work, so you can tell when they don't fit."
+    - show: "Ask about the pan"
+      say: "So the next time somebody says, that's how it's done, smile, and ask about the pan."
 ---
 ## Why
 

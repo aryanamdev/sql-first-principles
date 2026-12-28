@@ -93,6 +93,25 @@ reasoning:
         why: GROUP BY would collapse the rows; you need the window to keep them and number them.
     takeaway: |
       Ranking? End the ORDER BY with a **unique column** so ties can't make results flicker.
+video:
+  why:
+    - show: "The top three, in each city"
+      say: "Give me the three longest trips. Easy, sort and limit. Now give me the three longest trips in each city. Suddenly limit is no help at all, because limit counts to three once, and then goes home."
+  how:
+    - show: "Take a number, please"
+      say: "Think of a clinic where every doctor has their own queue. In each queue, people get a number. One, two, three. A new queue starts again at one. That's row number."
+      code: |
+        row_number() OVER (
+          PARTITION BY city
+          ORDER BY distance_km DESC, id
+        ) AS n
+    - show: "Then keep the first few"
+      say: "Once everyone has a number, the hard part's over. Keep the rows where the number is three or less. You do that in a second step, because the numbers have to exist before you can filter on them."
+    - show: "It never shares a number"
+      say: "And row number never gives two people the same number. Even if two trips are exactly as long. One gets three, the other gets four, and unless you added a tie breaker, it's basically a coin toss."
+  recap:
+    - show: "The most useful pattern in this course"
+      say: "If you only take one pattern to an interview, take this one. Latest order per customer. First login per user. Best seller per region. It's all the same thing. Number them, then keep number one."
 ---
 ## Why
 

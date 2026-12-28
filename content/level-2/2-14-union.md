@@ -78,6 +78,27 @@ reasoning:
         why: "A join pairs rows side by side (and here would multiply them); stacking rows is UNION's job."
     takeaway: |
       Default to **UNION ALL**. Use UNION only when you actually need duplicates removed.
+video:
+  why:
+    - show: "Tell me this customer's story"
+      say: "A support agent has a customer on the line. She wants to see everything that happened, in order. Ordered this. Returned that. Ordered again. But orders live in one table, and returns live in another."
+    - show: "Not beside. On top."
+      say: "Your first thought might be a join. But a join puts things side by side, and pairs every order with every return. We don't want pairs. We want one list, one thing under another."
+  how:
+    - show: "Stack them like papers"
+      say: "So we stack them, like two piles of paper made into one. That's union all. Both sides need the same number of columns, with the same kind of thing in each."
+      code: |
+        SELECT ordered_at AS at, 'order' AS what FROM orders
+        UNION ALL
+        SELECT returned_at, 'return' FROM returns
+        ORDER BY at
+    - show: "It matches by position"
+      say: "Now, it doesn't read your column names. First goes with first, second with second. Swap two by mistake, and if they happen to be the same type, it'll cheerfully stack prices under quantities."
+    - show: "With or without all"
+      say: "And about that word all. Without it, the database also hunts for identical rows and deletes them. That's extra work, and sometimes those repeats were real."
+  recap:
+    - show: "Start with union all"
+      say: "So make union all your default. Only drop the all when you actually want duplicates gone."
 ---
 ## Why
 

@@ -23,6 +23,8 @@ reasoning:
       If any server must be able to handle any request, no server may keep anything important only to itself.
 video:
   why:
+    - show: "One till, long queue"
+      say: "It's Diwali week, the supermarket's packed, and there's one till open. You can hire the fastest cashier in the country, or you can open ten tills. And the person at the door who says, till number four, please? That's a load balancer."
     - show: "One server is not enough"
       say: "One server eventually runs out of room. And when it restarts for an update, the whole product is down. You need more than one."
   how:
@@ -32,11 +34,15 @@ video:
       say: "A load balancer sits in front, spreads requests across servers, and stops sending traffic to any server that fails its health check."
     - show: "Stateless servers"
       say: "But it only works if servers are interchangeable. Keep sessions in Redis, files in object storage, data in the database. Otherwise users get logged out whenever a request lands on a different server."
+    - show: "Any till will do"
+      say: "But it only works if any till will do. Suppose your basket was locked inside till four, and till four closes. You're stuck. So don't leave anything at the till."
   recap:
     - show: "Interchangeable servers"
-      say: "So remember. To scale out, any server must be able to handle any request."
+      say: "To scale out, any server must be able to handle any request."
     - show: "State lives in shared stores"
       say: "And that means no server keeps anything important only to itself."
+    - show: "Turn one off"
+      say: "A good test is to turn one server off, on purpose, on a quiet afternoon. If no customer notices, you did it right."
 ---
 ## Why
 

@@ -67,6 +67,24 @@ reasoning:
         why: They can; the issue is the time zone of the comparison.
     takeaway: |
       "Which day?" depends on **whose clock**. Convert timestamps with `AT TIME ZONE` before taking the date.
+video:
+  why:
+    - show: "When does your day end?"
+      say: "Quick puzzle. A customer in Pune places an order at five in the morning on the first of April. The server's clock runs on universal time, where it's still the evening of the thirty first of March. So is that a March order, or an April order?"
+    - show: "Your finance team has an opinion"
+      say: "The database will happily say March. Your finance team will say April. And month end numbers that don't match are nobody's idea of fun."
+  how:
+    - show: "Chop time into buckets"
+      say: "Let's start with the easy part. Date trunc takes a timestamp and chops it down. To the day, the week, the month. That's how you get orders per month from exact times."
+      code: |
+        date_trunc('month', ordered_at)
+    - show: "Convert first, then chop"
+      say: "But chop at the right place. First convert the time to India's clock, and only then cut it into days. If you cut first, you've already lost the information you needed."
+      code: |
+        (ordered_at AT TIME ZONE 'Asia/Kolkata')::date
+  recap:
+    - show: "Whose day is it?"
+      say: "So whenever someone says today, or this month, quietly ask yourself: on whose clock? It's a tiny question, and it explains a surprising number of arguments between dashboards."
 ---
 ## Why
 
@@ -96,8 +114,10 @@ Tools:
 type: steps
 steps:
   - caption: "Postgres stores ordered_at as one exact moment, shown here in UTC."
+    say: "Postgres remembers one exact moment, and here it's shown in universal time."
     tables: [{name: orders, cols: [id, ordered_at (UTC)], rows: [[1, "2024-08-14 08:15"], [2, "2024-08-14 20:00"], [3, "2024-08-15 03:40"]]}]
   - caption: "Which date is it? Depends on the clock. At 20:00 UTC it is already 15 August in India (UTC+5:30)."
+    say: "But look at the clock in India. It's already gone past midnight. Same moment, different date."
     tables: [{name: orders, cols: [id, "date in UTC", "date in India"], rows: [[1, "2024-08-14", "2024-08-14"], [2, "2024-08-14", "2024-08-15"], [3, "2024-08-15", "2024-08-15"]], highlight: [1]}]
 ```
 

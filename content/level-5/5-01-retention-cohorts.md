@@ -108,6 +108,22 @@ reasoning:
         why: Speed doesn't change the number.
     takeaway: |
       Before reading a cohort cell, ask: **has this cohort lived that long?**
+video:
+  why:
+    - show: "Engagement is up. Is it?"
+      say: "The CEO says, engagement is up, look at the chart. And it is. More active users every month. But you've got a small uneasy feeling. What if more people are joining, and more people are leaving too?"
+    - show: "A leaky bucket"
+      say: "Think of a bucket with a hole in it. If you pour faster, the water still rises. But that doesn't mean you fixed the hole. To see the hole, you have to follow one jug of water, and see how much is left."
+  how:
+    - show: "Follow one class at a time"
+      say: "So we group people by the month they joined. The January class. The February class. Then for each class we ask: one month later, how many are still here? Two months later?"
+    - show: "Read down, then across"
+      say: "Read across, and you see how one class fades. Read down, and you see if newer classes are doing better than older ones. That second one is the question your investors really care about."
+    - show: "They haven't had time yet"
+      say: "Be careful with the newest class. If they joined last week, their three month number is zero. Not because they left. Because three months haven't happened. Leave those cells empty, or you'll frighten everyone."
+  recap:
+    - show: "Size the class once"
+      say: "And always divide by how many people were in the class to begin with. Fix that number on day one, and never let it move."
 ---
 ## Why
 
@@ -135,10 +151,13 @@ Three building blocks, each a CTE:
 type: steps
 steps:
   - caption: "Step 1: give every user a cohort, the month they signed up."
+    say: "First, everyone gets a label. The month they joined. It never changes after that."
     tables: [{name: users, cols: [user, cohort], rows: [[u1, Jan], [u2, Jan], [u3, Jan], [u4, Feb], [u5, Feb]]}]
   - caption: "Step 2: the months each user was active (logged in at least once)."
+    say: "Next, we note the months when each person actually showed up."
     tables: [{name: active months, cols: [user, month], rows: [[u1, Feb], [u1, Mar], [u2, Feb], [u4, Mar], [u4, Apr], [u5, Mar]]}]
   - caption: "Step 3: count active users k months after their cohort. Read across a row to watch a cohort decay."
+    say: "And then we count. Read across a row, and you can watch that group slowly fade."
     tables: [{name: retention, cols: [cohort, users, m1, m2], rows: [[Jan, 3, 2, 1], [Feb, 2, 2, 1]], highlight: [0, 1]}]
 ```
 

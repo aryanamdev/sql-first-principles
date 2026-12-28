@@ -88,6 +88,24 @@ reasoning:
         why: "Precision isn't the issue; the two rows genuinely share a timestamp, and the frame treats them as one step."
     takeaway: |
       Running totals need a **unique** order: add the id as a tie-breaker.
+video:
+  why:
+    - show: "Your bank passbook"
+      say: "Open your bank statement. Every line has an amount, and next to it, a balance. Now, where does that balance come from? It's everything that came before, all added up, plus this line."
+  how:
+    - show: "A sum that remembers"
+      say: "And you already have the tools. A sum, with over, and an order. As soon as you add the order, the sum stops being one big total. It becomes a running one. It grows, line by line."
+      code: |
+        sum(amount) OVER (
+          PARTITION BY account_id
+          ORDER BY posted_at, id)
+    - show: "One passbook per person"
+      say: "Partition by the account, so that everyone gets their own passbook, starting from zero. Forget that, and you're adding my salary to your balance. Which, honestly, I'd be fine with."
+    - show: "Two at the same second"
+      say: "Watch out for ties again. If two transactions happen at the very same moment, the database adds both at once, and both lines show the same balance. Add the id to the order, and they line up one after the other."
+  recap:
+    - show: "Don't store what you can work out"
+      say: "So notice that nobody had to save the balance anywhere. You keep the list of what happened, and the balance is just a way of looking at it."
 ---
 ## Why
 

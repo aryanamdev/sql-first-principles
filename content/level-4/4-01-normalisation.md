@@ -81,6 +81,22 @@ reasoning:
         why: "It decides whether historical revenue stays correct, so it matters a lot."
     takeaway: |
       Ask of each column: *one fact about this key, or a snapshot taken at the time of an event?* Snapshots belong on the event.
+video:
+  why:
+    - show: "Which address is the real one?"
+      say: "Before ShopKart had a proper database, it had one enormous sheet. Every line of every order had the customer's name, email and city copied onto it. Then a customer moved. Someone updated a few of the lines. So, where does she live now?"
+    - show: "Copies always drift apart"
+      say: "You can't tell. Nobody can. And it's not that someone was careless. If the same fact is written in fifty places, then one day, two of those places will disagree. It's only a matter of time."
+  how:
+    - show: "Write each fact once"
+      say: "So the idea is almost too simple. Write every fact in exactly one place. A customer's city belongs to the customer, so it goes in the customers table. The order just points at her."
+    - show: "Ask what the fact is about"
+      say: "When you're not sure where something goes, ask: what is this a fact about? The city is about the customer. The order date is about the order. The quantity is about one item in one order. Each of those is a table."
+    - show: "When a copy isn't a copy"
+      say: "Now, here's a twist. The price inside an order looks like a copy of the product's price. It isn't. It's the price she paid, on that day. If the product gets more expensive tomorrow, her old bill mustn't change. So that one stays."
+  recap:
+    - show: "One fact, one home"
+      say: "So before you design a table, say the facts out loud, one sentence each. If you're saying the same sentence twice, you've found the problem."
 ---
 ## Why
 
@@ -100,10 +116,13 @@ Before ShopKart had a database, it had this export: one row per order line, with
 type: steps
 steps:
   - caption: "The export copies the customer's city into every order line."
+    say: "In this old export, the city is copied onto every line."
     tables: [{name: legacy_order_export, cols: [order_id, customer_email, customer_city], rows: [[3, arjun@…, Kolkata], [6, arjun@…, Kolkata], [9, arjun@…, Kolkata]]}]
   - caption: "Someone fixes the city in one row only. Now the data contradicts itself: which city is true?"
+    say: "Somebody fixes one of them. Just one. And now, which city is right? The data can't tell you."
     tables: [{name: legacy_order_export, cols: [order_id, customer_email, customer_city], rows: [[3, arjun@…, Kolkata], [6, arjun@…, Navi Mumbai], [9, arjun@…, Kolkata]], highlight: [1]}]
   - caption: "Normalised: the city lives in ONE row of customers; orders only point to the customer. It can't disagree with itself."
+    say: "Here we've written the city down once, with the customer. The orders just point to it. Now there's nothing left to disagree."
     tables:
       - {name: customers, cols: [email, city], rows: [[arjun@…, Navi Mumbai]], highlight: [0]}
       - {name: orders, cols: [id, customer_email], rows: [[3, arjun@…], [6, arjun@…], [9, arjun@…]]}

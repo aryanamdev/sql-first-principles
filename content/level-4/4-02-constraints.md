@@ -77,6 +77,26 @@ reasoning:
         why: "For up to a day, wrong data is visible and acted on, and \"fixing\" it guesses what the value should have been."
     takeaway: |
       Rules that must always hold belong in **constraints**. App checks are for user experience; constraints are for truth.
+video:
+  why:
+    - show: "How did that get in here?"
+      say: "For three levels now, you've been cleaning. Cities spelled five ways. Double payments. The same person twice. And you've probably wondered, how did all this get in? Simple. Nobody stopped it."
+  how:
+    - show: "A guard at the gate"
+      say: "You can clean in every query, forever. Or you can put a guard at the gate, once. That's what a constraint is. A rule the database checks on every write, no matter who's writing."
+    - show: "Four guards you'll use all the time"
+      say: "Not null says, this can't be blank. Unique says, no repeats. Check says, this has to make sense, like a price that's not negative. And a foreign key says, you can't point at something that doesn't exist."
+      code: |
+        price numeric NOT NULL CHECK (price >= 0),
+        email text UNIQUE,
+        customer_id int REFERENCES customers(id)
+    - show: "Why not check it in the app?"
+      say: "People say, but our app already checks this. Good, keep that. But then there's a script someone runs at night, and an import, and a new app next year. They all go through the database. So that's where the rule belongs."
+    - show: "Old data first"
+      say: "If you add a rule to a table that already has bad rows, Postgres refuses. That's helpful, actually. Go and find those rows, fix them, and then add the rule."
+  recap:
+    - show: "An error today is a gift"
+      say: "A rejected write is annoying for a minute. A wrong number in the board report is annoying for a year. Take the error."
 ---
 ## Why
 
@@ -101,8 +121,10 @@ A **constraint** is a rule attached to a table. Postgres checks it on every INSE
 type: steps
 steps:
   - caption: "Three updates arrive. A CHECK (stock >= 0) rule sits on the table."
+    say: "Three changes are waiting to come in. And at the gate, there's one simple rule. Stock can't go below zero."
     tables: [{name: incoming writes, cols: [product, "new stock"], rows: [[Yoga Mat, 12], [Cricket Bat, -1], [Sunglasses, 0]]}]
   - caption: "Every write is checked against the rule. The one that breaks it is rejected; the others go through."
+    say: "Two of them are fine. The third one breaks the rule, and it's turned away before it can do any harm."
     tables:
       - {name: incoming writes, cols: [product, "new stock"], rows: [[Yoga Mat, 12], [Cricket Bat, -1], [Sunglasses, 0]], highlight: [0, 2], drop: [1]}
       - {name: products, cols: [name, stock], rows: [[Yoga Mat, 12], [Cricket Bat, 30], [Sunglasses, 0]], highlight: [0, 2]}

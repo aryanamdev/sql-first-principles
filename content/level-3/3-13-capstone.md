@@ -90,6 +90,20 @@ reasoning:
         why: Look at the list; the duplicates differ only in case and trailing slashes.
     takeaway: |
       **Explore the grouping key first.** Dirty keys silently split groups.
+video:
+  why:
+    - show: "What happened on the eighth of March?"
+      say: "On the eighth of March, checkout broke for about ninety minutes. Customers kept pressing pay, again and again, which only made it worse. Now it's the morning after, and you're writing the part of the report with the numbers."
+  how:
+    - show: "No blame, just facts"
+      say: "A good incident report isn't about whose fault it was. It's about what happened, when, and how big it was. So be calm, be exact, and say what you don't know."
+    - show: "One step at a time"
+      say: "You'll want named steps here. Clean the data first. Then bucket it by time. Then compare. If you try to do it all in one go, you'll lose track of which part is wrong."
+    - show: "The usual suspects"
+      say: "And check for old friends. The same page written four different ways. A percentage that came out as zero because of whole numbers. A top three where two were tied."
+  recap:
+    - show: "Someone will act on this"
+      say: "People will decide what to fix because of your numbers. So check them against something simple. If your total for the day doesn't match a plain count, keep digging."
 ---
 ## The scenario
 

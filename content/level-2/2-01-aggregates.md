@@ -65,6 +65,22 @@ reasoning:
         why: "They differ whenever there are NULLs, because the denominators differ."
     takeaway: |
       Before aggregating a nullable column, decide what **unknown** means for this question: excluded (`avg(x)`) or zero (`avg(coalesce(x, 0))`).
+video:
+  why:
+    - show: "She doesn't want fifteen hundred rows"
+      say: "The CEO walks past your desk and asks, how many orders do we have? You're not going to hand her a list. She wants one number, and she wants it before the lift arrives."
+  how:
+    - show: "Many rows in, one row out"
+      say: "So we need something that squashes. Count, sum, average, smallest, biggest. Each one takes a whole pile of rows, and presses them down into a single answer."
+      code: |
+        SELECT count(*), avg(price) FROM products;
+    - show: "Counting people, or counting emails?"
+      say: "Now here's a subtle one. Count star counts rows. Count email counts only the rows that have an email. So if eleven customers never gave you one, those two numbers will differ by eleven. Neither is wrong. They're answers to different questions."
+    - show: "Averages skip the blanks"
+      say: "Average does the same thing. It ignores nulls completely. Think of a class where three students were absent for the test. Do you average over everyone, or only those who wrote it? The database picks the second one. Make sure that's what you meant."
+  recap:
+    - show: "Say the question precisely"
+      say: "So before you count anything, finish this sentence. I'm counting how many, what, exactly? If you can finish it clearly, the query almost writes itself."
 ---
 ## Why
 
@@ -89,8 +105,10 @@ An **aggregate function** takes a whole column of values and returns **one** val
 type: steps
 steps:
   - caption: "Four trips go into the funnel. One was cancelled, so its fare is NULL."
+    say: "Four trips go in. One was cancelled, so it doesn't have a fare."
     tables: [{name: trips, cols: [id, fare], rows: [[1, 180], [2, 240], [3, null], [4, 300]]}]
   - caption: "Each aggregate squashes all of them into ONE value. count(*) counts rows; count(fare), sum and avg skip the NULL."
+    say: "And each function presses them into one answer. The count sees four rows. The average only looks at the three that have a fare."
     tables:
       - {name: trips, cols: [id, fare], rows: [[1, 180], [2, 240], [3, null], [4, 300]], dim: [0, 1, 2, 3]}
       - {name: result, cols: ["count(*)", "count(fare)", "sum(fare)", "avg(fare)"], rows: [[4, 3, 720, 240]]}

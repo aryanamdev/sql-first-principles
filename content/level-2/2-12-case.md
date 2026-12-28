@@ -92,6 +92,24 @@ reasoning:
         why: DISTINCT only removes duplicates of labels that were produced; 'short' was never produced.
     takeaway: |
       In CASE, **order matters**: narrowest condition first.
+video:
+  why:
+    - show: "People don't think in kilometres"
+      say: "The database says seven point three kilometres. The pricing team says, is that a short trip or a medium one? People think in labels. Databases store numbers. Somebody has to translate, and that's you."
+  how:
+    - show: "If this, then that"
+      say: "So we use case. It's just how you'd explain it to a friend. If it's under five, call it short. If it's under fifteen, call it medium. Otherwise, call it long."
+      code: |
+        CASE WHEN distance_km < 5  THEN 'short'
+             WHEN distance_km < 15 THEN 'medium'
+             ELSE 'long' END
+    - show: "It stops at the first yes"
+      say: "And it reads from the top, and stops at the first yes. So order matters a lot. Put under fifteen first, and every short trip gets called medium, because five is also under fifteen. The second line never even gets looked at."
+    - show: "Don't forget the rest"
+      say: "And what if nothing matches, and you didn't write an else? You get a null. Quietly. So always write the else, even if you're certain it'll never be needed."
+  recap:
+    - show: "Strictest first"
+      say: "Put your narrowest rule at the top, your catch all at the bottom, and test one value right on each border."
 ---
 ## Why
 
@@ -115,8 +133,10 @@ It's an **expression**: it produces one value per row, just like `price * 2` doe
 type: steps
 steps:
   - caption: "Each trip has an exact distance…"
+    say: "Every trip has its exact distance. Precise, but not very friendly."
     tables: [{name: trips, cols: [id, distance_km], rows: [[1, 3.2], [2, 9.0], [3, 18.5], [4, 4.9], [5, 15.0]]}]
   - caption: "…CASE checks the branches top to bottom and writes a label into a new column. First true branch wins."
+    say: "For each one, case goes down the list, and stops at the first line that's true. And that's the label it gets."
     tables: [{name: result, cols: [id, distance_km, band], rows: [[1, 3.2, short], [2, 9.0, medium], [3, 18.5, long], [4, 4.9, short], [5, 15.0, long]], highlight: [0, 3]}]
 ```
 

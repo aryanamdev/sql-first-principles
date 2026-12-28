@@ -23,6 +23,8 @@ reasoning:
       For money, keep the full history and derive the balance from it. You can always rebuild a number; you can't rebuild a lost history.
 video:
   why:
+    - show: "A pencil and a pen"
+      say: "Shopkeepers used to write their accounts in ink, never in pencil. If they made a mistake, they didn't rub it out. They wrote another line underneath, to correct it. There was a very good reason for that, and we're going to copy them."
     - show: "Where mistakes cost money"
       say: "In a payments system, a cache that's a few seconds stale isn't a small bug. A wrong balance lets someone spend money twice. Correctness comes before speed."
   how:
@@ -35,11 +37,15 @@ video:
       say: "Each transfer runs in one database transaction. Lock the payer's balance, check it, write both entries, commit. All or nothing. Amounts in paise, as whole numbers."
     - show: "Keys, states, reconciliation"
       say: "Add idempotency keys so retries can't pay twice. Keep bank top-ups pending until the bank confirms. And every day, compare your ledger with the bank's report, to catch what code alone can't."
+    - show: "Money doesn't appear"
+      say: "Here's a lovely check you get for free. Every rupee that arrives somewhere has left somewhere else. So add up the entire ledger, and you should get zero. If you don't, stop everything and find out why."
   recap:
     - show: "Keep the history"
-      say: "So remember. Keep the full history of money, and derive balances from it."
+      say: "Keep the full history of money, and derive balances from it."
     - show: "Consistency over availability"
       say: "And if you can't confirm a payment, refuse it. Users forgive try again far more easily than a wrong balance."
+    - show: "Use ink"
+      say: "So with money, use ink. Never edit, never delete. Just write the next line."
 ---
 ## Why
 

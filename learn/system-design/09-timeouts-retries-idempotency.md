@@ -23,6 +23,8 @@ reasoning:
       If an operation must happen exactly once, make repeating it harmless. Retries are only safe on idempotent operations.
 video:
   why:
+    - show: "Did my message go through?"
+      say: "You text a friend, I've sent you the money. No reply. Did she get it? Is her phone off? Did she read it, and forget to answer? From where you're standing, those all look exactly the same. That's the network, all day long."
     - show: "The third outcome"
       say: "On one computer, a call either works or crashes. Over a network there's a third outcome, and it's the dangerous one. You don't know. The request might have succeeded, and the reply got lost."
   how:
@@ -35,11 +37,15 @@ video:
       code: |
         POST /payments  Idempotency-Key: 7f3a...
         seen before? → return saved result
+    - show: "Pressing the lift button"
+      say: "Think of the button for a lift. You can press it once, or eleven times. One lift comes. That's what we want. An operation where asking twice does no more than asking once."
   recap:
     - show: "Plan for not knowing"
-      say: "So remember. Every network call can be slow, fail, or succeed silently."
+      say: "Every network call can be slow, fail, or succeed silently."
     - show: "Make repeats harmless"
       say: "And retries are only safe when repeating an operation does no harm."
+    - show: "What if this runs twice?"
+      say: "So put this on a sticky note above your desk. What if this runs twice? If the answer makes you nervous, you've found your next task."
 ---
 ## Why
 

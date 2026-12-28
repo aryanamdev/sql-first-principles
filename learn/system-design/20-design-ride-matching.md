@@ -23,6 +23,8 @@ reasoning:
       For location queries, index space so a search only looks nearby.
 video:
   why:
+    - show: "Rain, seven in the evening"
+      say: "It's raining, it's seven in the evening, and everyone in the city wants an auto at the same moment. You press the button. Somewhere, something has to pick one driver out of thousands, just for you, in about two seconds."
     - show: "Match a request to someone nearby"
       say: "Ride apps, food delivery and quick commerce share one core problem. Match a request to the best nearby worker, in seconds, while everyone keeps moving."
   how:
@@ -35,11 +37,15 @@ video:
         → a few hundred drivers, not 200,000
     - show: "Assign atomically"
       say: "Assigning a driver must be atomic. Set busy, only if currently available. Otherwise two riders can be matched to the same car."
+    - show: "Nearest isn't always nearest"
+      say: "And the closest car on the map might be on the other side of a river. So a distance in a straight line is only the first guess. You shortlist a few that way, and then check the real driving time."
   recap:
     - show: "Index space"
-      say: "So remember. For location queries, index space so a search only looks nearby."
+      say: "For location queries, index space so a search only looks nearby."
     - show: "Fast data, durable trips"
       say: "And keep fast-changing locations in memory, while trips and payments stay durable and consistent."
+    - show: "It's the same puzzle everywhere"
+      say: "Once you've seen it here, you'll see it everywhere. Food orders, ambulances, even a teacher picking who answers next. Look nearby, choose one, and make sure nobody else chose the same."
 ---
 ## Why
 

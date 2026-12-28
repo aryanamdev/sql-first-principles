@@ -23,6 +23,8 @@ reasoning:
       Ordering needs one authority. Use per-conversation sequence numbers assigned by the server.
 video:
   why:
+    - show: "Two grey ticks"
+      say: "One tick, two ticks, blue ticks. You've looked at those a thousand times, and probably read far too much into them. But each one is the system telling you something quite precise about where your message has got to."
     - show: "Simple looking, hard underneath"
       say: "Chat looks simple. But it needs real-time delivery, millions of open connections, consistent ordering, offline users, and several devices per person."
   how:
@@ -34,11 +36,15 @@ video:
         conversation 42: #1481, #1482, #1483
     - show: "Catch up after offline"
       say: "Offline members get a push notification. When they reconnect, they say: my last message was fourteen eighty two. The server sends everything after it. Nothing lost, nothing doubled."
+    - show: "What a tick really means"
+      say: "One tick, the server has it safely. Two ticks, her phone has it. Blue, she's seen it. Three different facts, and three little messages coming back the other way. Nothing is assumed."
   recap:
     - show: "One authority for order"
-      say: "So remember. Order messages with server-assigned sequence numbers per conversation, never phone clocks."
+      say: "Order messages with server-assigned sequence numbers per conversation, never phone clocks."
     - show: "Durable first"
       say: "And store every message durably before delivering it."
+    - show: "Whose clock is it?"
+      say: "And if you remember one trap, make it this. Never sort messages by the phone's own clock. Somebody's phone thinks it's last Tuesday."
 ---
 ## Why
 

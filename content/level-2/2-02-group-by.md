@@ -73,6 +73,21 @@ reasoning:
         why: "Foreign keys are ordinary columns; the rule is the same for every column."
     takeaway: |
       Every selected column is either **grouped** (it defines the bucket) or **aggregated** (it summarises the bucket).
+video:
+  why:
+    - show: "How many, for each?"
+      say: "One number for the whole company is nice. But listen to how people really ask. How many orders per status? How much revenue per city? That little word per is the clue. It means they want a pile for each."
+  how:
+    - show: "Sort the laundry, then count"
+      say: "And that's all group by is. You're sorting laundry. Whites here, colours there, and then you count each pile. You tell the database which column decides the pile, and what to count inside it."
+      code: |
+        SELECT status, count(*) FROM orders
+        GROUP BY status;
+    - show: "Which customer should it show?"
+      say: "Now the error everybody meets in their first week. You group by status, and you also ask for the customer id. But the delivered pile has hundreds of customers in it, and you get one line for that pile. Which customer should go there? There's no sensible answer, so Postgres refuses."
+  recap:
+    - show: "Grouped or squashed"
+      say: "So the rule isn't something to memorise, it's just common sense. Every column you show is either what made the pile, or something calculated from the pile. There's no third option."
 ---
 ## Why
 

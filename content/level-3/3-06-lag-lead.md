@@ -92,6 +92,24 @@ reasoning:
         why: lag never looks at values; it just steps back one row.
     takeaway: |
       "Previous row" isn't "previous period". **Fill gaps** before using lag/lead on time series.
+video:
+  why:
+    - show: "Compared to when?"
+      say: "Your manager looks at a number and asks, is that good? And you can't answer, because one number on its own means nothing. Two hundred signups. Last month was a hundred? Brilliant. Last month was four hundred? We have a problem."
+    - show: "A row can't see its neighbour"
+      say: "But a row in a table lives alone. It has no idea what the row before it looks like. So we have to give it a way to glance sideways."
+  how:
+    - show: "Lag looks back, lead looks ahead"
+      say: "That's what these two do. Lag looks at the row behind. Lead looks at the row in front. You decide what the order is, usually time."
+      code: |
+        signups - lag(signups) OVER (ORDER BY month)
+    - show: "The first one has nobody"
+      say: "And the very first row looks back and sees nothing, so it gets null. That's right, and that's honest. Don't turn it into a zero, or it'll look like you grew from nothing."
+    - show: "Previous row isn't previous month"
+      say: "Now, here's what goes wrong in real life. If nobody signed up in March, there's no March row. So April looks back and sees February, and you report two months of change as one. Fill in the missing months first."
+  recap:
+    - show: "Change is the story"
+      say: "So once you have a trend, use lag. The number tells people where they are. The change tells them where they're going."
 ---
 ## Why
 

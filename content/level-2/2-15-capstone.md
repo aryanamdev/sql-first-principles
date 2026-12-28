@@ -82,6 +82,20 @@ reasoning:
         why: They describe different things and give different answers.
     takeaway: |
       Before joining, ask which column **means** what the question asks. Similar names can be different facts.
+video:
+  why:
+    - show: "The quarterly review"
+      say: "It's the end of the quarter at ZipRide, and four teams need numbers for a deck that goes to the top. This one's on you. And I think you're more ready than you feel."
+  how:
+    - show: "Where does each fact live?"
+      say: "Start by asking where things live. The city isn't on the trip, it's on the zone. The vehicle isn't on the trip either, it's on the driver. Draw it on paper if that helps. I still do."
+    - show: "Then guess the row count"
+      say: "Before you run a join, guess how many rows should come back. If you expected four thousand and you got four thousand three hundred, stop. Something matched twice, and every total after that will be wrong."
+    - show: "Easy answers deserve a second look"
+      say: "And if one of these feels too easy, go looking for what you missed. A left join that quietly became an inner one. An average that skipped the blanks."
+  recap:
+    - show: "Send it like you mean it"
+      say: "When you're done, imagine the CFO asking, are you sure? If you can explain how you checked, you're done. If you can't, you're nearly done."
 ---
 ## The scenario
 

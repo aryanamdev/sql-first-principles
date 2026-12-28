@@ -91,6 +91,28 @@ reasoning:
         why: It visits whatever the recursive step returns, as many times as it returns it.
     takeaway: |
       Every recursive query needs a **guaranteed stop**: a depth limit or a visited-path check.
+video:
+  why:
+    - show: "Who works for her?"
+      say: "HR wants everyone in the CTO's organisation. Her direct reports are easy, that's one join. Their reports, another join. And theirs? How deep does it go? You don't know. And that's the problem."
+    - show: "A table that points at itself"
+      say: "You've seen this shape before. Folders inside folders. Replies to replies. A family tree. Each row points at another row in the same table, and nobody tells you when it stops."
+  how:
+    - show: "Start somewhere, then repeat"
+      say: "So think about how you'd do it by hand. Write down the CTO. Now find everyone who reports to a name on your list, and add them. Then do it again. And keep going until a round adds nobody new. That's it. That's the whole idea."
+      code: |
+        WITH RECURSIVE team AS (
+          SELECT id, name FROM employees WHERE id = 1
+          UNION ALL
+          SELECT e.id, e.name FROM employees e
+          JOIN team t ON e.manager_id = t.id
+        )
+        SELECT * FROM team;
+    - show: "Going round in circles"
+      say: "But what if the data is broken, and two people are each marked as the other's manager? Then you go round and round, forever. So put in a safety net. Count the levels as you go, and stop at, say, twenty."
+  recap:
+    - show: "First row, next row, stop"
+      say: "So whenever you see one of these, look for three things. Where does it start? How does it take the next step? And what makes it stop?"
 ---
 ## Why
 
@@ -118,12 +140,16 @@ The result is all rounds stacked.
 type: steps
 steps:
   - caption: "Anchor: Asha's direct reports."
+    say: "We begin with the people who report directly to Asha. That's our starting point."
     tables: [{name: team, cols: [name, reports_to], rows: [[Sameer, Asha], [Pooja, Asha]], highlight: [0, 1]}]
   - caption: "Round 1: whoever reports to someone found so far."
+    say: "Now we look for anyone who reports to somebody already on the list."
     tables: [{name: team, cols: [name, reports_to], rows: [[Sameer, Asha], [Pooja, Asha], [Rahul, Sameer], [Sneha, Sameer], [Vikram, Sameer], [Neha, Pooja], [Arjun, Pooja]], highlight: [2, 3, 4, 5, 6]}]
   - caption: "Round 2: one more layer."
+    say: "And once more. One layer deeper."
     tables: [{name: team, cols: [name, reports_to], rows: [[Sameer, Asha], [Pooja, Asha], [Rahul, Sameer], [Sneha, Sameer], [Vikram, Sameer], [Neha, Pooja], [Arjun, Pooja], [Nikhil, Neha]], highlight: [7]}]
   - caption: "Round 3 finds nobody new, so the recursion stops. All rounds together are the result."
+    say: "And this time we find nobody new. So we stop. Everyone we collected along the way is the answer."
     tables: [{name: team, cols: [name, reports_to], rows: [[Sameer, Asha], [Pooja, Asha], [Rahul, Sameer], [Sneha, Sameer], [Vikram, Sameer], [Neha, Pooja], [Arjun, Pooja], [Nikhil, Neha]]}]
 ```
 

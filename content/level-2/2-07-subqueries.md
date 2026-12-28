@@ -68,6 +68,22 @@ reasoning:
         why: Any function works inside a subquery.
     takeaway: |
       Use `=` with a subquery only when it can **never** return more than one row. Otherwise use **IN**.
+video:
+  why:
+    - show: "More than average, please"
+      say: "Which of our products cost more than average? Sounds easy. But hold on. To answer it, you first need the average. That's a question sitting inside another question."
+    - show: "Don't copy the number"
+      say: "You could run one query, get the average, and type that number into a second query. And it would be right, until someone changes a price tomorrow. Then you've got yesterday's number baked into today's report."
+  how:
+    - show: "Let the database fetch it"
+      say: "So put the first question inside the second, in brackets. The database works out the inside first, gets one number, and drops it into place. Always fresh."
+      code: |
+        WHERE price > (SELECT avg(price) FROM products)
+    - show: "One, or many?"
+      say: "You do need to know how many answers the inside gives back. If you say equals, it has to be exactly one. Ask for a customer id equal to everyone living in Delhi, and Postgres stops you, because that's not one customer. For a list, say in."
+  recap:
+    - show: "Read it from the inside"
+      say: "When you meet one of these in someone else's code, don't read it top to bottom. Find the innermost brackets, work out what they give, and then move outwards."
 ---
 ## Why
 
@@ -87,12 +103,15 @@ WHERE price > 1953.17
 type: steps
 steps:
   - caption: "1. The inner query runs first: SELECT avg(price) FROM products."
+    say: "The inside goes first. What's the average price?"
     tables: [{name: inner query, cols: ["avg(price)"], rows: [[1953.17]]}]
   - caption: "2. Its single value is plugged into the outer query: WHERE price > 1953.17."
+    say: "That one number gets dropped into the outer query, as if you'd typed it yourself."
     tables:
       - {name: inner query, cols: ["avg(price)"], rows: [[1953.17]], highlight: [0]}
       - {name: products, cols: [name, price], rows: [[Smartwatch, 5999], [Notebook Pack, 349], [Running Shoes, 3999], [Yoga Mat, 799], [Denim Jacket, 2999]]}
   - caption: "3. Rows above the average are kept."
+    say: "And now it's just an ordinary filter. Anything above the average stays."
     tables:
       - {name: inner query, cols: ["avg(price)"], rows: [[1953.17]]}
       - {name: products, cols: [name, price], rows: [[Smartwatch, 5999], [Notebook Pack, 349], [Running Shoes, 3999], [Yoga Mat, 799], [Denim Jacket, 2999]], highlight: [0, 2, 4], drop: [1, 3]}

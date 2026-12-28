@@ -27,7 +27,7 @@ export type Reasoning = {
 }
 
 /** One beat of a lesson video: short text on screen, a conversational line spoken over it. */
-export type Beat = { show: string; say: string; code?: string }
+export type Beat = { show: string; say: string; code?: string; points?: string[] } // points appear one by one as the line is spoken
 export type VideoScript = { why: Beat[]; how?: Beat[]; recap?: Beat[] }
 
 export type Lesson = {

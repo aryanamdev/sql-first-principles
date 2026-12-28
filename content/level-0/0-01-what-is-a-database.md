@@ -67,11 +67,15 @@ video:
       code: SELECT * FROM products;
     - show: "Describe the result, not the steps"
       say: "Notice what you didn't say. No loops, no step by step instructions. You describe the result you want, and the database figures out how to get it. That idea runs through all of SQL."
+    - show: "Try saying it out loud"
+      say: "So let's read that line the way you'd say it. From the products, show me everything. If you can say it, you're most of the way to writing it."
   recap:
     - show: "A database protects data"
-      say: "So, remember. A database enforces rules on every write, so bad data never gets in."
+      say: "A database enforces rules on every write, so bad data never gets in."
     - show: "And answers questions"
       say: "And it answers questions in SQL, where you describe what you want, not how to find it."
+    - show: "You've already started"
+      say: "And that's it. You've read your first query. It wasn't so bad, was it?"
 ---
 ## Why
 
@@ -101,12 +105,15 @@ SQL is **declarative**: you describe the result you want, not the steps to get i
 type: steps
 steps:
   - caption: "A spreadsheet accepts anything. One typo, 'two' in a number column, and every total after it breaks."
+    say: "Here's our spreadsheet, and it accepts absolutely anything. Someone types a word where a number should be, and every total after that is quietly wrong."
     tables: [{name: orders sheet, cols: [order, customer, city, quantity], rows: [[101, Asha, Pune, 2], [102, Dev, Delhi, two], [103, Asha, pune, 1]], highlight: [1, 2]}]
   - caption: "A database splits facts into tables and enforces types: the bad row is rejected at the door."
+    say: "A database won't let that happen. Everything has its own table, and the bad row gets turned away at the door."
     tables:
       - {name: customers, cols: [id, name, city], rows: [[7, Asha, Pune], [9, Dev, Delhi]]}
       - {name: orders, cols: [id, customer_id, quantity], rows: [[101, 7, 2], [102, 9, two], [103, 7, 1]], drop: [1]}
   - caption: "Then you ask a question in SQL and the database does the work: how many items did Asha order? 3."
+    say: "And then you just ask. How many items did Asha order? And back comes the answer. Three."
     tables: [{name: answer, cols: ["sum(quantity)"], rows: [[3]], highlight: [0]}]
 ```
 

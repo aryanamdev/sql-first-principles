@@ -97,6 +97,28 @@ reasoning:
         why: "No temporary table is created for a normal CTE; it's part of the same query plan."
     takeaway: |
       Use CTEs for **clarity**: name each step of the logic. Don't assume they change speed; check the plan.
+video:
+  why:
+    - show: "Reading it inside out"
+      say: "You open a query a colleague wrote last year. There are brackets inside brackets inside brackets. To understand it, you have to find the middle and crawl outwards. By the time you reach the end, you've forgotten the start."
+    - show: "Nobody explains things that way"
+      say: "And nobody talks like that. If you explained it to me, you'd say: first, I add up what each account paid. Then, I find the average. Then, I compare them. First, then, then."
+  how:
+    - show: "Give every step a name"
+      say: "So SQL lets you write it that way too. You write with, give your first step a name, and put the query in brackets. Then the next step can use that name as if it were a real table."
+      code: |
+        WITH paid AS (
+          SELECT account_id, sum(amount) AS total
+          FROM invoices GROUP BY account_id
+        )
+        SELECT avg(total) FROM paid;
+    - show: "Check one step at a time"
+      say: "And here's why I love them. When the final number looks wrong, you don't stare at the whole thing. You select from the first step, look at it, then the second. You find the broken step in a minute."
+    - show: "Gone when the query ends"
+      say: "Just know that these names vanish the moment the query finishes. It's a sticky note, not a filing cabinet. If you want to keep it, that's called a view, and we'll get there."
+  recap:
+    - show: "Name them like you mean them"
+      say: "So give your steps honest names. Paid per account beats temp two, every single time. Your query should read like the way you'd explain it over coffee."
 ---
 ## Why
 
@@ -120,8 +142,10 @@ SELECT … FROM paid …      ← the final step reads "paid" like a table
 type: steps
 steps:
   - caption: "Step 1, named paid: total paid invoices per account."
+    say: "First step. We add up what each account paid, and we call it paid."
     tables: [{name: paid, cols: [account_id, total], rows: [[1, 1788], [2, 588], [3, 4470], [4, 98]]}]
   - caption: "The final SELECT reads paid like a table, twice: once for the rows, once for avg(total) = 1736."
+    say: "Now the last part can read from paid, just like a table. And it does it twice. Once for the accounts, and once for the average."
     tables:
       - {name: paid, cols: [account_id, total], rows: [[1, 1788], [2, 588], [3, 4470], [4, 98]], highlight: [0, 2]}
       - {name: result, cols: [account_id, total], rows: [[1, 1788], [3, 4470]], highlight: [0, 1]}

@@ -30,6 +30,8 @@ reasoning:
       When you write a condition, test three values: just below the edge, exactly on it, and just above it.
 video:
   why:
+    - show: "Teach me to make tea"
+      say: "Explain how to make tea, but to someone who takes every word literally. Add sugar if they want it. Keep stirring until it's gone. You've just used a decision, and a loop, without noticing."
     - show: "Three moves"
       say: "Any procedure, from making chai to processing a refund, is made of just three moves. Do steps in order. Make choices. And repeat. Computers understand exactly these three."
   how:
@@ -45,11 +47,15 @@ video:
       say: "Notice how many questions one English sentence skipped. Is within ten minutes less than, or less than or equal? Ten minutes from ordering, or from paying? Writing logic down forces you to decide."
     - show: "Test the edges"
       say: "And conditions break at their edges. Free delivery from four ninety nine? Then test four ninety eight, four ninety nine, and five hundred. The bug is almost always exactly on the line."
+    - show: "How does it stop?"
+      say: "And with every loop, ask the obvious question. How does this end? Keep stirring until it dissolves. Fine. But what if someone gave you sand? You'd be there forever, and so would your program."
   recap:
     - show: "Three building blocks"
-      say: "So remember. Sequence, decision and repetition build every program."
+      say: "Sequence, decision and repetition build every program."
     - show: "Check just below, on, and above"
       say: "And for every condition, test the value just below the edge, exactly on it, and just above it."
+    - show: "Say it in words first"
+      say: "So before you write any code, say it in plain words to a friend. If your friend asks a question, that's a hole you haven't filled in yet."
 ---
 ## Why
 

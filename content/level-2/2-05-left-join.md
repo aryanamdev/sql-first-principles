@@ -91,6 +91,26 @@ reasoning:
         why: "Postgres has no idea what \"inactive\" means; nothing is skipped unless a condition removes it."
     takeaway: |
       With a LEFT JOIN, conditions on the **right-hand table** go in **ON**. In WHERE they silently delete the unmatched rows you wanted to keep.
+video:
+  why:
+    - show: "Who hasn't started yet?"
+      say: "Five new drivers have joined ZipRide, and not one of them has taken a trip. The onboarding team wants their names. You join drivers to trips, and all five are missing from the result."
+    - show: "The join threw away the answer"
+      say: "Of course they are. An inner join only keeps people who have a partner. And these five are interesting precisely because they don't. The rows you need are the ones the join threw away."
+  how:
+    - show: "Everyone on the left stays"
+      say: "So we use a left join. It's a promise. Everybody in the left table stays, no matter what. If there's a match, great, it's filled in. If there isn't, you get blanks on the right."
+    - show: "Look for the blanks"
+      say: "And now those blanks become useful. Drivers with no trips are exactly the ones where the trip side is empty. So you keep the rows where the trip's id is null."
+      code: |
+        FROM drivers d
+        LEFT JOIN trips t ON t.driver_id = d.id
+        WHERE t.id IS NULL
+    - show: "The mistake that undoes everything"
+      say: "But careful. If you add a where condition on the trips table, like status equals completed, the blank rows fail that test, and they disappear. You've turned your left join back into an inner join, without noticing. Put that condition in the on part instead."
+  recap:
+    - show: "Decide who must stay"
+      say: "So before writing any join, ask yourself: is there anyone who has to be in this list even if they've got nothing on the other side? If yes, they go on the left."
 ---
 ## Why
 

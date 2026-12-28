@@ -23,6 +23,8 @@ reasoning:
       Design starts with questions. Requirements turn a vague prompt into a problem you can actually solve.
 video:
   why:
+    - show: "Cooking for four, cooking for four hundred"
+      say: "You can make a lovely dinner for four. Now do it for four hundred. It isn't the same job, only bigger. You need people, a plan, and an answer for what happens when the gas runs out. That's what this course is about."
     - show: "One computer is easy"
       say: "One program on one computer is easy to reason about. Real products run on many machines, serve millions of people, and must keep working when parts of them fail."
     - show: "How do the pieces fit"
@@ -34,11 +36,15 @@ video:
       say: "Then estimate the load. Draw the simplest design that works. Find what breaks first as traffic grows. Fix that one thing, and say the trade-off out loud. Repeat."
     - show: "Design WhatsApp"
       say: "Asked to design WhatsApp? Don't draw boxes yet. Ask. One to one, or groups? Media? How many users? Can a message ever be lost? The answers change everything."
+    - show: "There's no right answer"
+      say: "So if you're waiting for me to give you the correct design, I'm sorry. There isn't one. There's only, this fits, and here's what it costs us. Get comfortable saying the second half."
   recap:
     - show: "Questions before boxes"
-      say: "So remember. Design starts with questions, not diagrams."
+      say: "Design starts with questions, not diagrams."
     - show: "Do not over-build"
       say: "And don't design for scale you don't have. Extra parts are extra things to build, run and break."
+    - show: "Start with the smallest thing"
+      say: "Next time you're given a big problem, draw one box. One server, one database. Then ask, what breaks first? You've started."
 ---
 ## Why
 
