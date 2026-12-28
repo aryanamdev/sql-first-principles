@@ -48,6 +48,16 @@ video:
 
 Images, videos, PDFs and app bundles are most of the bytes a product sends. Serving them from your own app servers wastes their CPU and memory on copying bytes, ties files to one machine's disk, and makes users far away wait. Two building blocks solve this together.
 
+```guess
+q: "Where should the profile photos of a million users be stored?"
+options:
+  - "In the database"
+  - "On the app server"
+  - "In object storage, with only the key in the database"
+answer: 2
+why: "Files are large and rarely change. Object storage is cheap and durable, and a CDN brings them close to the users."
+```
+
 ## What
 
 - **Object storage** (Amazon S3, Google Cloud Storage, Cloudflare R2) stores **objects**: a file plus a little metadata, found by a **key** like `recipes/481/cover.jpg`. It is designed for durability (many copies, in several data centres) and huge scale, at a low price per gigabyte. You can't edit part of an object in place; you replace the whole thing.

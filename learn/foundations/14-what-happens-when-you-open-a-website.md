@@ -50,6 +50,16 @@ video:
 
 "What happens when you type a URL and press enter?" is one of the most common interview questions for a reason. Answering it well shows you understand how all the layers, from networks to servers to browsers, fit together. And it's the map you use whenever a page is slow.
 
+```guess
+q: "You type an address and press Enter. What does the browser need first?"
+options:
+  - "The page"
+  - "The server's IP address, which it asks DNS for"
+  - "The images"
+answer: 1
+why: "Without an address, it doesn't know whom to talk to. Only then come the connection, encryption and the request."
+```
+
 ## What
 
 Typing `https://fetchly.in` and pressing enter starts a chain:

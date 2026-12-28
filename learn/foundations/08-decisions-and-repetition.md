@@ -61,6 +61,16 @@ video:
 
 Any procedure you can describe, from making chai to processing a refund, is made of three moves: do steps in order, make choices, and repeat. Computers understand exactly these three. Learn to see them and you can turn any process in the real world into a program (or into SQL, or a spreadsheet formula).
 
+```guess
+q: "\"Free delivery from ₹499.\" Which order value is most likely to reveal a bug?"
+options:
+  - "₹100"
+  - "₹499"
+  - "₹5,000"
+answer: 1
+why: "Mistakes sit on the border: did somebody write `>` instead of `>=`? Test 498, 499 and 500."
+```
+
 ## What
 
 - **Sequence:** steps happen in order. Swap two lines and you often get a different result.

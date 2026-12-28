@@ -6,6 +6,38 @@ keyidea:
   - "**Recursion** solves a problem using a smaller version of itself. It needs a **base case** and progress towards it."
   - "**Greedy** takes the best-looking step and never looks back. It is fast, and right only when you can argue why."
   - "**Dynamic programming** is recursion that remembers: solve each smaller problem once and reuse the answer."
+code:
+  - title: "fewest coins"
+    prompt: |
+      Write `fewest_coins(coins, amount)`. Return the smallest number of coins that makes the amount exactly, or `None` if it's impossible. Each coin may be used as often as you like.
+    starter: |
+      def fewest_coins(coins, amount):
+          # greedy: biggest coin first. Try to break it with 1, 3, 4 and 6
+          count = 0
+          for c in sorted(coins, reverse=True):
+              count += amount // c
+              amount %= c
+          return count if amount == 0 else None
+
+      print(fewest_coins([1, 3, 4], 6))
+    solution: |
+      def fewest_coins(coins, amount):
+          best = [0] + [None] * amount
+          for a in range(1, amount + 1):
+              options = [best[a - c] for c in coins if c <= a and best[a - c] is not None]
+              if options:
+                  best[a] = min(options) + 1
+          return best[amount]
+
+      print(fewest_coins([1, 3, 4], 6))
+    tests: |
+      assert fewest_coins([1, 3, 4], 6) == 2, "3 + 3 is two coins. The greedy way finds three."
+      assert fewest_coins([1, 5, 10], 27) == 5, "10 + 10 + 5 + 1 + 1 is five coins."
+      assert fewest_coins([5, 10], 3) is None, "3 can't be made from 5 and 10."
+      assert fewest_coins([2], 0) == 0, "Zero needs no coins."
+    hints:
+      - "Let `best[a]` be the fewest coins for the amount `a`, with `best[0] = 0`."
+      - "For each `a`, try every coin as the **last** one: `best[a - c] + 1`."
 reasoning:
   - kind: concept
     prompt: "A thief can carry 10 kg. Items: A (6 kg, ₹60), B (5 kg, ₹50), C (5 kg, ₹50), and D (6 kg, ₹66). Taking the best value per kg first gives D alone, ₹66. What does this show?"
@@ -52,6 +84,16 @@ video:
 ## Why
 
 Some problems have too many possibilities to try one by one. These techniques are the main ways to cut them down, and they show up in interviews because they show how you think.
+
+```guess
+q: "Coins of 1, 3 and 4. What's the fewest coins that make 6?"
+options:
+  - "3 coins: 4 + 1 + 1"
+  - "2 coins: 3 + 3"
+  - "1 coin"
+answer: 1
+why: "Always taking the biggest coin gives you three. The greedy way looks sensible and is wrong here. Dynamic programming tries every last coin."
+```
 
 ## What
 

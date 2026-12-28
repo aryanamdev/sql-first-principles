@@ -49,6 +49,16 @@ video:
 
 Outputs vary, and many different answers can be right, so "I tried it and it looked good" proves little. Without measurement, teams go round in circles: each fix breaks something nobody checked.
 
+```guess
+q: "What's the most reliable way to find out why an AI product annoys users?"
+options:
+  - "Read 100 real conversations and sort the failures into groups"
+  - "Ask the model what it does badly"
+  - "Look at the average rating"
+answer: 0
+why: "An average tells you that something is wrong, not what. Reading shows the pattern, and the biggest group tells you what to fix first."
+```
+
 ## What
 
 - **Golden dataset:** inputs with an expected answer, or with facts that the answer must or must not contain.

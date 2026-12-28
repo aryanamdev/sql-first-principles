@@ -44,7 +44,7 @@ Why: backend roadmaps (roadmap.sh and 2026 guides) agree on the internet and HTT
 |---|---|---|
 | Product sense | Decide what is worth building and how to know it worked | Product sense & experiments; Metrics & business sense |
 | Self-serve data | Answer your own questions | SQL levels 0 to 2; Statistics you actually use |
-| Working with AI | Use models well and catch them when wrong | How LLMs work; AI engineering: RAG, agents and evals |
+| Working with AI | Use models well and catch them when wrong | Working with Claude; How LLMs work; AI engineering: RAG, agents and evals |
 | Make it land | Turn analysis into a decision | Dashboards & data storytelling |
 | Work experience | Do the job | Learnly job simulation |
 
@@ -66,6 +66,7 @@ Why: posts for product and AI-ops roles put core craft (metrics, prioritisation,
 | Web Security | Live | Backend |
 | System Design | Live | Backend |
 | Distributed Systems | Live | Backend |
+| Working with Claude | Live | Product |
 | How LLMs Work | Live | Product |
 | AI Engineering: RAG & Agents | Live | Product |
 | Product Sense & Experiments | Live | Product |

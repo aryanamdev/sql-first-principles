@@ -52,6 +52,16 @@ video:
 
 The URL shortener is the "hello world" of system design: small enough to finish, rich enough to touch requirements, estimation, storage, caching and id generation. Walk through it once and you have the shape of every design answer.
 
+```guess
+q: "A link shortener: what happens more often, creating links or clicking them?"
+options:
+  - "Creating"
+  - "Clicking, perhaps 100 times as often"
+  - "About the same"
+answer: 1
+why: "That's why everything is designed for fast reading, with popular links kept in memory."
+```
+
 ## What
 
 **Requirements** (agreed after asking):

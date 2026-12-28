@@ -51,6 +51,16 @@ video:
 
 Ride apps, food delivery and quick commerce all share one core problem: match a request to the best nearby worker, in seconds, while everyone moves. It combines high-frequency writes, geographic search and correctness under concurrency.
 
+```guess
+q: "How do you find the nearest driver out of 200,000?"
+options:
+  - "Calculate the distance to all of them"
+  - "Divide the map into squares, and look only in the neighbouring ones"
+  - "Ask the last driver"
+answer: 1
+why: "You compare a few dozen instead of 200,000. Then you check the real driving time for the best ones."
+```
+
 ## What
 
 **Requirements:**

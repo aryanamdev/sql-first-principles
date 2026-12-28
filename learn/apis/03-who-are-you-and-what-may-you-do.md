@@ -49,6 +49,16 @@ video:
 
 Most data leaks through APIs aren't clever hacking. Someone changes an id in a URL and the server never asks whether that record is theirs.
 
+```guess
+q: "How should a password be stored?"
+options:
+  - "Encrypted, so that you can read it if needed"
+  - "As a slow, salted hash that nobody can turn back"
+  - "In a separate table"
+answer: 1
+why: "What can be decrypted can be stolen together with its key. You only need to compare, never to read."
+```
+
 ## What
 
 | | Session | Self-contained token (JWT) |

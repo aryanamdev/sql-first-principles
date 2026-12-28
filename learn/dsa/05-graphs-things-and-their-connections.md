@@ -6,6 +6,45 @@ keyidea:
   - "A **graph** is nodes and edges. Store it as an **adjacency list**: for each node, its neighbours."
   - "**BFS** explores in rings and finds the fewest steps. **DFS** goes deep first, and suits cycles and dependencies."
   - "**Dijkstra** finds the cheapest path when edges have costs. **Topological sort** orders tasks that depend on each other."
+code:
+  - title: "fewest steps"
+    prompt: |
+      Write `fewest_steps(graph, start, goal)` with BFS. `graph` is a dict: node → list of neighbours. Return the number of steps, or `None` if there's no way.
+    starter: |
+      from collections import deque
+
+      metro = {"A": ["B", "C"], "B": ["D"], "C": ["D", "E"], "D": ["F"], "E": ["F"], "F": [], "Z": []}
+
+      def fewest_steps(graph, start, goal):
+          return None
+
+      print(fewest_steps(metro, "A", "F"))
+    solution: |
+      from collections import deque
+
+      metro = {"A": ["B", "C"], "B": ["D"], "C": ["D", "E"], "D": ["F"], "E": ["F"], "F": [], "Z": []}
+
+      def fewest_steps(graph, start, goal):
+          queue, seen = deque([(start, 0)]), {start}
+          while queue:
+              node, steps = queue.popleft()
+              if node == goal:
+                  return steps
+              for nxt in graph[node]:
+                  if nxt not in seen:
+                      seen.add(nxt)
+                      queue.append((nxt, steps + 1))
+          return None
+
+      print(fewest_steps(metro, "A", "F"))
+    tests: |
+      assert fewest_steps(metro, "A", "F") == 3, "A to F takes 3 steps, for example A, B, D, F."
+      assert fewest_steps(metro, "A", "A") == 0, "You're already there: 0 steps."
+      assert fewest_steps(metro, "A", "Z") is None, "Z can't be reached, so return None."
+      assert fewest_steps({"a": ["b"], "b": ["a", "c"], "c": []}, "a", "c") == 2, "With a circle in the graph, remember where you've been, or you'll never finish."
+    hints:
+      - "A queue of `(node, steps)`, starting with `(start, 0)`."
+      - "Mark a node as seen when you **add** it to the queue."
 reasoning:
   - kind: tool
     prompt: "A build system must compile 300 modules. Some modules need others to be compiled first. What finds a valid order, and what else does it tell you?"
@@ -55,6 +94,16 @@ video:
 ## Why
 
 Routes, social networks, build systems, course prerequisites and fraud rings look different, but all ask about connections. A few graph algorithms answer most of them.
+
+```guess
+q: "BFS starts at your friends, then goes to friends of friends. What's certain when it reaches somebody for the first time?"
+options:
+  - "It has found the way with the fewest steps"
+  - "It has found the cheapest way in kilometres"
+  - "It has seen everybody"
+answer: 0
+why: "BFS goes outwards in rings, so nobody can be reached with fewer steps. If the steps have different costs, you need Dijkstra."
+```
 
 ## What
 

@@ -48,6 +48,16 @@ video:
 
 Security problems are rarely exotic. Most come from trusting something that crossed from outside to inside. If you can see that line in your design, you can put the checks in the right place.
 
+```guess
+q: "A web shop checks the price only in the browser. Who can change it?"
+options:
+  - "Only experts"
+  - "Anyone who can open the developer tools"
+  - "Nobody"
+answer: 1
+why: "The browser belongs to the user. Everything that comes from it is a suggestion. The server has to look up the price."
+```
+
 ## What
 
 **The OWASP Top 10** is a list of the most common web security risks, updated every few years by an open community. The recurring themes, in plain words:

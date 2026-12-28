@@ -48,6 +48,16 @@ video:
 
 One server eventually runs out of CPU or memory, and when it crashes or is restarted for an update, the whole product is down. You need more than one. But putting several servers behind one address raises two questions: who decides which server gets each request, and does it matter which one gets it?
 
+```guess
+q: "You have three servers, and users keep getting logged out. Why?"
+options:
+  - "Too few servers"
+  - "The login is stored on only one of them"
+  - "Wrong passwords"
+answer: 1
+why: "The next request lands on a different server that doesn't know the user. Keep sessions in a shared place."
+```
+
 ## What
 
 - **Vertical scaling (scale up):** a bigger machine. Simple, but there's a largest machine you can buy, and it's still one point of failure.

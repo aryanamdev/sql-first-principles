@@ -51,6 +51,16 @@ video:
 
 Should this run on one server or a hundred? Will the database fit on one disk? Do we need a cache? You can't answer any of these without numbers, and you won't have exact ones. Engineers estimate on the back of an envelope: rough, quick and good enough to decide.
 
+```guess
+q: "A million orders a day: roughly how many per second on average?"
+options:
+  - "1,000"
+  - "100"
+  - "12"
+answer: 2
+why: "A day has about 100,000 seconds (86,400). A million divided by that is about 12. At peak times, count on several times as many."
+```
+
 ## What
 
 Three conversions do most of the work.

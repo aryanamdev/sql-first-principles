@@ -50,6 +50,16 @@ video:
 
 Chat looks simple, but it combines everything hard: real-time delivery, millions of open connections, ordering, offline users and multiple devices per person. It's a classic interview question because each requirement forces a specific design choice.
 
+```guess
+q: "Why shouldn't a chat sort messages by the clock on the phones?"
+options:
+  - "Phones have no clock"
+  - "Phone clocks can be wrong, so answers would appear before questions"
+  - "It would be too slow"
+answer: 1
+why: "The server gives every message in a conversation the next number. Then the order is the same for everyone."
+```
+
 ## What
 
 **Requirements (agreed):**

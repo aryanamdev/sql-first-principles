@@ -1,15 +1,15 @@
 # Design system
 
-**Clean, high-contrast, course-marketplace layout.** White pages, near-black text, grey borders, one violet accent, Inter for everything. Course pages use a dark title banner with a sticky start card; lessons show a course-content sidebar.
+**Clean, high-contrast, course-marketplace layout.** White pages, near-black text, grey borders, one teal accent, Inter for everything. Course pages use a dark title banner with a sticky start card; lessons show a course-content sidebar.
 
 ## Logo
 
-A programmer's slashed zero, with the slash climbing out of it (`public/logo.svg`, `src/ui/Logo.tsx`): violet tile `#5b2bd0` (`--accent`), white zero, pale yellow slash `#eceb98` (`--mark`). Used in the top bar, sign-in page and favicon. Keep it on its tile; never recolour, stretch or add effects.
+A programmer's slashed zero, with the slash climbing out of it (`public/logo.svg`, `src/ui/Logo.tsx`): teal tile `#0f766e` (`--accent`), white zero, pale yellow slash `#eceb98` (`--mark`). Used in the top bar, sign-in page and favicon. Keep it on its tile; never recolour, stretch or add effects.
 
 ## Principles
 
 - **Flat.** No gradients, glows, drop shadows or lift-on-hover. Depth is a border plus a background step (`--bg` → `--surface` → `--sunken`).
-- **One accent, one mark.** Dark green means "you can act here". The soft green tag (`--mark`) means "open now" and text selection, nothing else. Green and red mean right and wrong.
+- **One accent, one mark.** Teal means "you can act here". The soft green tag (`--mark`) means "open now" and text selection, nothing else. Green and red mean right and wrong.
 - **Drawn, not decorated.** Structure comes from the technical drawing: a title block for a page's facts, a numbered sequence on one rule for ordered content, hairlines between rows. Use each only where the content really has that shape.
 - **No template chrome.** No all-caps labels, no middle-dot meta strings, no arrows on buttons, no identical card grids where a list will do.
 - **Words first.** Icons support labels, they never replace them.
@@ -24,7 +24,7 @@ A programmer's slashed zero, with the slash climbing out of it (`public/logo.svg
 | Surfaces | `--bg`, `--surface`, `--surface-2`, `--sunken` |
 | Text | `--ink`, `--ink-2`, `--muted` |
 | Lines | `--line`, `--line-2` |
-| Accent | `--accent` (violet #5b2bd0), `--accent-ink`, `--accent-soft`, `--accent-line` |
+| Accent | `--accent` (teal #0f766e), `--accent-ink`, `--accent-soft`, `--accent-line` |
 | Mark | `--mark` (pale yellow #eceb98) for "Open now" tags |
 | Banner | `--banner` (#1c1d1f) for course title banners |
 | Width | `--wide` 1340px for every page |

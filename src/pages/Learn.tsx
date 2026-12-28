@@ -2,7 +2,9 @@
 import { useEffect, useState } from 'react'
 import { marked } from 'marked'
 import { COURSES, TRACKS, type Course } from '../catalog'
-import { LEARN, readDone, readKey, thinkKey } from '../learn'
+import { LEARN, codeKey, labKey, readDone, readKey, thinkKey } from '../learn'
+import { segments } from '../practice'
+import { CodeExercise, GuessBox, PromptLab } from './Practice'
 import { useStore } from '../store'
 import { Icon } from '../ui/Icon'
 import { Think } from './Think'
@@ -19,6 +21,8 @@ export function ConceptCourse({ course }: { course: Course }) {
   const next = lessons.find((l) => !readDone(l, done)) ?? lessons[0]
   const challenges = lessons.reduce((n, l) => n + (l.reasoning?.length ?? 0), 0)
   const videos = lessons.filter((l) => l.video).length
+  const builds = lessons.reduce((n, l) => n + (l.code?.length ?? 0), 0)
+  const labs = lessons.reduce((n, l) => n + (l.labs?.length ?? 0), 0)
   const mins = lessons.reduce((n, l) => n + (l.minutes ?? 8), 0)
   const tracks = TRACKS.filter((t) => t.phases.some((p) => p.units.some((u) => u.course === course.slug)))
   const sections = course.syllabus.map((m, i) => {
@@ -33,7 +37,7 @@ export function ConceptCourse({ course }: { course: Course }) {
     <Landing
       course={course}
       crumb={<><a {...link({ kind: 'track' })}>Courses</a> <Icon name="chevronRight" size={12} /> {course.title}</>}
-      facts={[`${lessons.length} ${lessons.length === 1 ? 'lesson' : 'lessons'}`, `${Math.round(mins / 60 * 10) / 10} hours of reading`, `${videos} narrated videos`, `${challenges} reasoning challenges`]}
+      facts={[`${lessons.length} ${lessons.length === 1 ? 'lesson' : 'lessons'}`, `${Math.round(mins / 60 * 10) / 10} hours of reading`, `${videos} narrated videos`, `${challenges} reasoning challenges`, ...(builds ? [`${builds} coding exercises`] : []), ...(labs ? [`${labs} prompt labs`] : [])]}
       learn={course.syllabus.flatMap((m) => m.topics).slice(0, 10)}
       sections={sections}
       side={<>
@@ -45,6 +49,8 @@ export function ConceptCourse({ course }: { course: Course }) {
           <li><Icon name="play" size={15} /> {videos} narrated videos</li>
           <li><Icon name="book" size={15} /> {lessons.length} written lessons</li>
           <li><Icon name="bolt" size={15} /> {challenges} reasoning challenges</li>
+          {builds > 0 && <li><Icon name="code" size={15} /> {builds} Python exercises that run in your browser</li>}
+          {labs > 0 && <li><Icon name="terminal" size={15} /> {labs} prompt labs</li>}
           <li><Icon name="check" size={15} /> Progress saved on every device</li>
         </ul>
         {tracks.length > 0 && <><h4>Part of these tracks</h4><ul className="includes">{tracks.map((t) => <li key={t.slug}><Icon name="target" size={15} /><a {...link({ kind: 'track', slug: t.slug })}>{t.title}</a></li>)}</ul></>}
@@ -84,9 +90,12 @@ export function ReadPage({ course: slug, lesson: id }: { course: string; lesson:
             <span><b>Watch this lesson</b><small>{beats} narrated scenes, about {videoMins} min</small></span>
           </button>
         )}
-        <div className="prose" dangerouslySetInnerHTML={md(l.body)} />
+        {segments(l.body).map((s, n) => (typeof s === 'string' ? <div key={n} className="prose" dangerouslySetInnerHTML={md(s)} /> : <GuessBox key={n} g={s} />))}
         {l.gotcha && <aside className="callout warn"><h4>Gotcha</h4><div className="prose" dangerouslySetInnerHTML={md(l.gotcha)} /></aside>}
         <aside className="callout key"><h4>Key ideas</h4><ul>{l.keyidea.map((k) => <li key={k} dangerouslySetInnerHTML={{ __html: marked.parseInline(k, { async: false }) as string }} />)}</ul></aside>
+
+        {(l.labs ?? []).map((x, n) => <PromptLab key={n} lab={x} id={labKey(l, n)} solved={done.includes(labKey(l, n))} onSolved={() => markDone(labKey(l, n))} />)}
+        {(l.code ?? []).map((x, n) => <CodeExercise key={n} ex={x} id={codeKey(l, n)} solved={done.includes(codeKey(l, n))} onSolved={() => markDone(codeKey(l, n))} />)}
 
         {(l.reasoning ?? []).map((r, n) => (
           <section key={n} className="read-think">

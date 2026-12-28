@@ -51,6 +51,16 @@ video:
 
 Programs end, computers restart, and people on different machines need the same data. So data has to be **written down** somewhere: a file or a database. Knowing which one, and in what format, saves you from the classic disasters: lost updates, broken imports and "which version is correct?".
 
+```guess
+q: "Two people open the same file, both change something, both save. What happens?"
+options:
+  - "Both changes are in it"
+  - "The second save overwrites the first"
+  - "The computer asks both of them"
+answer: 1
+why: "Nobody gets an error, and the first change is gone. Databases were built to prevent exactly this."
+```
+
 ## What
 
 **Formats** are agreements for writing data as text or bytes:

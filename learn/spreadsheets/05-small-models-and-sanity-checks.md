@@ -45,6 +45,16 @@ video:
 
 Many decisions come down to "does this add up?". A small model answers in an hour, shows its assumptions and lets people argue about the right thing: the guess, not the arithmetic.
 
+```guess
+q: "A model predicts a profit of ₹12,600.37 per month, based on a guess of 70 customers a day. How exact is that?"
+options:
+  - "To the paisa"
+  - "Roughly: it's only as good as the guess"
+  - "Not at all, models are useless"
+answer: 1
+why: "The formula is exact, the guess isn't. Show a range, and say how many customers it takes to break even."
+```
+
 ## What
 
 | Box | Contains | Rule |

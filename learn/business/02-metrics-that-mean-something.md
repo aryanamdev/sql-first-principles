@@ -46,6 +46,16 @@ video:
 
 Two teams with the same word and different definitions will argue forever, and both will be right. Most "the data is wrong" complaints are really two definitions meeting for the first time.
 
+```guess
+q: "Conversion rose from 4% to 5%. Did sales go up?"
+options:
+  - "Yes, by a quarter"
+  - "You can't tell without the number of visitors"
+  - "No"
+answer: 1
+why: "5% of 6,000 visitors is 300 sales. 4% of 10,000 is 400. A rate can rise while the business shrinks."
+```
+
 ## What
 
 A **metric definition** answers four questions:

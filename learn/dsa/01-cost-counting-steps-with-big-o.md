@@ -6,6 +6,43 @@ keyidea:
   - "**Big-O** describes how the work grows as the input grows. It ignores constants and small terms."
   - "Common growth rates, best to worst: `1`, `log n`, `n`, `n log n`, `n²`, `2ⁿ`."
   - "You can often **buy time with memory**, by remembering something instead of working it out again."
+code:
+  - title: "from n² to n"
+    prompt: |
+      `has_duplicate` works, but compares every pair. Rewrite it so that it goes through the list only once. The check counts how often your code looks at an item.
+    starter: |
+      def has_duplicate(xs):
+          for i in range(len(xs)):
+              for j in range(i + 1, len(xs)):
+                  if xs[i] == xs[j]:
+                      return True
+          return False
+
+      print(has_duplicate([3, 1, 4, 1]), has_duplicate([1, 2, 3]))
+    solution: |
+      def has_duplicate(xs):
+          seen = set()
+          for x in xs:
+              if x in seen:
+                  return True
+              seen.add(x)
+          return False
+
+      print(has_duplicate([3, 1, 4, 1]), has_duplicate([1, 2, 3]))
+    tests: |
+      assert has_duplicate([3, 1, 4, 1]) is True, "[3, 1, 4, 1] contains 1 twice."
+      assert has_duplicate([1, 2, 3]) is False, "[1, 2, 3] has no duplicate."
+      assert has_duplicate([]) is False, "An empty list has no duplicate."
+      class Counting(list):
+          looks = 0
+          def __getitem__(self, i): Counting.looks += 1; return super().__getitem__(i)
+          def __iter__(self):
+              for x in super().__iter__(): Counting.looks += 1; yield x
+      has_duplicate(Counting(range(1000)))
+      assert Counting.looks <= 3000, f"Correct, but it looked at items {Counting.looks:,} times for a list of 1,000. Remember what you've seen in a set."
+    hints:
+      - "Keep a `set` of what you've already seen."
+      - "Asking whether something is in a set takes about one step, however large it is."
 reasoning:
   - kind: fast
     prompt: "For each of 50,000 orders, code checks `if order.customer_id in blocked_ids`, where `blocked_ids` is a **list** of 20,000 ids. It takes minutes. What is the best fix?"
@@ -47,6 +84,16 @@ video:
 ## Why
 
 Hardware changes, languages change, but the shape of the growth doesn't. Knowing it lets you predict whether code that is fine for 1,000 rows will survive 10 million, before you ship it.
+
+```guess
+q: "Checking all pairs of 1,000 items takes 1 second. How long do 10,000 items take?"
+options:
+  - "10 seconds"
+  - "About 100 seconds"
+  - "2 seconds"
+answer: 1
+why: "Ten times the items means a hundred times the pairs. That's how fast code becomes slow when data grows."
+```
 
 ## What
 

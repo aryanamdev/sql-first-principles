@@ -53,6 +53,16 @@ video:
 
 Real programs have thousands of rules. Nobody can hold all of them in their head at once. Functions are how engineers cope: wrap a piece of logic in a name, then use the name and stop thinking about the inside.
 
+```guess
+q: "The delivery fee is calculated in three different places. What will happen sooner or later?"
+options:
+  - "It gets faster"
+  - "One of them won't be updated, and customers see different fees"
+  - "Nothing"
+answer: 1
+why: "A rule should have one home. A function gives it one, and everybody calls that."
+```
+
 ## What
 
 A **function** has:

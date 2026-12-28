@@ -52,6 +52,16 @@ video:
 
 In production you can't attach a debugger or add print statements and rerun. When something breaks at 2 am, or slowly gets worse over a week, the only way to understand it is through what the system recorded. Observability is designing the system so those recordings exist and answer your questions.
 
+```guess
+q: "The average response time is 200 ms, and users still complain. How can that be?"
+options:
+  - "They're impatient"
+  - "A small group waits several seconds, and the average hides it"
+  - "The measurement is wrong"
+answer: 1
+why: "Look at p95 and p99. They show how the unlucky ones are doing, and those are the ones who complain."
+```
+
 ## What
 
 Three kinds of signal:

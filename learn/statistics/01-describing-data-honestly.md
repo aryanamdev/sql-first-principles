@@ -6,6 +6,39 @@ keyidea:
   - "The **mean** shares the total equally, so a few extreme values drag it. The **median** is the middle person."
   - "Always describe **spread** as well as the centre. Percentiles say what most, and the unluckiest, people experience."
   - "Look at the **distribution** before summarising it, and investigate an outlier before removing it."
+code:
+  - title: "describe it honestly"
+    prompt: |
+      Write `describe(xs)`, which returns a dict with `mean`, `median` and `p95`. For `p95`, sort the values and take the smallest one that at least 95% of the values don't exceed (position `ceil(0.95 × n)`, counting from 1).
+    starter: |
+      import math
+
+      def describe(xs):
+          return {"mean": 0, "median": 0, "p95": 0}
+
+      waits = [20] * 18 + [40, 600]      # minutes until support replied
+      print(describe(waits))
+    solution: |
+      import math
+
+      def describe(xs):
+          s, n = sorted(xs), len(xs)
+          middle = s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2
+          return {"mean": sum(s) / n, "median": middle, "p95": s[math.ceil(0.95 * n) - 1]}
+
+      waits = [20] * 18 + [40, 600]      # minutes until support replied
+      print(describe(waits))
+    tests: |
+      d = describe(waits)
+      assert d["mean"] == 50, "The mean should be 50 (1,000 minutes for 20 people)."
+      assert d["median"] == 20, "The median should be 20."
+      assert d["p95"] == 40, "With 20 values, p95 is the 19th in order: 40."
+      assert describe([3, 1, 2])["median"] == 2, "With 3 values, the median is the middle one after sorting."
+      assert describe([4, 1, 2, 3])["median"] == 2.5, "With an even number, take the average of the two in the middle."
+    hints:
+      - "Sort first: `s = sorted(xs)`."
+      - "The middle of an odd number of values is `s[n // 2]`. For an even number, average `s[n // 2 - 1]` and `s[n // 2]`."
+      - "Python counts from 0, so the position is `math.ceil(0.95 * n) - 1`."
 reasoning:
   - kind: better
     prompt: "Support says: \"Our average reply time is 2 hours, so customers are happy.\" The median is 20 minutes and p95 is 19 hours. What is the best summary?"
@@ -45,6 +78,16 @@ video:
 ## Why
 
 People need one number they can hold in their head. But every summary hides something. Knowing what each one hides lets you choose the honest one.
+
+```guess
+q: "Ten people each earn ₹40,000. A billionaire joins them. Which number hardly changes?"
+options:
+  - "The mean"
+  - "The median"
+  - "Both change equally"
+answer: 1
+why: "The median asks the person in the middle, who still earns ₹40,000. The mean shares the billionaire's money with everybody on paper."
+```
 
 ## What
 

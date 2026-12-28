@@ -46,6 +46,16 @@ video:
 
 Every hop between you and a server, including the café Wi-Fi, can see your traffic. Without protection it could read passwords or change pages. TLS makes an untrusted network safe to use.
 
+```guess
+q: "What does the padlock in the address bar tell you?"
+options:
+  - "The shop is honest"
+  - "The connection is private and really goes to the name shown"
+  - "The site has no viruses"
+answer: 1
+why: "A scammer can have a padlock for their own look-alike name. Read the name, too."
+```
+
 ## What
 
 - **Confidentiality:** encrypted, so observers see noise.

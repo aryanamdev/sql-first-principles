@@ -46,6 +46,16 @@ video:
 
 "The app can't reach the server" can mean ten different things. If you know the layers, you can find out which one: no route, a closed port, or packets getting lost.
 
+```guess
+q: "A connection attempt fails **immediately** with \"connection refused\". What do you know?"
+options:
+  - "The machine answered, but nothing is listening on that port"
+  - "The machine doesn't exist"
+  - "Your internet is down"
+answer: 0
+why: "A refusal is an answer. If nobody were there, you'd wait and get a timeout."
+```
+
 ## What
 
 | Layer | Job | Example |

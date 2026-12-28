@@ -29,7 +29,7 @@ video:
       say: "So the first thing that happens is chopping. Common words stay whole. Rare ones get broken into pieces. A long word might become three. Each piece is called a token, and each has a number in a very long list."
       points: ["\"the\" → one token", "\"unbelievable\" → maybe three", "Then each piece becomes a number"]
     - show: "Why you should care"
-      say: "Why should you care? Because you pay by the token. And there's a limit to how many fit. In English, it's roughly three quarters of a word for each. In Hindi, or Tamil, the same sentence can take more of them, so it can cost more. That's worth knowing before you build something for everybody."
+      say: "Why should you care? Because you pay by the token. And there's a limit to how many fit. In English, it's somewhere between half and three quarters of a word for each. In Hindi, or Tamil, the same sentence can take more of them, so it can cost more. That's worth knowing before you build something for everybody."
     - show: "A map of meaning"
       say: "Now the beautiful part. A number like four thousand and twelve doesn't mean anything. So each one's turned into a place on a map. Not a map with two directions, but with hundreds. And things that mean something similar end up near each other."
       points: ["King near queen", "Chai near coffee", "Chai far from carburettor"]
@@ -48,6 +48,16 @@ video:
 
 Models do arithmetic, so text has to become numbers. How that is done explains many things that otherwise look strange: odd spelling mistakes, prices per token and search that finds what you meant.
 
+```guess
+q: "Which sentence probably uses the most tokens?"
+options:
+  - "\"The cat is on the mat.\""
+  - "\"Antidisestablishmentarianism in Thiruvananthapuram.\""
+  - "\"How are you today?\""
+answer: 1
+why: "It has the fewest words, but long rare words and names get cut into many pieces. Common short words are usually one token each."
+```
+
 ## What
 
 **Token:** a piece of text from a fixed vocabulary, often tens or hundreds of thousands of pieces. Most tokenizers are built by repeatedly merging the pairs that appear together most often (**byte pair encoding**).
@@ -58,7 +68,7 @@ Models do arithmetic, so text has to become numbers. How that is done explains m
 
 (An illustration. Every model family splits differently.)
 
-Rule of thumb for English: 1 token is about 4 characters, or 0.75 words. Code, numbers and many Indian languages use more tokens for the same content.
+Rule of thumb for English: 1 token is roughly half to three quarters of a word, depending on the model's tokenizer. Code, numbers and many Indian languages use more tokens for the same content.
 
 **Embedding:** a list of numbers, often several hundred to a few thousand, that places a piece of text in a space where direction and distance carry meaning.
 

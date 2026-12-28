@@ -210,6 +210,29 @@ Courses like Engineering Foundations and System Design use reading lessons inste
 - **Checks:** `tests/catalog.test.ts` fails if a lesson points at a missing module, a module has no lessons, or a challenge doesn't have exactly one correct answer.
 - **YAML tip:** quote any title or one-line answer that contains `: ` (a colon and a space), or use a `|` block.
 
+### Guesses, Python exercises and prompt labs
+
+A concept lesson should ask the reader to do something at least twice.
+
+**Guess** (in the body, before the explanation it belongs to). `answer` counts from 0.
+
+    ```guess
+    q: "Which pair is merged first?"
+    options:
+      - "e + r"
+      - "l + o"
+    answer: 1
+    why: "It appears five times."
+    ```
+
+**Python exercise** (`code:` in the frontmatter): `title`, `prompt`, `starter`, `solution`, `tests`, optional `hints`. It runs in the reader's browser with Pyodide, so the standard library only: no numpy, no pandas, no network. `tests` are plain asserts with a message that tells the reader what to change. `starter` must run, print something and fail the tests.
+
+**Prompt lab** (`labs:`): `title`, `prompt`, optional `starter`, `solution`, `checks` (`label` and `test`, a case-insensitive regex), and two prepared replies, `weak` and `strong`. No model is called, and the page says so. Keep the patterns generous: a good answer in other words should pass.
+
+`tests/practice.test.ts` runs every solution and every starter.
+
+Facts about products (model names, prices, commands) go out of date. Give the month, and check them against the official documentation.
+
 ## Design tickets (system design simulations)
 
 A company without a `dataset` (for example `sims/tixly`) uses design tickets. Instead of `task`, a ticket has `decisions`: two or three Think exercises the learner answers in order ("Design it"). The memo stage becomes "Write the design note". Set `track` in `company.md` (for example `backend`). With `track: ai-product` (for example `sims/learnly`) the wording changes from design to product decisions. Tests check every decision has exactly one correct choice.

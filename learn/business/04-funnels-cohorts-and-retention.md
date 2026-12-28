@@ -46,6 +46,15 @@ video:
 
 Total users almost always goes up, because it includes everyone who ever joined. It can rise while the product gets worse. To see the truth you need to know where people stop, and whether they come back.
 
+```guess
+q: "Total users grew every month this year. Can the product be getting worse?"
+options:
+  - "Yes: many new sign-ups can hide that people leave faster"
+  - "No, growth shows that people like it"
+answer: 0
+why: "The total counts everyone who ever joined. Only following each month's group shows whether they stay."
+```
+
 ## What
 
 **Funnel:** the share of people who reach each step.

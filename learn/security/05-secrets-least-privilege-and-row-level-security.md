@@ -53,6 +53,16 @@ video:
 
 Something will leak one day: a laptop, a log file, a forgotten test server. These habits decide whether that is a small incident or a headline.
 
+```guess
+q: "A reports tool only reads data. Which database rights should it have?"
+options:
+  - "The same as the main app, that's simpler"
+  - "Read access to the tables it needs"
+  - "Administrator, in case something's missing"
+answer: 1
+why: "If someone breaks in, they get exactly the rights of the tool. You decide today how bad that day will be."
+```
+
 ## What
 
 - **Secret:** anything that gives access: passwords, API keys, private keys, tokens.

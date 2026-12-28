@@ -49,6 +49,16 @@ video:
 
 A feature can work in a demo and still fail as a product, because it's too expensive, too slow, unfair to some users or careless with their data. All four can be checked early.
 
+```guess
+q: "A feature costs ₹0.42 per request. 50,000 requests a day. What does it cost per month?"
+options:
+  - "About ₹21,000"
+  - "About ₹6.3 lakh"
+  - "About ₹63 lakh"
+answer: 1
+why: "0.42 × 50,000 × 30 = ₹6,30,000. ₹21,000 is a single day. Do this sum before you launch, not after."
+```
+
 ## What
 
 **Cost** = input tokens × input price + output tokens × output price. Output tokens usually cost several times more than input tokens. Prices change often, so look up the current ones.

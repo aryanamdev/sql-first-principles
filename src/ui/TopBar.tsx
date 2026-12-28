@@ -8,6 +8,7 @@ import { LEARN } from '../learn'
 import { useDismiss } from './useDismiss'
 import { PAGES } from '../Reference'
 import { DATASETS } from '../datasets'
+import type { Route } from '../route'
 
 export function Avatar({ size = 30 }: { size?: number }) {
   const { user } = useStore()
@@ -22,15 +23,15 @@ export function Avatar({ size = 30 }: { size?: number }) {
 export const displayName = (u: ReturnType<typeof useStore>['user']) =>
   ((u?.user_metadata?.full_name || u?.user_metadata?.user_name || u?.email || 'Learner') as string)
 
-function Menu({ label, children, align = 'left' }: { label: React.ReactNode; children: (close: () => void) => React.ReactNode; align?: 'left' | 'right' }) {
+function Menu({ label, name, children, align = 'left', wide }: { label: React.ReactNode; name?: string; children: (close: () => void) => React.ReactNode; align?: 'left' | 'right'; wide?: boolean }) {
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const close = () => setOpen(false)
   useDismiss(open, close, box)
   return (
     <div className="menu-wrap" ref={box}>
-      <button className="nav-link" aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen(!open)}>{label}</button>
-      {open && <div className={`popover ${align}`} role="menu">{children(close)}</div>}
+      <button className="nav-link" aria-label={name} aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen(!open)}>{label}</button>
+      {open && <div className={`popover ${align} ${wide ? 'wide' : ''}`} role="menu">{children(close)}</div>}
     </div>
   )
 }
@@ -47,22 +48,22 @@ export function TopBar() {
         <span className="brand-name">Day Zero</span>
       </a>
       <nav className="mainnav" aria-label="Main">
-        <a className={active('home')} {...link({ kind: 'home' })}>Home</a>
+        <a className={`${active('home')} nav-min`} {...link({ kind: 'home' })}>Home</a>
         <a className={route.kind === 'track' ? 'nav-link active' : 'nav-link'} {...link({ kind: 'track' })}>Tracks</a>
-        <Menu label={<span className={['course', 'lesson', 'read'].includes(route.kind) ? 'nav-on' : ''}>Courses <Icon name="chevronDown" size={14} /></span>}>
+        <Menu wide label={<span className={['course', 'lesson', 'read'].includes(route.kind) ? 'nav-on' : ''}>Courses <Icon name="chevronDown" size={14} /></span>}>
           {(close) => <>
-            {COURSES.filter((c) => c.status === 'live').map((c) => (
+            <div className="menu-items">{COURSES.filter((c) => c.status === 'live').map((c) => (
               <a key={c.slug} role="menuitem" className="menu-item" {...link({ kind: 'course', course: c.slug })} onClickCapture={close}>
                 <b>{c.title}</b><small>{c.slug === 'sql' ? `${LESSONS.length} lessons` : `${LEARN[c.slug]?.length ?? 0} lessons`}, with videos</small>
               </a>
-            ))}
-            <a role="menuitem" className="menu-item" {...link({ kind: 'track' })} onClickCapture={close}><b>All courses and tracks</b><small>Including what is coming next</small></a>
+            ))}</div>
+            <a role="menuitem" className="menu-item" {...link({ kind: 'track' })} onClickCapture={close}><b>All courses and tracks</b><small>See which courses each job needs</small></a>
           </>}
         </Menu>
         <a className={['jobs', 'sim', 'ticket'].includes(route.kind) ? 'nav-link active' : 'nav-link'} {...link({ kind: 'jobs' })}>Job simulations</a>
-        <a className={active('proof')} {...link({ kind: 'proof' })}>Proof of work</a>
+        <a className={`${active('proof')} nav-low`} {...link({ kind: 'proof' })}>Proof of work</a>
         <a className={route.kind === 'page' && route.slug === 'pricing' ? 'nav-link active' : 'nav-link'} {...link({ kind: 'page', slug: 'pricing' })}>Pricing</a>
-        <a className={active('sandbox')} {...link({ kind: 'sandbox', ds: sbx && DATASETS[sbx] ? sbx : 'ecommerce' })}>Playground</a>
+        <a className={`${active('sandbox')} nav-low`} {...link({ kind: 'sandbox', ds: sbx && DATASETS[sbx] ? sbx : 'ecommerce' })}>Playground</a>
         <Menu label={<>Reference <Icon name="chevronDown" size={14} /></>}>
           {(close) => PAGES.filter((p) => !('hidden' in p)).map((p) => (
             <a key={p.slug} role="menuitem" className="menu-item" {...link({ kind: 'page', slug: p.slug })} onClickCapture={close}>
@@ -85,10 +86,22 @@ export function TopBar() {
           </Menu>
         ) : (
           <>
-            <a className="btn btn-ghost btn-sm" {...link({ kind: 'signin' })} onClickCapture={() => sessionStorage.setItem('afterSignIn', location.pathname)}>Log in</a>
+            <a className="btn btn-ghost btn-sm login" {...link({ kind: 'signin' })} onClickCapture={() => sessionStorage.setItem('afterSignIn', location.pathname)}>Log in</a>
             <a className="btn btn-primary btn-sm" {...link({ kind: 'signin' })} onClickCapture={() => { sessionStorage.setItem('afterSignIn', location.pathname); sessionStorage.setItem('signup', '1') }}>Sign up free</a>
           </>
         ))}
+        <div className="phone-menu"><Menu align="right" name="Menu" label={<Icon name="menu" />}>
+          {(close) => <>
+            {([['Tracks', { kind: 'track' }], ['Job simulations', { kind: 'jobs' }], ['Playground', { kind: 'sandbox', ds: sbx && DATASETS[sbx] ? sbx : 'ecommerce' }], ['Proof of work', { kind: 'proof' }], ['Pricing', { kind: 'page', slug: 'pricing' }]] as [string, Route][]).map(([t, r]) => (
+              <a key={t} role="menuitem" className="menu-item" {...link(r)} onClickCapture={close}><b>{t}</b></a>
+            ))}
+            {supabase && !user && <a role="menuitem" className="menu-item" {...link({ kind: 'signin' })} onClickCapture={() => { sessionStorage.setItem('afterSignIn', location.pathname); close() }}><b>Log in</b></a>}
+            <p className="menu-label">Courses</p>
+            {COURSES.filter((c) => c.status === 'live').map((c) => <a key={c.slug} role="menuitem" className="menu-item" {...link({ kind: 'course', course: c.slug })} onClickCapture={close}>{c.title}</a>)}
+            <p className="menu-label">Reference</p>
+            {PAGES.filter((p) => !('hidden' in p)).map((p) => <a key={p.slug} role="menuitem" className="menu-item" {...link({ kind: 'page', slug: p.slug })} onClickCapture={close}>{p.title}</a>)}
+          </>}
+        </Menu></div>
       </div>
     </header>
   )

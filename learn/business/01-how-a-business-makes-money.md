@@ -46,6 +46,16 @@ video:
 
 Teams celebrate revenue because it is easy to see. But a company can grow revenue every month and still be heading for zero, because each sale costs more than it brings in. If you know how money flows through one sale, you know which numbers are worth measuring.
 
+```guess
+q: "A food order brings in ₹400 from the customer. How much is typically left for the platform after the restaurant, rider, fees and discount?"
+options:
+  - "About ₹200"
+  - "About ₹100"
+  - "Under ₹50, sometimes less than nothing"
+answer: 2
+why: "Most of the money goes to others. In the example below, ₹17 is left. That's why small changes in delivery cost decide between profit and loss."
+```
+
 ## What
 
 **Revenue** is what customers pay you for your product. **Variable costs** happen because of a sale (ingredients, delivery, payment fees). **Fixed costs** happen anyway (rent, salaries). What a sale leaves after variable costs is its **contribution**.

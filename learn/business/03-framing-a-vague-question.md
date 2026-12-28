@@ -45,6 +45,16 @@ video:
 
 "Can you look into sales?" is not a question. It has no decision, no period and no definition. If you start querying, you will find many true things and none of them will be useful.
 
+```guess
+q: "A manager writes: \"Sales are down, please check.\" What's the best first move?"
+options:
+  - "Open the database"
+  - "Ask what they're deciding and compared with when"
+  - "Send last month's report"
+answer: 1
+why: "Without the decision and the comparison, you'll find eleven interesting things and none that helps."
+```
+
 ## What
 
 **Framing** turns a vague request into something you can answer. Three tools do most of the work:

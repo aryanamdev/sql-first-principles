@@ -51,6 +51,16 @@ video:
 
 Every public API gets abused eventually: scrapers, brute-force login attempts, a partner's script stuck in a retry loop. A rate limiter is the bouncer at the door. It's also a favourite interview question, because it's small but forces you to think about shared state, speed and failure.
 
+```guess
+q: "You allow 100 requests a minute, and each of your 10 servers counts for itself. What's the real limit?"
+options:
+  - "100"
+  - "Up to 1,000"
+  - "10"
+answer: 1
+why: "Each server sees only its own share. The counter has to be in one shared place."
+```
+
 ## What
 
 **Requirements:**

@@ -6,6 +6,45 @@ keyidea:
   - "A **binary search tree** keeps data sorted while allowing quick inserts: `O(log n)` if it stays balanced."
   - "A **heap** only promises the smallest (or largest) on top. That is all you need for priorities and top-k."
   - "A **B-tree** is wide and shallow, so a database needs only a few disk reads to find one row among billions."
+code:
+  - title: "the best k"
+    prompt: |
+      Write `top_k(numbers, k)` with a heap that never holds more than `k` items. Return them from largest to smallest.
+    starter: |
+      import heapq
+
+      def top_k(numbers, k):
+          return sorted(numbers, reverse=True)[:k]     # works, but sorts everything
+
+      print(top_k([5, 1, 9, 3, 7, 8], 3))
+    solution: |
+      import heapq
+
+      def top_k(numbers, k):
+          heap = []
+          for x in numbers:
+              if len(heap) < k:
+                  heapq.heappush(heap, x)
+              elif heap and x > heap[0]:
+                  heapq.heapreplace(heap, x)
+          return sorted(heap, reverse=True)
+
+      print(top_k([5, 1, 9, 3, 7, 8], 3))
+    tests: |
+      import builtins
+      assert top_k([5, 1, 9, 3, 7, 8], 3) == [9, 8, 7], "The three largest are 9, 8 and 7."
+      assert top_k([1, 2], 5) == [2, 1], "If there are fewer than k numbers, return all of them."
+      assert top_k([4, 4, 1], 2) == [4, 4], "Equal numbers both count."
+      sizes = []
+      def watching(xs, *a, **k):
+          xs = list(xs); sizes.append(len(xs)); return builtins.sorted(xs, *a, **k)
+      top_k.__globals__["sorted"] = watching
+      top_k(range(1000), 3)
+      del top_k.__globals__["sorted"]
+      assert not sizes or max(sizes) <= 3, "Right answer, but you sorted all 1,000 numbers. Keep a heap of k and sort only that at the end."
+    hints:
+      - "`heapq.heappush(heap, x)` until the heap has `k` items."
+      - "`heap[0]` is the smallest of your best. If `x` is larger, use `heapq.heapreplace(heap, x)`."
 reasoning:
   - kind: tool
     prompt: "A server receives 5 million scores a day and must show the top 100 at any moment. What is the best approach?"
@@ -45,6 +84,16 @@ video:
 ## Why
 
 Sorted arrays are quick to search and slow to change. Hash maps are quick to change and have no order. Trees give you both: sorted data that is cheap to update.
+
+```guess
+q: "You want the 10 largest of 10 million numbers. How many must you keep in memory at once?"
+options:
+  - "All 10 million"
+  - "10"
+  - "5 million"
+answer: 1
+why: "Keep the best ten so far. A new number only has to beat the smallest of them. A heap gives you that one instantly."
+```
 
 ## What
 

@@ -6,6 +6,42 @@ keyidea:
   - "A **DataFrame** is a table: named columns, an index for rows, one type per column."
   - "Filter, group and merge map directly to `WHERE`, `GROUP BY` and `JOIN`."
   - "After every merge, **check the row count**. pandas will multiply rows as quietly as SQL does."
+code:
+  - title: "a merge that checks itself"
+    prompt: |
+      pandas isn't loaded here, so you'll build the idea yourself. Write `merge(orders, customers)`, a left join on `customer_id`. Add the customer's `name` to each order (`None` if there's no match). If a `customer_id` appears twice in `customers`, raise a `ValueError`.
+    starter: |
+      orders = [{"id": 1, "customer_id": 7}, {"id": 2, "customer_id": 8}, {"id": 3, "customer_id": 7}]
+      customers = [{"customer_id": 7, "name": "Asha"}]
+
+      def merge(orders, customers):
+          return orders
+
+      print(merge(orders, customers))
+    solution: |
+      orders = [{"id": 1, "customer_id": 7}, {"id": 2, "customer_id": 8}, {"id": 3, "customer_id": 7}]
+      customers = [{"customer_id": 7, "name": "Asha"}]
+
+      def merge(orders, customers):
+          names = {}
+          for c in customers:
+              if c["customer_id"] in names:
+                  raise ValueError(f"customer {c['customer_id']} appears twice")
+              names[c["customer_id"]] = c["name"]
+          return [{**o, "name": names.get(o["customer_id"])} for o in orders]
+
+      print(merge(orders, customers))
+    tests: |
+      r = merge(orders, customers)
+      assert len(r) == 3, "A left join keeps every order: 3 rows."
+      assert [x.get("name", "missing") for x in r] == ["Asha", None, "Asha"], "Order 2 has no customer, so its name should be None."
+      try:
+          merge(orders, customers + [{"customer_id": 7, "name": "Asha K"}])
+          assert False, "A customer who appears twice should raise a ValueError."
+      except ValueError: pass
+    hints:
+      - "First build a dict `customer_id → name`. That's where you'll notice duplicates."
+      - "`{**o, \"name\": ...}` makes a copy of the order with one more field."
 reasoning:
   - kind: bug
     prompt: "You merge 1,200 orders with a customer table using `how=\"left\"` and get 1,260 rows. What happened?"
@@ -55,6 +91,16 @@ video:
 ## Why
 
 pandas is where Python meets tables. It shines at files, quick exploration and steps that are awkward in SQL, such as reshaping or handing data to a chart.
+
+```guess
+q: "You merge 1,200 orders with a customer table and get 1,260 rows. What happened?"
+options:
+  - "60 orders were lost"
+  - "Some customers are in the table twice, so their orders doubled"
+  - "pandas rounded up"
+answer: 1
+why: "It's the same fan-out as with a SQL join. `validate=\"many_to_one\"` would have stopped it with an error."
+```
 
 ## What
 

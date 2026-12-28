@@ -6,6 +6,36 @@ keyidea:
   - "A **sample** gives a slightly different answer each time. That wobble is normal, not a mistake."
   - "The **standard error** is the typical size of the wobble. It shrinks with the square root of the sample size: four times the data, half the error."
   - "A **95% confidence interval** comes from a method that captures the truth about 95 times in 100. It does not fix a biased sample."
+code:
+  - title: "how sure are we?"
+    prompt: |
+      Write `interval(yes, n)`. It returns the lower and upper end of the 95% interval for a proportion as a tuple, rounded to 3 decimals: estimate ± 1.96 × standard error.
+    starter: |
+      import math
+
+      def interval(yes, n):
+          p = yes / n
+          return p, p
+
+      print(interval(46, 100))
+      print(interval(4600, 10000))
+    solution: |
+      import math
+
+      def interval(yes, n):
+          p = yes / n
+          margin = 1.96 * math.sqrt(p * (1 - p) / n)
+          return round(p - margin, 3), round(p + margin, 3)
+
+      print(interval(46, 100))
+      print(interval(4600, 10000))
+    tests: |
+      assert interval(46, 100) == (0.362, 0.558), "46 of 100 should give about 36.2% to 55.8%."
+      assert interval(4600, 10000) == (0.45, 0.47), "With 10,000 people it's much narrower: 45% to 47%."
+      assert interval(50, 100)[1] - interval(50, 100)[0] > 1.9 * (interval(200, 400)[1] - interval(200, 400)[0]), "Four times the people should halve the width."
+    hints:
+      - "The standard error is `math.sqrt(p * (1 - p) / n)`."
+      - "The margin is 1.96 times that. Subtract it and add it."
 reasoning:
   - kind: concept
     prompt: "A restaurant with 8 reviews has 4.9 stars. Another with 2,000 reviews has 4.6. Which can you say is better?"
@@ -45,6 +75,16 @@ video:
 ## Why
 
 You almost never see everyone. You see this week's users, or 400 people who answered. The number you get would have been a bit different with another 400. If you don't know how different, you will react to luck.
+
+```guess
+q: "You survey 100 people. How many do you need for **half** the uncertainty?"
+options:
+  - "200"
+  - "400"
+  - "1,000"
+answer: 1
+why: "The uncertainty shrinks with the square root of the sample. Half the error needs four times the people."
+```
 
 ## What
 

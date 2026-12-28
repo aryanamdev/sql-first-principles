@@ -48,6 +48,16 @@ video:
 
 The database is the heart of most systems, and two things threaten it: too many reads for one machine, and that one machine failing. Both have the same answer: keep **more than one copy** of the data.
 
+```guess
+q: "You change your photo, reload, and see the old one. What probably happened?"
+options:
+  - "The upload failed"
+  - "You read from a copy that hasn't caught up yet"
+  - "The browser is broken"
+answer: 1
+why: "Copies are updated with a small delay. Right after a change, read from the primary."
+```
+
 ## What
 
 **Replication** means keeping the same data on several database servers.

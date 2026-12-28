@@ -57,6 +57,16 @@ video:
 
 A program is a machine that changes data step by step. To reason about it, and to find out why it went wrong, you need a precise mental model of *what it is holding at each moment*. That's all "variables" and "state" really are.
 
+```guess
+q: "`a = 5`, then `b = a`, then `a = 8`. What's `b`?"
+options:
+  - "5"
+  - "8"
+  - "Nothing"
+answer: 0
+why: "`b` received the value that `a` had at that moment. When you trace a program, write down the values after every step."
+```
+
 ## What
 
 - A **value** is a piece of data: `42`, `"Asha"`, `true`, `2026-03-12`.

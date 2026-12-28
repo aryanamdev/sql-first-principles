@@ -43,6 +43,16 @@ video:
 
 Exports from other systems arrive with stray spaces, text pretending to be numbers and three spellings of the same city. Every formula after that inherits the problem. Cleaning first is slower for an hour and faster for a month.
 
+```guess
+q: "You see 40 amounts in a column, and `SUM` gives 0. What's most likely?"
+options:
+  - "The function is broken"
+  - "The amounts are stored as text"
+  - "The sum really is 0"
+answer: 1
+why: "`SUM` skips text without a warning. A stray space or ₹ sign is enough to turn a number into text."
+```
+
 ## What
 
 The usual problems, and how to spot them:

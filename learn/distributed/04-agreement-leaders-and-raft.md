@@ -50,6 +50,16 @@ video:
 
 A single leader makes everything simpler: one place decides the order. But leaders fail, and choosing a new one must never produce two. Consensus algorithms solve exactly this.
 
+```guess
+q: "A cluster has 4 machines instead of 3. How many may fail before it stops?"
+options:
+  - "Still only 1"
+  - "2"
+  - "3"
+answer: 0
+why: "The majority of 4 is 3, so only one may be missing, as with 3 machines. That's why clusters usually have an odd number."
+```
+
 ## What
 
 - **Quorum:** a majority, `floor(N / 2) + 1`. With N = 5 it is 3, so 2 may fail. With N = 4 it is also 3, so only 1 may fail. That's why sizes are odd.

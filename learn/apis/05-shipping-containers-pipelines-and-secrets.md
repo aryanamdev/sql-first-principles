@@ -51,6 +51,16 @@ video:
 
 Code that isn't running anywhere helps nobody. Most outages come from changes, so the way you release matters as much as what you write.
 
+```guess
+q: "You commit a password, notice, and delete it in the next commit. Is it safe?"
+options:
+  - "Yes, it's gone"
+  - "No, it's still in the history: change the password"
+  - "Yes, if nobody has seen it"
+answer: 1
+why: "Git keeps every version. Treat an exposed secret as stolen, because you can't know who has read it."
+```
+
 ## What
 
 - **Image:** a read-only package of your app and its environment. **Container:** a running copy of it. Containers share the host's kernel, so they start in seconds, unlike full virtual machines.

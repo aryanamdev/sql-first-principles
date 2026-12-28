@@ -47,6 +47,16 @@ video:
 
 People reuse passwords, and lists of leaked ones are traded and tried on other sites automatically (**credential stuffing**). Identity has to hold up even when passwords don't.
 
+```guess
+q: "\"Continue with Google\": does the app see your Google password?"
+options:
+  - "Yes, but only for a moment"
+  - "No, you type it only at Google"
+  - "Yes, encrypted"
+answer: 1
+why: "Google confirms who you are and gives the app a limited key. That's the whole idea of OAuth."
+```
+
 ## What
 
 | Factor | Example | Weakness |

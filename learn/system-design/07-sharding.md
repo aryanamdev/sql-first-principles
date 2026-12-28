@@ -50,6 +50,16 @@ video:
 
 Replicas multiply **reads**, but every replica still holds **all** the data and every write still goes through **one** primary. When the data no longer fits on one machine, or writes are more than one machine can take, you have to split the data itself.
 
+```guess
+q: "You split messages over machines by date. What happens today?"
+options:
+  - "All machines work equally"
+  - "One machine takes every new message, the others are bored"
+  - "Nothing"
+answer: 1
+why: "All new messages have today's date. If you split by conversation, the work is spread out."
+```
+
 ## What
 
 **Partitioning** splits a large table into parts. When those parts live on **different machines**, it's called **sharding**, and each part is a **shard**.

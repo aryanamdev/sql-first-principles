@@ -45,6 +45,16 @@ video:
 
 The best analysis can lose to a confident guess if it's presented badly. In a meeting people can't reread, so order, pace and honesty matter more than completeness.
 
+```guess
+q: "In a meeting, somebody asks a question you can't answer. What builds the most trust?"
+options:
+  - "A quick estimate that sounds certain"
+  - "\"I don't know. I'll send it to you by noon tomorrow\""
+  - "Changing the subject"
+answer: 1
+why: "People forgive a gap. An invented number that turns out to be wrong is remembered for years."
+```
+
 ## What
 
 A simple story shape for any number:

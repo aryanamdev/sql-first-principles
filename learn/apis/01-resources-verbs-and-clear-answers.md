@@ -50,6 +50,16 @@ video:
 
 An API is used by programs written by people you'll never meet. Unclear names, misleading statuses and vague errors cost each of them hours. Changing it later breaks them.
 
+```guess
+q: "An API answers `200 OK` with `{\"error\": \"card declined\"}`. What's wrong with that?"
+options:
+  - "Nothing, the text explains it"
+  - "Programs look at the status and think it worked"
+  - "The text should be longer"
+answer: 1
+why: "Monitoring, retries and libraries go by the status code. The message must match it."
+```
+
 ## What
 
 **REST** in practice: resources with URLs, standard HTTP methods, and responses that carry everything the caller needs.

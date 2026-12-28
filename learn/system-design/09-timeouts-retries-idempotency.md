@@ -51,6 +51,16 @@ video:
 
 On one computer, calling a function either returns or crashes. Over a network there's a third outcome, the dangerous one: **you don't know**. The request might not have arrived, might have arrived and failed, or might have **succeeded** while the reply got lost. Every distributed system has to decide what to do in that fog.
 
+```guess
+q: "The payment request times out. You simply send it again. What can happen?"
+options:
+  - "Nothing, the first one failed"
+  - "The customer pays twice"
+  - "The bank blocks you"
+answer: 1
+why: "The first one may have worked, with only the reply lost. An idempotency key makes the second attempt safe."
+```
+
 ## What
 
 - **Timeout:** the maximum time you'll wait for a reply. Without one, a single slow service can make every caller wait forever, using up threads and connections until the whole system stalls.

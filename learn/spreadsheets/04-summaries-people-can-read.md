@@ -48,6 +48,16 @@ video:
 
 Raw rows answer nothing by themselves. People decide using a few numbers and a shape. Summarising is choosing what to leave out.
 
+```guess
+q: "Which chart title helps a manager most?"
+options:
+  - "\"Sales by city\""
+  - "\"Pune overtook Mumbai in March\""
+  - "\"Chart 3\""
+answer: 1
+why: "The first says what's in the chart. The second says what to notice, and the chart then proves it."
+```
+
 ## What
 
 - **Pivot table:** drag fields to group and aggregate. Best for exploring.

@@ -45,6 +45,16 @@ video:
 
 Most dashboards die within weeks. They were built around the data that was available instead of a decision someone makes. A dashboard earns its place when someone does something different because of it.
 
+```guess
+q: "A dashboard has 24 charts and hardly any visitors. What was probably missing?"
+options:
+  - "More filters"
+  - "One clear reader with one repeated decision"
+  - "Nicer colours"
+answer: 1
+why: "A page for everybody helps nobody. Compare a car: a few numbers, looked at a hundred times a day."
+```
+
 ## What
 
 A **dashboard** is a page for a decision that repeats. If the question is asked once, write a memo. If someone needs to explore, give them a query or a pivot.

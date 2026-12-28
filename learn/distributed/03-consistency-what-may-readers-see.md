@@ -49,6 +49,16 @@ video:
 
 Copies of data make systems fast and hard to kill. The price is that copies can differ for a while. You need words for how much difference is allowed, so that you can choose on purpose.
 
+```guess
+q: "The connection between two copies of a database breaks. What's not possible?"
+options:
+  - "To keep answering"
+  - "To refuse to answer"
+  - "To always answer and always be up to date"
+answer: 2
+why: "That's the CAP theorem. As long as the split lasts, you choose one of the two."
+```
+
 ## What
 
 From strict to relaxed:

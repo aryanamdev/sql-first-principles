@@ -51,6 +51,16 @@ video:
 
 Almost every product you'll build or analyse talks over a network: apps fetching data, payments going to banks, dashboards loading numbers. When it breaks ("the app is slow", "payment failed"), you need to know what the conversation looks like, or you're guessing.
 
+```guess
+q: "You get \"404\". Who has to do something?"
+options:
+  - "The server is broken"
+  - "The address you asked for doesn't exist: check the request"
+  - "Your internet is down"
+answer: 1
+why: "The 400s point to the request, the 500s to the server. The server was reachable, and it answered."
+```
+
 ## What
 
 - A **client** asks. Your browser, a mobile app, another program.

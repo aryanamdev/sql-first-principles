@@ -54,6 +54,16 @@ video:
 
 One business action often touches several systems: a database, a queue, a partner's API. No transaction covers them all, so a crash in the middle leaves them disagreeing.
 
+```guess
+q: "Your code saves an order and **then** sends a message to the warehouse. What can go wrong?"
+options:
+  - "Nothing, the order is safe"
+  - "It stops in between: the order exists, and the warehouse never hears about it"
+  - "The message arrives before the order"
+answer: 1
+why: "There's a gap between two systems. The outbox closes it by saving the message together with the order."
+```
+
 ## What
 
 | Pattern | Problem it solves |

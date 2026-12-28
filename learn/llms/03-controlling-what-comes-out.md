@@ -48,6 +48,16 @@ video:
 
 The same model can be excellent or useless depending on what you give it. Many quality problems in practice are missing context or unclear instructions, not a weak model.
 
+```guess
+q: "You paste a 300-page manual and ask one question about page 212. What usually gives the better answer?"
+options:
+  - "The complete manual, because more is always better"
+  - "The relevant pages only"
+  - "No manual, the model knows it anyway"
+answer: 1
+why: "Irrelevant text costs money and distracts. If you don't know which pages matter, search for them first."
+```
+
 ## What
 
 **Sampling:** how one token is chosen from the probabilities.

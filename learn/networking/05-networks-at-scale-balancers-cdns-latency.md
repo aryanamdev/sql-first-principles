@@ -49,6 +49,16 @@ video:
 
 At small scale, code decides how fast you are. At large scale, distance, the number of round trips and the slowest dependency decide it. You can calculate those before building anything.
 
+```guess
+q: "Your server is in the US, your user in Pune. The server becomes twice as fast. How much faster is the page?"
+options:
+  - "Twice as fast"
+  - "Hardly at all, if most of the time is spent travelling"
+  - "Four times"
+answer: 1
+why: "A round trip of about 220 ms stays the same however fast the server is. Shorten the distance or make fewer trips."
+```
+
 ## What
 
 **Load balancers**

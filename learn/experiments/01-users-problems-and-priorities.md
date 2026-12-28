@@ -48,6 +48,16 @@ video:
 
 Teams build many features that nobody needed, usually because they started from a solution. Time spent on the problem is the cheapest time in the whole project.
 
+```guess
+q: "You ask ten friends \"Would you use my app?\", and all ten say yes. What does it prove?"
+options:
+  - "There's demand"
+  - "Almost nothing: they're being kind"
+  - "The app is finished"
+answer: 1
+why: "Saying yes costs nothing. Ask when they last had the problem, and what they did about it."
+```
+
 ## What
 
 **Jobs to be done:** describe a need by its situation, not by the person's age or job title.

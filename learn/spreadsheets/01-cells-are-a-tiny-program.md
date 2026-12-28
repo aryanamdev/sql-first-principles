@@ -43,6 +43,16 @@ video:
 
 Most spreadsheet errors are not wrong formulas. They are formulas pointing at the wrong cell, or a number typed where a formula used to be. Both look fine. If you see the sheet as a small program, you know where to look.
 
+```guess
+q: "Cell C2 contains `=A2*F1`. You copy it to C3. What's in C3?"
+options:
+  - "`=A2*F1`"
+  - "`=A3*F1`"
+  - "`=A3*F2`"
+answer: 2
+why: "Both references move down by one, because a formula remembers directions, not addresses. If F1 holds the tax rate, you need `$F$1`."
+```
+
 ## What
 
 Each cell holds either an **input** (a value someone typed) or a **formula** (a function of other cells). The sheet recalculates every formula whose inputs changed, in the right order.

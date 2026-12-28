@@ -6,6 +6,46 @@ keyidea:
   - "A **list** keeps things in order, a **dict** finds things by name. Most small data work is a list of dicts."
   - "A **loop** repeats, an **if** decides, a **function** gives a piece of logic a name so you can reuse and test it."
   - "Read an error **from the bottom**: the last line says what went wrong, the lines above say where."
+code:
+  - title: "totals per city"
+    prompt: |
+      Write `totals(orders)`, which returns a dict: city → sum of the totals. Orders without a city count under `"unknown"`.
+    starter: |
+      orders = [
+          {"id": 101, "city": "Pune",   "total": 420},
+          {"id": 102, "city": "Mumbai", "total": 380},
+          {"id": 103, "city": "Pune",   "total": 510},
+          {"id": 104, "total": 90},
+      ]
+
+      def totals(orders):
+          result = {}
+          # go through the orders and add each total to its city
+          return result
+
+      print(totals(orders))
+    solution: |
+      orders = [
+          {"id": 101, "city": "Pune",   "total": 420},
+          {"id": 102, "city": "Mumbai", "total": 380},
+          {"id": 103, "city": "Pune",   "total": 510},
+          {"id": 104, "total": 90},
+      ]
+
+      def totals(orders):
+          result = {}
+          for o in orders:
+              city = o.get("city", "unknown")
+              result[city] = result.get(city, 0) + o["total"]
+          return result
+
+      print(totals(orders))
+    tests: |
+      assert totals(orders) == {"Pune": 930, "Mumbai": 380, "unknown": 90}, "Expected Pune 930, Mumbai 380 and unknown 90."
+      assert totals([]) == {}, "No orders should give an empty dict."
+    hints:
+      - "`o.get(\"city\", \"unknown\")` returns \"unknown\" if the order has no city."
+      - "`result.get(city, 0) + o[\"total\"]` works for the first order of a city as well."
 reasoning:
   - kind: bug
     prompt: "`prices = [\"100\", \"250\"]` was read from a file. `prices[0] + prices[1]` gives `\"100250\"`. Why?"
@@ -55,6 +95,16 @@ video:
 ## Why
 
 Some work is repetitive, or has too many files for a spreadsheet. A script does it the same way every time, and it is a written record of exactly what was done.
+
+```guess
+q: "What does `\"5\" + \"3\"` give in Python?"
+options:
+  - "8"
+  - "\"53\""
+  - "An error"
+answer: 1
+why: "With text, `+` joins. Data read from files is text, so convert it with `int()` or `float()` before you calculate."
+```
 
 ## What
 

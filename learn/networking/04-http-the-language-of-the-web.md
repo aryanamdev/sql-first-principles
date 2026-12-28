@@ -50,6 +50,16 @@ video:
 
 Every web page, mobile app and API speaks HTTP. Most integration bugs are a wrong method, a misread status or a caching header nobody thought about.
 
+```guess
+q: "A server answers with status 503. Whose problem is it?"
+options:
+  - "Yours: the request was wrong"
+  - "The server's: it can't answer right now"
+  - "Nobody's, 503 means success"
+answer: 1
+why: "4xx points to the request, 5xx to the server. 503 often comes with a hint about when to try again."
+```
+
 ## What
 
 | Method | Purpose | Safe | Idempotent |

@@ -67,6 +67,16 @@ video:
 
 The fastest work is work you don't do. If a thousand users ask for the same menu, building it a thousand times is waste. Remember the speed gap from Foundations: memory is hundreds of times faster than disk, and a nearby server is much faster than a far one. Caching uses that gap.
 
+```guess
+q: "A menu is read 200,000 times a day and changes twice. How much can a cache save?"
+options:
+  - "About half of the database work"
+  - "Almost all of it"
+  - "Nothing, menus change"
+answer: 1
+why: "Nearly every read gets the same answer. You just need a plan for the two changes."
+```
+
 ## What
 
 A **cache** stores the result of slow work (a database query, an API call, a rendered page) in a faster place, so the next request can reuse it.

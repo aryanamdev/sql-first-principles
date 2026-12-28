@@ -6,6 +6,35 @@ keyidea:
   - "**Random assignment** makes the groups alike in everything, known and unknown, so a difference must come from the change or from luck."
   - "Decide the **metric, the smallest effect worth having and the sample size** before you start. Smaller effects need far more people."
   - "Don't stop early because it looks good. **Peeking** repeatedly turns luck into \"wins\"."
+code:
+  - title: "how many people?"
+    prompt: |
+      Write `sample_size(before, after)`, the number of people **per group**, with the rule of thumb `16 × p × (1 − p) ÷ d²`. `p` is the average of both rates, `d` their difference. Round up.
+    starter: |
+      import math
+
+      def sample_size(before, after):
+          return 0
+
+      print(sample_size(0.04, 0.05))
+      print(sample_size(0.04, 0.044))
+    solution: |
+      import math
+
+      def sample_size(before, after):
+          p, d = (before + after) / 2, after - before
+          return math.ceil(16 * p * (1 - p) / d ** 2)
+
+      print(sample_size(0.04, 0.05))
+      print(sample_size(0.04, 0.044))
+    tests: |
+      assert abs(sample_size(0.04, 0.05) - 6876) <= 1, "From 4% to 5% you need about 6,876 per group."
+      assert 40200 < sample_size(0.04, 0.044) < 40300, "From 4% to 4.4% you need about 40,236 per group."
+      assert sample_size(0.05, 0.04) == sample_size(0.04, 0.05), "A drop needs as many people as a rise of the same size."
+      assert isinstance(sample_size(0.1, 0.2), int), "Return a whole number: people don't come in halves."
+    hints:
+      - "`p = (before + after) / 2` and `d = after - before`."
+      - "`math.ceil` rounds up to a whole number."
 reasoning:
   - kind: bug
     prompt: "A test was planned for 14 days. On day 3 the new version is ahead with p = 0.03, and the team wants to ship. What do you advise?"
@@ -45,6 +74,16 @@ video:
 ## Why
 
 Before-and-after comparisons mix your change with everything else that happened: a festival, a price cut elsewhere, better weather. Comparing people who chose something with people who didn't mixes in who they are. Randomising removes both problems.
+
+```guess
+q: "You want to detect half as big an improvement as before. How many more people do you need?"
+options:
+  - "Twice as many"
+  - "Four times as many"
+  - "The same number"
+answer: 1
+why: "The needed sample grows with 1 ÷ (effect)². Small effects are like whispers: you've got to listen much longer."
+```
 
 ## What
 

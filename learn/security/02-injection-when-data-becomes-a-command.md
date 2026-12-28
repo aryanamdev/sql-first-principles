@@ -49,6 +49,16 @@ video:
 
 Injection can expose or destroy a whole database through one text box. It's also one of the few serious problems with a complete, simple cure.
 
+```guess
+q: "A search box breaks when somebody types O'Brien. What does that suggest?"
+options:
+  - "The name is misspelt"
+  - "Input is glued into the query, and an attacker could use that"
+  - "The database is full"
+answer: 1
+why: "The quote mark ended the text early. If a harmless name can change the query, a harmful one can too."
+```
+
 ## What
 
 Whenever a program builds a **command as text** and mixes in input, the input can change the command.

@@ -52,6 +52,16 @@ One computer running one program is easy to reason about. Real products run on m
 
 It's also one of the most-asked topics in engineering interviews, because it shows whether you can think beyond a single file of code.
 
+```guess
+q: "\"Design WhatsApp.\" What's the best first sentence?"
+options:
+  - "\"We'll need Kafka and Redis.\""
+  - "\"Is it one to one or groups, and may a message ever be lost?\""
+  - "\"I'd use microservices.\""
+answer: 1
+why: "The answers change the design completely. Boxes without requirements are only decoration."
+```
+
 ## What
 
 System design is choosing the **components** of a system (servers, databases, caches, queues, storage) and **how they connect**, so the system meets its requirements.

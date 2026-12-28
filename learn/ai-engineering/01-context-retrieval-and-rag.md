@@ -51,6 +51,16 @@ video:
 
 A general model doesn't know your policies, your products or yesterday's changes. Retrieval gives it the right text at the right moment, and gives the reader something to check.
 
+```guess
+q: "A company bot gives a wrong answer, although the right text is in a document. Where's the mistake most often?"
+options:
+  - "In the model's intelligence"
+  - "In the search: the right passage never reached the model"
+  - "In the font of the document"
+answer: 1
+why: "The model can only use what it's given. That's why you check the retrieved passages first."
+```
+
 ## What
 
 **RAG** (retrieval-augmented generation):

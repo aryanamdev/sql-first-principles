@@ -51,6 +51,16 @@ video:
 
 As soon as two machines cooperate, a new kind of failure appears: one part breaks and the rest carry on without knowing. Code written for one machine ignores this and loses or repeats work.
 
+```guess
+q: "You call another service, and get no answer within 5 seconds. Did it do the job?"
+options:
+  - "No"
+  - "Yes"
+  - "You can't know"
+answer: 2
+why: "The request may have been lost, may still be running or may be finished with the answer lost. Your code needs a plan for \"unknown\"."
+```
+
 ## What
 
 - **Partial failure:** some nodes or links fail while others work.

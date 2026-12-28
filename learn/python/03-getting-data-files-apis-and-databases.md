@@ -6,6 +6,46 @@ keyidea:
   - "Reading a file is a conversation about its **format**: encoding, separators, types and dates. State them."
   - "An **API** call can be slow, refuse you or return pages. Set a timeout, check the status and collect every page."
   - "Never build SQL by gluing text together. Pass **parameters**, and keep passwords out of the code."
+code:
+  - title: "get every page"
+    prompt: |
+      `fetch(page)` returns a dict like `{"items": [...], "total": 7}`. Write `fetch_all(fetch)`: collect the items of all pages, starting at page 1, until a page is empty. If the number of items doesn't match `total`, raise a `ValueError`.
+    starter: |
+      DATA = list(range(1, 8))
+      def fetch(page):
+          return {"items": DATA[(page - 1) * 3 : page * 3], "total": len(DATA)}
+
+      def fetch_all(fetch):
+          return fetch(1)["items"]
+
+      print(fetch_all(fetch))
+    solution: |
+      DATA = list(range(1, 8))
+      def fetch(page):
+          return {"items": DATA[(page - 1) * 3 : page * 3], "total": len(DATA)}
+
+      def fetch_all(fetch):
+          items, page = [], 1
+          while True:
+              r = fetch(page)
+              if not r["items"]:
+                  break
+              items += r["items"]
+              page += 1
+          if len(items) != r["total"]:
+              raise ValueError(f"got {len(items)} of {r['total']} items")
+          return items
+
+      print(fetch_all(fetch))
+    tests: |
+      assert fetch_all(fetch) == [1, 2, 3, 4, 5, 6, 7], "All 7 items should come back, in order."
+      def short(page): return {"items": [1, 2] if page == 1 else [], "total": 5}
+      try:
+          fetch_all(short); assert False, "Only 2 of 5 items arrived. That should raise a ValueError."
+      except ValueError: pass
+    hints:
+      - "`while True:` and a `break` when `items` is empty."
+      - "The last response also contains `total`, so you can compare after the loop."
 reasoning:
   - kind: bug
     prompt: "A script loads \"all orders\" from an API and reports 100 orders, every single day. What is the likely cause?"
@@ -48,6 +88,16 @@ video:
 ## Why
 
 Analysis code is usually short. Getting the data in, complete and with the right types, is where most time and most silent errors go.
+
+```guess
+q: "A script that loads \"all orders\" from an API reports exactly 100 every day. What do you suspect?"
+options:
+  - "Business is steady"
+  - "It reads only the first page"
+  - "The API is broken"
+answer: 1
+why: "Suspiciously round numbers often mean a page size. Keep asking until a page is empty."
+```
 
 ## What
 

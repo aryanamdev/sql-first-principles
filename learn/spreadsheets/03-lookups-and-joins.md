@@ -45,6 +45,16 @@ video:
 
 Facts live in different tables: orders here, customer names there. Copying by hand is slow and wrong within a week. A lookup does the matching and updates itself.
 
+```guess
+q: "The customer list contains number 1042 twice. What does a lookup for 1042 return?"
+options:
+  - "Both rows"
+  - "An error"
+  - "The first match, without any warning"
+answer: 2
+why: "A SQL join would return both. A lookup stays silent, so check whether the key is unique first."
+```
+
 ## What
 
 A lookup needs a **key** that exists in both tables.

@@ -6,6 +6,37 @@ keyidea:
   - "**Correlation** says two things move together in a straight-line way, from -1 to 1. It does not say why."
   - "Two things can move together because A causes B, B causes A, something else causes both, or by chance."
   - "**Simpson's paradox:** a trend can reverse when you split the data, because the groups have different mixes."
+code:
+  - title: "see the paradox"
+    prompt: |
+      Each row is `(partner, area, on_time, total)`. Write `rate(rows, partner, area=None)`: the share that's on time for a partner, in one area or overall.
+    starter: |
+      rows = [("old", "city", 850, 1000), ("old", "village", 100, 200),
+              ("new", "city", 180, 200),  ("new", "village", 600, 1000)]
+
+      def rate(rows, partner, area=None):
+          return 0
+
+      for area in ("city", "village", None):
+          print(area or "overall", rate(rows, "old", area), rate(rows, "new", area))
+    solution: |
+      rows = [("old", "city", 850, 1000), ("old", "village", 100, 200),
+              ("new", "city", 180, 200),  ("new", "village", 600, 1000)]
+
+      def rate(rows, partner, area=None):
+          picked = [r for r in rows if r[0] == partner and (area is None or r[1] == area)]
+          return sum(r[2] for r in picked) / sum(r[3] for r in picked)
+
+      for area in ("city", "village", None):
+          print(area or "overall", rate(rows, "old", area), rate(rows, "new", area))
+    tests: |
+      assert rate(rows, "new", "city") == 0.9, "New partner, city: 180 of 200 = 0.9."
+      assert rate(rows, "old", "village") == 0.5, "Old partner, village: 100 of 200 = 0.5."
+      assert abs(rate(rows, "new") - 0.65) < 1e-9, "New partner overall: 780 of 1,200 = 0.65. Add up first, then divide. Don't average the two rates."
+      assert abs(rate(rows, "old") - 950/1200) < 1e-9, "Old partner overall: 950 of 1,200."
+    hints:
+      - "First collect the matching rows. `area is None` means every area."
+      - "Add up `on_time` and `total` separately, and divide at the end."
 reasoning:
   - kind: bug
     prompt: "\"Users who turn on notifications are 3 times more likely to still be here after a month. Let's turn them on for everyone.\" What is the strongest objection?"
@@ -45,6 +76,15 @@ video:
 ## Why
 
 Companies act on relationships: "users who do X stay longer, so make everyone do X". If X is only a sign of keen users, the project fails and nobody understands why.
+
+```guess
+q: "A new partner is faster in the city **and** in villages, but slower overall. Is that possible?"
+options:
+  - "No, that's a mistake"
+  - "Yes, if it does most of the slow village deliveries"
+answer: 1
+why: "That's Simpson's paradox. The mix decides the total. Compare within each area."
+```
 
 ## What
 

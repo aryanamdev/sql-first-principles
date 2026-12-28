@@ -6,6 +6,39 @@ keyidea:
   - "An **array** sits in one block of memory: instant access by position, slow to insert in the middle."
   - "A **linked list** is a treasure hunt: easy to insert where you stand, slow to reach a position."
   - "**Stack**: last in, first out. **Queue**: first in, first out. **Two pointers** and **sliding windows** avoid rework."
+code:
+  - title: "are the brackets balanced?"
+    prompt: |
+      Write `balanced(text)`. It returns `True` if every `(`, `[` and `{` is closed by the right partner in the right order. Ignore all other characters. Use a stack.
+    starter: |
+      def balanced(text):
+          return text.count("(") == text.count(")")
+
+      print(balanced("(a[b]{c})"), balanced("(]"), balanced(")("))
+    solution: |
+      def balanced(text):
+          partner = {")": "(", "]": "[", "}": "{"}
+          stack = []
+          for ch in text:
+              if ch in "([{":
+                  stack.append(ch)
+              elif ch in partner:
+                  if not stack or stack.pop() != partner[ch]:
+                      return False
+          return not stack
+
+      print(balanced("(a[b]{c})"), balanced("(]"), balanced(")("))
+    tests: |
+      assert balanced("(a[b]{c})") is True, "(a[b]{c}) is balanced."
+      assert balanced("(]") is False, "( can't be closed by ]."
+      assert balanced(")(") is False, "A bracket can't be closed before it's opened."
+      assert balanced("([)]") is False, "([)] closes in the wrong order."
+      assert balanced("((") is False, "Two brackets stay open."
+      assert balanced("no brackets") is True, "Text without brackets is balanced."
+    hints:
+      - "Put every opening bracket on the stack."
+      - "For a closing one, take the top off the stack: it has to be its partner."
+      - "At the end, the stack must be empty."
 reasoning:
   - kind: tool
     prompt: "You need the \"undo\" feature in a text editor. Which structure fits, and why?"
@@ -47,6 +80,16 @@ video:
 ## Why
 
 Almost everything else is built from these. Choose them well and many interview problems, and many slow features, become a single pass over the data.
+
+```guess
+q: "You want the best 7-day total out of a year of sales. How many additions does the clever way need?"
+options:
+  - "About 2,500"
+  - "About 730: one in, one out for each day"
+  - "365 × 365"
+answer: 1
+why: "When the window moves by one day, only one value comes in and one goes out. You never need to add all seven again."
+```
 
 ## What
 

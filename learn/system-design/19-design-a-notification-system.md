@@ -51,6 +51,16 @@ video:
 
 Almost every product sends notifications: order updates, OTPs, payment receipts, reminders, promotions. When each team calls SMS and email providers directly, you get duplicate messages, ignored preferences, no retries and no idea what was sent. A shared notification system fixes this once.
 
+```guess
+q: "Login codes and advertising share a queue. What happens on the day of a big campaign?"
+options:
+  - "Nothing"
+  - "People wait minutes for their login code"
+  - "The advertising gets lost"
+answer: 1
+why: "The codes are stuck behind a million adverts. Urgent things need a queue of their own."
+```
+
 ## What
 
 **Requirements:**

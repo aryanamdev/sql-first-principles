@@ -6,6 +6,33 @@ keyidea:
   - "A **hash function** turns a key into a position, so finding it takes about one step however much data there is."
   - "**Collisions** are normal. Good spreading and resizing keep them few. The worst case is still `O(n)`."
   - "A **set** answers \"have I seen this?\", a **map** answers \"how many?\" or \"where?\". Together they replace many nested loops."
+code:
+  - title: "two numbers that make the sum"
+    prompt: |
+      Write `two_sum(xs, target)`. It returns the positions of two numbers that add up to `target`, as a tuple with the smaller position first, or `None`. Go through the list only once.
+    starter: |
+      def two_sum(xs, target):
+          return None
+
+      print(two_sum([4, 9, 2, 7], 11))
+    solution: |
+      def two_sum(xs, target):
+          seen = {}
+          for i, x in enumerate(xs):
+              if target - x in seen:
+                  return seen[target - x], i
+              seen[x] = i
+          return None
+
+      print(two_sum([4, 9, 2, 7], 11))
+    tests: |
+      assert two_sum([4, 9, 2, 7], 11) == (1, 2), "9 + 2 = 11, at positions 1 and 2. 4 + 7 also works, but is found later."
+      assert two_sum([3, 3], 6) == (0, 1), "Two equal numbers at different positions are fine."
+      assert two_sum([5, 1], 10) is None, "Don't use the same 5 twice."
+      assert two_sum([], 1) is None, "An empty list has no pair."
+    hints:
+      - "For each number, ask: have I already seen the partner it needs, `target - x`?"
+      - "Store value → position in a dict. Look first, store afterwards."
 reasoning:
   - kind: concept
     prompt: "A teammate says: \"Hash maps are O(1), so let's use one to show users their transactions between two dates.\" What do you say?"
@@ -51,6 +78,16 @@ video:
 ## Why
 
 Searching a list takes longer as it grows. Hashing makes the time nearly independent of the size, which is why dictionaries, caches, indexes and duplicate checks are all built on it.
+
+```guess
+q: "A hash map with 10 million entries: roughly how many steps does it take to find one key?"
+options:
+  - "About 1"
+  - "About 24"
+  - "10 million"
+answer: 0
+why: "The key itself tells you the place. 24 would be the number for binary search in a sorted list."
+```
 
 ## What
 

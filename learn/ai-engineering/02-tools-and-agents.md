@@ -51,6 +51,16 @@ video:
 
 A model can only produce text. To check an order, search the web or send an email, something has to act for it. Tools make that possible, and they also make mistakes matter more.
 
+```guess
+q: "An agent does each step right 95% of the time. How often does a task with 10 steps go right from start to finish?"
+options:
+  - "95%"
+  - "About 80%"
+  - "About 60%"
+answer: 2
+why: "0.95 to the power of 10 is 0.599. Small errors multiply. Fewer steps, or a check after each step, help more than you'd expect."
+```
+
 ## What
 
 **Tool calling:** you describe functions (name, purpose, parameters as a JSON schema). The model answers either with text or with a request to call one. Your code runs it and returns the result.

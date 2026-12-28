@@ -53,6 +53,16 @@ video:
 
 Requests get repeated, lists change while they're being read, and two users act at once. Code that ignores this passes every test and fails on the busiest day.
 
+```guess
+q: "You read page 1 of a list (newest first). Three new entries arrive. What do you see on page 2 with `OFFSET 20`?"
+options:
+  - "Exactly the next 20"
+  - "Three entries that you've already seen"
+  - "An error"
+answer: 1
+why: "Everything slid down by three. A cursor (\"after entry 981\") doesn't have this problem."
+```
+
 ## What
 
 | Problem | Tool |

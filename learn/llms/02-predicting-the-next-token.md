@@ -48,6 +48,16 @@ video:
 
 "Will it be right?" is the question that everybody working with models has to answer. You can't answer it without knowing what the model is actually doing.
 
+```guess
+q: "\"I poured water from the jug into the glass until **it** was full.\" What does \"it\" mean, and what must a model do to know that?"
+options:
+  - "The glass: it has to connect \"it\" with the right earlier word"
+  - "The jug: it's the first object"
+  - "Nobody can tell"
+answer: 0
+why: "You know that glasses fill up when poured into. Attention lets the model link \"it\" to \"glass\" by weighing the words around it."
+```
+
 ## What
 
 At each step, the model turns the text so far into a probability for each token:

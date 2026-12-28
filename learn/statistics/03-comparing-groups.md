@@ -6,6 +6,46 @@ keyidea:
   - "Compare the difference with its own wobble. If chance alone often produces a gap this big, you have learned little."
   - "A **p-value** is how often you'd see a gap at least this big **if there were no real difference**. It is not the probability that you are right."
   - "Test 20 things and expect about one false alarm at the 5% level. Decide what you're testing before you look."
+code:
+  - title: "let chance play"
+    prompt: |
+      Find out for yourself how often chance produces a gap. Both groups below have the **same** true rate. Write `share_of_big_gaps(gap, runs)`: simulate `runs` experiments with `one_gap()`, and return the share in which the difference is at least `gap`.
+    starter: |
+      import random
+      random.seed(7)
+
+      def one_gap(n=500, rate=0.10):
+          a = sum(random.random() < rate for _ in range(n)) / n
+          b = sum(random.random() < rate for _ in range(n)) / n
+          return abs(a - b)
+
+      def share_of_big_gaps(gap, runs=400):
+          return 0
+
+      print("gap of 1 point or more:", share_of_big_gaps(0.01))
+      print("gap of 5 points or more:", share_of_big_gaps(0.05))
+    solution: |
+      import random
+      random.seed(7)
+
+      def one_gap(n=500, rate=0.10):
+          a = sum(random.random() < rate for _ in range(n)) / n
+          b = sum(random.random() < rate for _ in range(n)) / n
+          return abs(a - b)
+
+      def share_of_big_gaps(gap, runs=400):
+          return sum(one_gap() >= gap for _ in range(runs)) / runs
+
+      print("gap of 1 point or more:", share_of_big_gaps(0.01))
+      print("gap of 5 points or more:", share_of_big_gaps(0.05))
+    tests: |
+      small, big = share_of_big_gaps(0.01), share_of_big_gaps(0.05)
+      assert 0.45 < small < 0.8, "A gap of 1 point or more should appear in well over half of the experiments, although nothing is different."
+      assert big < 0.05, "A gap of 5 points should be very rare."
+      assert share_of_big_gaps(0) == 1, "Every experiment has a gap of at least 0. Return a share between 0 and 1."
+    hints:
+      - "Call `one_gap()` `runs` times and count how often the result is at least `gap`."
+      - "`sum(condition for _ in range(runs)) / runs` gives you the share."
 reasoning:
   - kind: ai
     prompt: "An AI assistant analysed a campaign across 20 cities and reports: \"The campaign worked in Nagpur (p = 0.04). Recommend scaling there.\" The other 19 cities showed nothing. What is wrong?"
@@ -45,6 +85,16 @@ video:
 ## Why
 
 Two groups never score exactly the same. If every gap leads to a decision, you are often following luck. Comparing properly means asking how big a gap luck would produce.
+
+```guess
+q: "You test 20 things that have no effect at all, at the 5% level. How likely is at least one \"significant\" result?"
+options:
+  - "5%"
+  - "20%"
+  - "About 64%"
+answer: 2
+why: "1 − 0.95²⁰ = 0.64. If you look at enough things, something always looks special."
+```
 
 ## What
 

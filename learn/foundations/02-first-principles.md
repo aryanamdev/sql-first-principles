@@ -52,6 +52,16 @@ Most decisions are made by copying. "That's how it's always done." "Google does 
 
 Engineers who can reason from the ground up are the ones who fix problems nobody else could, and who can explain *why* a design works instead of just that it works.
 
+```guess
+q: "\"All start-ups pay ₹2 lakh for servers, so we need to as well.\" What kind of thinking is that?"
+options:
+  - "First principles"
+  - "Copying by analogy"
+  - "Mathematics"
+answer: 1
+why: "It may be right, but nothing was checked. First principles asks how many users you have and how much work that really is."
+```
+
 ## What
 
 **First principles thinking** means breaking a problem into its most basic truths, the things you know for sure, and rebuilding a solution from those truths instead of from habit.

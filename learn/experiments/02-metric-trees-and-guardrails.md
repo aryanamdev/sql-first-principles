@@ -46,6 +46,16 @@ video:
 
 A company goal is too far away to steer by, and a team's daily work can drift away from it. A metric tree connects the two, and shows which connections are only assumptions.
 
+```guess
+q: "A team is rewarded for faster deliveries. What might get worse?"
+options:
+  - "Nothing"
+  - "Safety, wrong items, riders' pay"
+  - "Only the weather"
+answer: 1
+why: "People find the shortest way to a target. Say beforehand what mustn't get worse, and measure it."
+```
+
 ## What
 
 ```

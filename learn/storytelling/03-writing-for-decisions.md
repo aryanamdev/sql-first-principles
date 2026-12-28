@@ -45,6 +45,16 @@ video:
 
 Decisions are made by people with little time and no memory of your analysis. If they have to dig for your conclusion, many won't, and your work will not count.
 
+```guess
+q: "Your reader stops after the first sentence. Which first sentence should it have been?"
+options:
+  - "\"We analysed the data for March.\""
+  - "\"We should stop the coupon: it cost ₹9 lakh and brought almost no new customers.\""
+  - "\"As you know, coupons are important.\""
+answer: 1
+why: "Even if she reads nothing else, she knows what to do and why."
+```
+
 ## What
 
 A **one-page memo** has five parts:

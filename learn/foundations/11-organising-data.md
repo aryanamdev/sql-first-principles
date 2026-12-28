@@ -53,6 +53,16 @@ video:
 
 Data only becomes useful when you can find things in it. A pile of a million receipts is useless until it's organised, and *how* you organise it decides which questions are quick and which are painful. That decision is called choosing a **data structure**.
 
+```guess
+q: "You often ask: \"Where is rider R102 right now?\" Which structure answers fastest?"
+options:
+  - "A list of all riders"
+  - "A map from rider number to place"
+  - "A sorted list of places"
+answer: 1
+why: "A map finds a key in about one step. In a list, you'd have to go through the riders one by one."
+```
+
 ## What
 
 Four structures cover most of everyday engineering:

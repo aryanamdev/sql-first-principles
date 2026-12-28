@@ -47,6 +47,15 @@ video:
 
 "Which happened first?" sounds easy. Across machines, timestamps can give the wrong answer, and systems that keep "the latest" silently throw away real changes.
 
+```guess
+q: "Two servers save the same record. One has the time 10:00:01, the other 10:00:02. Which change came later?"
+options:
+  - "The one with 10:00:02"
+  - "You can't be sure: their clocks may differ"
+answer: 1
+why: "Clocks on two machines are never exactly the same. For the order, use version numbers from a single place."
+```
+
 ## What
 
 - **Wall clock:** the time of day. It can jump forwards or backwards when corrected (NTP). Use it for showing to people.

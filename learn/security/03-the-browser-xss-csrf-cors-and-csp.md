@@ -51,6 +51,16 @@ video:
 
 The browser runs code from many sites side by side, all holding the user's logins. A few rules keep them apart. When a site breaks those rules by accident, someone else can act as your user.
 
+```guess
+q: "You turn off a CORS error by allowing every website, with cookies. What have you done?"
+options:
+  - "Fixed a bug"
+  - "Allowed every website to read your logged-in users' data"
+  - "Made the site faster"
+answer: 1
+why: "The error protected your users. Name the exact sites that may read, one by one."
+```
+
 ## What
 
 | Attack | What happens | Main defence |

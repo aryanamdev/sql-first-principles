@@ -52,6 +52,16 @@ You can write perfect code and still build the wrong thing. A payment app that r
 
 In the job simulations on Day Zero, almost every trap is a domain trap. The SQL is the easy part.
 
+```guess
+q: "Sales says there were 1,200 orders yesterday, finance says 1,080. Who's wrong?"
+options:
+  - "Sales"
+  - "Finance"
+  - "Possibly nobody: they may define \"order\" differently"
+answer: 2
+why: "One may count cancelled orders, the other not. Ask for the definition before you look for the bug."
+```
+
 ## What
 
 The **domain** is the real-world world your software lives in:

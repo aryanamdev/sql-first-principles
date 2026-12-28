@@ -6,6 +6,38 @@ keyidea:
   - "Split a report script into **load, transform, output**. Each part can be tested on its own."
   - "A scheduled script must be **safe to run twice**, and must **fail loudly** when something looks wrong."
   - "Chart in code with clear labels and the finding as the title, and save the file with its date."
+code:
+  - title: "a guard at the door"
+    prompt: |
+      Write `check(rows, last_week)`. It returns `"ok"`, or raises a `ValueError` with a helpful message if there are no rows, if there are fewer than half as many as last week, or if a row has a negative `total`.
+    starter: |
+      def check(rows, last_week):
+          return "ok"
+
+      print(check([{"total": 420}, {"total": 380}], last_week=3))
+    solution: |
+      def check(rows, last_week):
+          if not rows:
+              raise ValueError("No orders this week")
+          if len(rows) < last_week / 2:
+              raise ValueError(f"Only {len(rows)} rows, last week {last_week}")
+          if any(r["total"] < 0 for r in rows):
+              raise ValueError("Negative total found")
+          return "ok"
+
+      print(check([{"total": 420}, {"total": 380}], last_week=3))
+    tests: |
+      def fails(rows, last):
+          try: check(rows, last)
+          except ValueError as e: return len(str(e)) > 5
+          return False
+      assert check([{"total": 1}] * 5, 10) == "ok", "Exactly half as many is still fine."
+      assert fails([], 10), "No rows should raise a ValueError with a message."
+      assert fails([{"total": 1}] * 4, 10), "4 rows after 10 last week is fewer than half."
+      assert fails([{"total": 1}, {"total": -5}], 2), "A negative total should raise a ValueError."
+    hints:
+      - "Check for empty first: `if not rows:`."
+      - "`any(r[\"total\"] < 0 for r in rows)` finds a negative one."
 reasoning:
   - kind: better
     prompt: "Your weekly script appends each week's summary to one big CSV. It crashed after writing but before sending the email, so you ran it again. What is the best design?"
@@ -58,6 +90,16 @@ video:
 
 A report done by hand costs hours each week and changes slightly each time. A script is faster and repeatable. But nobody watches it, so it has to notice problems itself.
 
+```guess
+q: "Your weekly report script finds an empty file. What should it do?"
+options:
+  - "Send a report with zeros"
+  - "Stop and tell you"
+  - "Send last week's report again"
+answer: 1
+why: "A report full of zeros looks like a disaster in the business. A loud failure is much better than quiet nonsense."
+```
+
 ## What
 
 A dependable script has:
@@ -91,7 +133,7 @@ def summarise(df):
 def save(report, week):
     out = Path("reports"); out.mkdir(exist_ok=True)
     report.to_csv(out / f"sales-{week}.csv")
-    ax = report["sales"].plot.barh(color="#5b2bd0")
+    ax = report["sales"].plot.barh(color="#0f766e")
     top = report.index[-1]
     ax.set_title(f"{top} led sales in {week}")
     ax.set_xlabel("Sales (₹)"); ax.set_ylabel("")

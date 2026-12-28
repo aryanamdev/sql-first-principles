@@ -51,6 +51,16 @@ video:
 
 When people say "the app", they mean the thing on their screen. But that's only the visible tip. Knowing what lives where is essential whether you're building it (which part do I change?), analysing it (where does this number come from?) or securing it (what can a user tamper with?).
 
+```guess
+q: "Where must an app check whether you're allowed to see an invoice?"
+options:
+  - "In the app on your phone"
+  - "On the server"
+  - "In the design"
+answer: 1
+why: "The user controls the phone. Only the server can really refuse."
+```
+
 ## What
 
 A typical product has three layers:

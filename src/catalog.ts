@@ -180,6 +180,20 @@ export const COURSES: Course[] = [
     ],
   },
   {
+    slug: 'claude', title: 'Working with Claude', icon: 'terminal', status: 'live', hue: 16,
+    tagline: 'Prompting, projects, skills, Claude Code, the API and MCP: how to get real work done with AI, and how to check it.',
+    why: 'AI can do much of the typing. The people who do well are the ones who can give it a clear task, the right context and a way to prove the result.',
+    syllabus: [
+      { title: 'Working in the AI era', topics: ['What changes and what does not', 'Delegate, check, decide', 'Choosing a model and effort'] },
+      { title: 'Prompting well', topics: ['Goal, context, format, limits', 'Examples and structure', 'Long documents and sources', 'Improving a prompt with tests'] },
+      { title: 'Claude for everyday work', topics: ['Projects, files and artifacts', 'Skills and connectors', 'Checking what it says'] },
+      { title: 'Claude Code', topics: ['The agent loop in your repository', 'CLAUDE.md, plans and checks', 'Skills, hooks, permissions, subagents'] },
+      { title: 'Building with the API', topics: ['Messages, roles and state', 'Structured outputs', 'Tools and the agent loop', 'Prompt caching and cost'] },
+      { title: 'MCP', topics: ['Why a common protocol', 'Servers, tools, resources, prompts', 'Security'] },
+      { title: 'Using AI responsibly', topics: ['Privacy and secrets', 'Honesty about AI help', 'Proving your own skill'] },
+    ],
+  },
+  {
     slug: 'llms', title: 'How LLMs Work', icon: 'bolt', status: 'live', hue: 268,
     tagline: 'Tokens, embeddings, attention and sampling, explained from first principles, so you know what the model can and cannot do.',
     why: 'You will work next to models every day. Knowing how they produce text tells you when to trust them.',
@@ -319,7 +333,10 @@ export const TRACKS: Track[] = [
       },
       {
         title: 'Production', goal: 'Ship code that other people can trust.',
-        units: [{ title: 'Web security', course: 'security', why: 'Injection, XSS and broken auth are still the most common breaches.' }],
+        units: [
+          { title: 'Web security', course: 'security', why: 'Injection, XSS and broken auth are still the most common breaches.' },
+          { title: 'Working with Claude: Claude Code and the API', course: 'claude', levels: [1, 3, 4, 5], why: 'Teams expect you to work with a coding agent and to review what it writes.' },
+        ],
       },
       {
         title: 'Scale', goal: 'Reason about systems bigger than one machine.',
@@ -371,6 +388,7 @@ export const TRACKS: Track[] = [
       {
         title: 'Working with AI', goal: 'Use models well and catch them when they are wrong.',
         units: [
+          { title: 'Working with Claude', course: 'claude', why: 'Briefing, checking and automating with an AI is now part of nearly every job on this list.' },
           { title: 'How LLMs work', course: 'llms', why: 'Knowing how text is produced tells you when to trust it.' },
           { title: 'AI engineering: RAG, agents and evals', course: 'ai-engineering', why: 'Evaluation is the bottleneck for every team shipping an AI feature.' },
         ],

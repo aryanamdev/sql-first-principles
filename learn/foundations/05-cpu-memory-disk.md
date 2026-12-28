@@ -50,6 +50,16 @@ video:
 
 When you click "run", where does your program actually live, and why does it sometimes take a second and sometimes a millisecond? Almost every performance problem you'll ever fix comes back to one picture: the CPU can work far faster than data can be brought to it.
 
+```guess
+q: "If one step of the processor took a second, how long would fetching something from an SSD take?"
+options:
+  - "A few seconds"
+  - "About a day or more"
+  - "An hour"
+answer: 1
+why: "The processor spends most of its time waiting for data. That's why caches and indexes help so much."
+```
+
 ## What
 
 A computer has three main parts you need to understand:

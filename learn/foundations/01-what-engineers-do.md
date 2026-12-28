@@ -53,6 +53,16 @@ Ask ten students what an engineer does and most will say "writes code". Then the
 
 Code is cheap. A wrong solution, built well, is expensive: it costs the months spent building it, and the months spent undoing it.
 
+```guess
+q: "A canteen has a long queue. Which first step is the cheapest way to find the right solution?"
+options:
+  - "Build an app for ordering ahead"
+  - "Stand there for two days and count why people wait"
+  - "Hire more staff"
+answer: 1
+why: "Perhaps they're only waiting for change. Watching costs two days, a wrong app costs months."
+```
+
 ## What
 
 An engineer solves a **real problem** under **constraints**.

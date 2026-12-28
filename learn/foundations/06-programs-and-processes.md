@@ -53,6 +53,16 @@ video:
 
 Your laptop is running a browser, a music app, a code editor and dozens of background tasks, but it may have only 8 CPU cores. How does that work without everything crashing into everything else? And why do some bugs only happen "sometimes"?
 
+```guess
+q: "Your browser tab crashes, but your music keeps playing. Why?"
+options:
+  - "Luck"
+  - "They're separate processes with separate memory"
+  - "Music has priority"
+answer: 1
+why: "The operating system keeps processes apart, so a crash in one doesn't damage the others."
+```
+
 ## What
 
 - A **program** is a file of instructions sitting on disk, like a recipe in a book.

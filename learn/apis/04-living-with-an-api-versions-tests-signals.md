@@ -48,6 +48,16 @@ video:
 
 Writing an API takes weeks. Living with it takes years. During that time it has to change without breaking the programs that depend on it, and you have to find out what went wrong from the outside.
 
+```guess
+q: "Which change to a public API is safe?"
+options:
+  - "Renaming `name` to `full_name`"
+  - "Adding a new optional field"
+  - "Sending amounts in paise instead of rupees"
+answer: 1
+why: "Existing programs ignore a new field. The other two break them, and you may not hear about it until customers complain."
+```
+
 ## What
 
 | Change | Safe? |

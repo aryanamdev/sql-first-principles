@@ -46,6 +46,16 @@ video:
 
 People remember names, machines need addresses, and addresses change. DNS separates the two, so a site can move without anyone noticing. When it breaks, everything seems broken.
 
+```guess
+q: "You change your website's address in DNS. When do all visitors see the new one?"
+options:
+  - "At once"
+  - "Gradually, as old answers expire"
+  - "After exactly 24 hours"
+answer: 1
+why: "Everyone keeps the old answer for as long as its TTL says. Lower the TTL before you move."
+```
+
 ## What
 
 | Record | Says |

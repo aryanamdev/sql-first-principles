@@ -7,3 +7,4 @@ public/snapshots
 .env.local
 voice-lines.json
 *.tsbuildinfo
+public/pyodide

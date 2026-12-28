@@ -51,6 +51,16 @@ video:
 
 Payment systems are where every idea in this course meets real consequences. A cache that's a few seconds stale on a product page is fine; a balance that's wrong for a few seconds can let someone spend money twice. If you work at a fintech (and many Indian startups are fintechs), this is the design you'll live inside. It's also what powers Paywise in the job simulations.
 
+```guess
+q: "A booking in a payment system was wrong. How do you correct it?"
+options:
+  - "Change the entry"
+  - "Delete the entry"
+  - "Add a second entry that cancels it out"
+answer: 2
+why: "The history has to stay complete, so that anyone can check later what happened. That's how accountants have always done it."
+```
+
 ## What
 
 **Requirements:**

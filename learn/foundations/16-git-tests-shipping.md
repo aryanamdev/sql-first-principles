@@ -51,6 +51,15 @@ video:
 
 Software is changed constantly, by many people, while real customers use it. Without discipline, every change risks breaking something that worked yesterday. The tools in this lesson are how teams change software fast *and* safely.
 
+```guess
+q: "Which release is less risky?"
+options:
+  - "One big one a month, tested thoroughly"
+  - "Twenty small ones, each easy to undo"
+answer: 1
+why: "When something breaks after a small change, you know at once what it was. In a big one, you have to search among hundreds."
+```
+
 ## What
 
 - **Version control (git):** a history of every change to the code. Each saved change is a **commit** with a message saying why. **Branches** let you work on a change without disturbing others, and a **pull request** asks teammates to review it before it joins the main code.

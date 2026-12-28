@@ -48,6 +48,16 @@ video:
 
 Spoken agreement feels complete and rarely is. Writing forces choices to become visible while they're still cheap to change, and it keeps the reasons for later.
 
+```guess
+q: "Which section of a product document prevents the most arguments later?"
+options:
+  - "The introduction"
+  - "What we're **not** doing"
+  - "The list of authors"
+answer: 1
+why: "Everybody imagines a bit more than was agreed. Writing down the limits makes that visible while it's still cheap."
+```
+
 ## What
 
 | Document | Answers | When |

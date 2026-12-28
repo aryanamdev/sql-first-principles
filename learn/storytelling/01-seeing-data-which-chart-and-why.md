@@ -45,6 +45,16 @@ video:
 
 A chart is a machine for answering one question quickly. The wrong type makes the reader work it out, and most won't.
 
+```guess
+q: "Which of these is easiest for the eye to compare accurately?"
+options:
+  - "The areas of two circles"
+  - "The angles of two pie slices"
+  - "The lengths of two bars from the same line"
+answer: 2
+why: "We judge position and length well, angles and areas badly. That's why bars beat pies for almost every comparison."
+```
+
 ## What
 
 | Question | Chart |

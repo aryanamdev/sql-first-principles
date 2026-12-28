@@ -48,6 +48,16 @@ video:
 
 "Should we use SQL or NoSQL?" is asked as if it were one choice between two things. It isn't. "NoSQL" is a label for many different databases built for different jobs. Picking well means knowing what each job is.
 
+```guess
+q: "Which database is best?"
+options:
+  - "The newest"
+  - "NoSQL, because it scales"
+  - "That depends on the questions you'll ask it"
+answer: 2
+why: "Each one is built for certain jobs. If you're unsure, a relational database is a good start."
+```
+
 ## What
 
 **Relational databases (Postgres, MySQL)** store tables with fixed columns, relate them with keys and query them with SQL. They give you:

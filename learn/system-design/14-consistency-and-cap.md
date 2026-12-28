@@ -48,6 +48,16 @@ video:
 
 With one database, everyone reads the same data. Once copies live on several machines, especially in several places, a hard question appears: when the copies can't talk to each other, should the system keep answering (possibly with old data) or stop answering until it's sure?
 
+```guess
+q: "The connection between two data centres breaks. What may the last concert ticket do?"
+options:
+  - "Not be sold until it's certain that it's still free"
+  - "Be sold in both places, to be safe"
+  - "Become cheaper"
+answer: 0
+why: "A seat sold twice is worse than a short wait. With a like counter you'd decide the other way round."
+```
+
 ## What
 
 - **Consistency (strong):** every read sees the most recent successful write, as if there were one copy.

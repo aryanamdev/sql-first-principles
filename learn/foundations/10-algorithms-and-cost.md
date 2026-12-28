@@ -52,6 +52,16 @@ video:
 
 Computers are fast, so why does anything take long? Because some recipes do far more work than others, and the difference **explodes** as data grows. A method that's fine for 100 rows can take days for 10 million. Knowing this is the difference between an app that survives its first viral week and one that doesn't.
 
+```guess
+q: "You look for a name in a sorted phone book with a million entries, always opening the middle. How many looks do you need at most?"
+options:
+  - "About 20"
+  - "About 1,000"
+  - "500,000"
+answer: 0
+why: "Each look throws away half: 1,000,000 → 500,000 → 250,000 ... After 20 halvings, one name is left."
+```
+
 ## What
 
 An **algorithm** is a recipe precise enough for a machine: exact steps, in order, with a clear end.

@@ -51,6 +51,16 @@ video:
 
 Many ideas don't do what their authors expect, and smart people can't tell in advance which ones will. Careful experiments let a team be wrong cheaply. Careless ones make it wrong with confidence.
 
+```guess
+q: "A test was planned as 50/50, and ends with 52,000 against 48,000 people. What do you do?"
+options:
+  - "Look at the winner"
+  - "Find out first why the split is off"
+  - "Ignore it, that's close enough"
+answer: 1
+why: "With 100,000 people, chance almost never produces such a gap. Something is losing people in one group, so the comparison isn't fair."
+```
+
 ## What
 
 **A hypothesis with a plan**

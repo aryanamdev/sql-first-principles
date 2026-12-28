@@ -48,6 +48,16 @@ video:
 
 Every social product has a feed: Instagram, LinkedIn, X, even a college notice app. Designing it teaches the most important trade-off in read-heavy systems: do the work when data is **written**, or when it's **read**?
 
+```guess
+q: "A star with 2 million followers posts a photo. What happens if you copy it into every feed at once?"
+options:
+  - "Nothing special"
+  - "2 million writes for one single post"
+  - "The photo gets smaller"
+answer: 1
+why: "For normal accounts that's a good method. For the famous few, you add the post only when somebody opens their feed."
+```
+
 ## What
 
 **Requirements:**

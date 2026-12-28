@@ -48,6 +48,16 @@ video:
 
 Systems rarely fail all at once. They fail because demand outgrows capacity (a sale, a bot, a bug that loops) or because one dependency gets slow and drags everything down with it. Good systems plan for this: they protect themselves and keep the most important things working.
 
+```guess
+q: "The recommendations service is slow. What should the shop do?"
+options:
+  - "Wait until it answers"
+  - "Show the page without recommendations"
+  - "Show an error page"
+answer: 1
+why: "Price, stock and the buy button are what matter. Leave out the extras, so that the core keeps working."
+```
+
 ## What
 
 - **Rate limiting:** a rule like "each user may make 100 requests per minute" or "each IP may try to log in 5 times per 10 minutes". Requests over the limit get **HTTP 429 Too Many Requests**.

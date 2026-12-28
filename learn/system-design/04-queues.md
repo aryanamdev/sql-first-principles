@@ -48,6 +48,16 @@ video:
 
 Some work is slow (rendering a PDF, encoding a video), some depends on other companies' services (SMS, email, banks), and some arrives in bursts (a flash sale at 12:00). Doing all of it while the user waits makes the product slow and fragile. Queues let a system say "noted, I'll get to it" and move on.
 
+```guess
+q: "Checkout takes 6 seconds because it sends an SMS and makes a PDF. What do you do?"
+options:
+  - "A faster SMS provider"
+  - "Answer at once, and do both a moment later from a queue"
+  - "Ask users to be patient"
+answer: 1
+why: "The customer only has to wait until the order is safe. Everything else can happen afterwards."
+```
+
 ## What
 
 A **queue** is a list of tasks waiting to be done, stored safely by a system like RabbitMQ, Amazon SQS, Kafka (strictly a *log*, but used similarly) or even a database table.

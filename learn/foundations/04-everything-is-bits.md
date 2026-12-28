@@ -70,6 +70,16 @@ Why do computers use 0 and 1 instead of the ten digits we use? Because a compute
 
 So everything a computer does, every photo, song, message and bank balance, is built from that one reliable distinction.
 
+```guess
+q: "How many different values fit into 8 bits?"
+options:
+  - "8"
+  - "80"
+  - "256"
+answer: 2
+why: "Every bit doubles the number of possibilities: 2 × 2 × 2 ... eight times is 256, so 0 to 255."
+```
+
 ## What
 
 - A **bit** is one 0 or 1.
