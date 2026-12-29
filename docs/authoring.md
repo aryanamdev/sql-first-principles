@@ -225,7 +225,7 @@ A concept lesson should ask the reader to do something at least twice.
     why: "It appears five times."
     ```
 
-**Python exercise** (`code:` in the frontmatter): `title`, `prompt`, `starter`, `solution`, `tests`, optional `hints`. It runs in the reader's browser with Pyodide, so the standard library only: no numpy, no pandas, no network. `tests` are plain asserts with a message that tells the reader what to change. `starter` must run, print something and fail the tests.
+**Python exercise** (`code:` in the frontmatter): `title`, `prompt`, `starter`, `solution`, `tests`, optional `hints`. It runs in the reader's browser with Pyodide, so the standard library only: no numpy, no pandas, no network. `tests` are plain asserts with a message that tells the reader what to change. `starter` must run, print something and fail the tests. `sqlite3` works, so database lessons can use a real database. If the point is speed, count steps where you can. If you must time it, pick a size at which the slow way still finishes in a few seconds: a run is stopped after 10 seconds, and then the reader never sees your message.
 
 **Prompt lab** (`labs:`): `title`, `prompt`, optional `starter`, `solution`, `checks` (`label` and `test`, a case-insensitive regex), and two prepared replies, `weak` and `strong`. No model is called, and the page says so. Keep the patterns generous: a good answer in other words should pass.
 

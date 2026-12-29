@@ -21,7 +21,7 @@ export async function python(code: string, tests?: string): Promise<PyResult> {
   await start()
   const w = worker!
   return new Promise((resolve) => {
-    const t = setTimeout(() => { stop(); resolve({ out: '', error: 'Stopped after 10 seconds. Is there a loop that never ends?' }) }, LIMIT)
+    const t = setTimeout(() => { stop(); resolve({ out: '', error: 'Stopped after 10 seconds. Either a loop never ends, or this way takes far too many steps.' }) }, LIMIT)
     w.onmessage = ({ data }) => { if (data.result) { clearTimeout(t); resolve(data.result) } }
     w.postMessage({ code, tests })
   })

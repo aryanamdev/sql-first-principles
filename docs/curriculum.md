@@ -71,7 +71,7 @@ Why: posts for product and AI-ops roles put core craft (metrics, prioritisation,
 | AI Engineering: RAG & Agents | Live | Product |
 | Product Sense & Experiments | Live | Product |
 
-Every course is open. The newer ones have one lesson per module, covering all of the module's topics; Engineering Foundations and System Design have about one lesson per topic. Splitting the newer modules into one lesson per topic is the next step, starting with Statistics and Metrics & Business Sense.
+Every course is open. SQL, Engineering Foundations, System Design, Working with Claude, How LLMs Work, AI Engineering, Python for Data, Data Structures & Algorithms and Statistics have about one lesson per topic. The others still have one overview lesson per module, covering all of the module's topics: APIs, Networking, Security, Distributed Systems, Business, Spreadsheets, Storytelling and Experiments. Splitting those is the next step, in that order.
 
 ## Sources
 
